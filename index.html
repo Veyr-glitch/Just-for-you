@@ -1348,6 +1348,121 @@
       text-transform: uppercase;
       color: #d3bc8e;
     }
+
+    /* =========================================================================
+       CONSTELLATIONS (Characters modal)
+    ========================================================================= */
+    .const-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; border-radius: 12px;
+      background: linear-gradient(90deg, rgba(211,188,142,0.16), rgba(211,188,142,0.03));
+      border: 1px solid rgba(211,188,142,0.35);
+    }
+    .const-card {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 11px 14px; border-radius: 12px; text-align: left; cursor: pointer;
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(211,188,142,0.22);
+      transition: all 0.18s ease; -webkit-tap-highlight-color: transparent;
+    }
+    .const-card:hover { border-color: rgba(243,217,164,0.6); }
+    .const-card.unlocked {
+      background: linear-gradient(90deg, rgba(211,188,142,0.2), rgba(211,188,142,0.05));
+      border-color: var(--gold-bright); box-shadow: 0 0 16px rgba(211,188,142,0.16);
+    }
+    .const-card.locked { opacity: 0.56; cursor: not-allowed; }
+    .const-badge {
+      width: 36px; height: 36px; border-radius: 9999px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Cinzel', Georgia, serif; font-size: 12px; font-weight: 700;
+      border: 1.5px solid rgba(211,188,142,0.55); background: rgba(15,20,32,0.85); color: #f3d9a4;
+    }
+    .const-card.unlocked .const-badge {
+      background: linear-gradient(135deg, #f3d9a4, #b69153); color: #151a26;
+      border-color: #fff4d6; box-shadow: 0 0 12px rgba(243,217,164,0.6);
+    }
+    .const-state {
+      font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 9999px; white-space: nowrap;
+      background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.55);
+    }
+    .const-card.unlocked .const-state {
+      background: rgba(211,188,142,0.22); color: #f3d9a4; border: 1px solid rgba(211,188,142,0.5);
+    }
+
+    /* =========================================================================
+       FINAL LETTER
+    ========================================================================= */
+    .letter-paper {
+      position: relative; padding: 22px 20px 18px; border-radius: 12px;
+      background: linear-gradient(160deg, #f6ead0 0%, #ead8b0 100%);
+      color: #3b2a1a; border: 1px solid #b69153;
+      box-shadow: inset 0 0 40px rgba(120, 80, 30, 0.18), 0 8px 24px rgba(0,0,0,0.5);
+      font-family: Georgia, 'Times New Roman', serif;
+    }
+    .letter-paper p { margin: 0 0 12px; font-size: 15px; line-height: 1.65; opacity: 0; animation: letterFade 0.9s ease forwards; }
+    .letter-paper .letter-hello { font-size: 19px; font-style: italic; color: #7f1d1d; }
+    .letter-paper .letter-sign { text-align: right; font-style: italic; margin-top: 16px; margin-bottom: 0; }
+    .letter-paper .letter-sign strong { display: block; font-size: 22px; color: #7f1d1d; margin-top: 2px; }
+    @keyframes letterFade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .letter-sealed { text-align: center; padding: 26px 14px; border-radius: 12px; border: 1px dashed rgba(211,188,142,0.5); background: rgba(255,255,255,0.03); }
+    .letter-seal {
+      width: 64px; height: 64px; margin: 0 auto 12px; border-radius: 9999px; font-size: 28px;
+      display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(circle at 35% 30%, #ef4444, #7f1d1d); border: 2px solid #fca5a5;
+      box-shadow: 0 0 22px rgba(239,68,68,0.45);
+    }
+
+    /* =========================================================================
+       MOBILE / TOUCH IMPROVEMENTS
+    ========================================================================= */
+    html, body { overscroll-behavior: none; }
+    #hud-layer, #hud-layer * {
+      -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+    }
+    #hud-layer button, #hud-layer .party-slot, #joystick-zone { touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+    #joystick-zone, .skill-btn { touch-action: none; }
+    input, textarea { user-select: text; -webkit-user-select: text; }
+    .hud-icon-btn::after { content: ''; position: absolute; inset: -5px; border-radius: 9999px; }
+    .party-slot { position: relative; }
+    .party-slot::after { content: ''; position: absolute; inset: -4px; }
+
+    @media (pointer: coarse) {
+      /* Thumb-sized controls, spread out so fingers never hit two buttons */
+      .skill-cluster { width: 250px !important; height: 176px !important; }
+      .skill-btn-primary   { width: 80px !important; height: 80px !important; right: 6px !important;   bottom: 6px !important; }
+      .skill-btn-elem      { width: 60px !important; height: 60px !important; right: 108px !important; bottom: 4px !important; }
+      .skill-btn-burst     { width: 62px !important; height: 62px !important; right: 86px !important;  bottom: 104px !important; }
+      .skill-btn-secondary { width: 54px !important; height: 54px !important; right: 4px !important;   bottom: 108px !important; }
+      .skill-btn-jump      { width: 54px !important; height: 54px !important; right: 186px !important; bottom: 56px !important; }
+      .skill-btn svg { width: 52% !important; height: 52% !important; }
+      .cooldown-overlay { font-size: 14px; }
+
+      #joystick-zone { width: 136px !important; height: 136px !important; bottom: calc(70px + var(--safe-bottom)) !important; left: calc(24px + var(--safe-left)) !important; }
+      #joystick-zone.floating { background: radial-gradient(circle, rgba(20,26,38,0.55) 0%, rgba(12,16,26,0.78) 100%); border-color: rgba(243,217,164,0.8); }
+      #joystick-knob { width: 44%; height: 44%; }
+      .hud-icon-btn { min-width: 38px; min-height: 38px; }
+      .genshin-modal button, .genshin-modal-backdrop button { min-height: 40px; }
+    }
+
+    @media (pointer: coarse) and (max-height: 430px) {
+      .skill-cluster { width: 232px !important; height: 160px !important; }
+      .skill-btn-primary   { width: 72px !important; height: 72px !important; }
+      .skill-btn-elem      { width: 54px !important; height: 54px !important; right: 100px !important; }
+      .skill-btn-burst     { width: 56px !important; height: 56px !important; right: 80px !important;  bottom: 94px !important; }
+      .skill-btn-secondary { width: 50px !important; height: 50px !important; bottom: 98px !important; }
+      .skill-btn-jump      { width: 50px !important; height: 50px !important; right: 172px !important; bottom: 50px !important; }
+      #joystick-zone { width: 124px !important; height: 124px !important; bottom: calc(62px + var(--safe-bottom)) !important; }
+      #boss-bar-wrap { width: min(290px, 29vw) !important; }
+      #boss-name-text { font-size: 13px !important; }
+      #boss-hp-text { font-size: 11px !important; }
+    }
+
+    @media (max-height: 500px) {
+      .genshin-modal-backdrop { padding: 8px; }
+      .genshin-modal { max-height: calc(100dvh - 16px); }
+      .letter-paper { padding: 16px 14px 12px; }
+      .letter-paper p { font-size: 13.5px; line-height: 1.55; margin-bottom: 9px; }
+      .const-card { padding: 8px 10px; }
+    }
   </style>
 </head>
 <body>
@@ -2573,6 +2688,64 @@
     let cake4Beaten = false;
     let selectedBossIndex = 0;
     let screenShake = 0;
+    let constellationLevel = 0; // C0..C6 (cumulative), unlocked after defeating Cake 0
+
+    // ✎ EDIT ME: the final letter, shown after the Celestial Sovereign falls (and kept in the Handbook).
+    const LETTER_RECIPIENT = '';   // optional greeting, e.g. 'Moon' (leave '' for none)
+    const LETTER_SIGNOFF = '';
+    const LETTER_SIGNATURE = '~Alex';
+    const LETTER_PARAGRAPHS = [
+      "Honestly, it shouldn't have come to this. I fucked up yesterday, and it won't happen again. That's it from me for that incident.",
+      ":D I don't wanna type long ass letters anymore, honestly eh they are just as it, this one was better for you, i suppose. Though vibe coded, next year one's should be a bigger improvement over this and not vibe coded as much lol :D",
+      "Doing something for you, makes me so much more happy than doing all this for my own. Hehe. This is not your birthday present though, it appears my ego is bigger than my work habits, so it will stay in development until it's worthy? Maybe chinese new year or smth.... you are gonna take me out for CNY righttttt? Sigh ended up turning a letter into a yap for me, but this better XD. It's just a birthday, a very special one though. :3 and you beat the final boss...I didn't know it was possible to for you to be more endearing."
+    ];
+
+    // Constellation Definitions (C6 hidden lethal-hit passive intentionally NOT described)
+    const CONSTELLATIONS = [
+      { tier: 1, code: 'C1', name: 'Fluid Resonance', desc: 'Lets you keep moving at a slower pace (55% speed) while charging your 1-second Heavy Beam.' },
+      { tier: 2, code: 'C2', name: 'Elemental Mastery', desc: 'Buffs every reaction: Vaporize ×2.5 / ×1.9, Overloaded +320, Electro-Charged 65 per tick, and Crystallize shields that stack up to 400. Overloaded also interrupts the special attacks of Cakes 1–3.' },
+      { tier: 3, code: 'C3', name: 'Starlight Footwork', desc: '+1 extra Dash charge (3 dashes before cooldown) and +15% Basic & Heavy Attack damage.' },
+      { tier: 4, code: 'C4', name: 'Blessing of Vitality', desc: '+300 Max HP and +12% movement speed.' },
+      { tier: 5, code: 'C5', name: 'Celestial Cadence', desc: '-20% Elemental Skill & Burst cooldowns and +15% Skill & Burst damage.' },
+      { tier: 6, code: 'C6', name: 'By Your Side', desc: 'Alex joins the fight. Every elemental reaction makes him drop a rose hammer that triggers all reactions at once, at half effectiveness.' }
+    ];
+
+    function getMaxDashes() { return constellationLevel >= 3 ? 3 : 2; }
+    function getPlayerMaxHp() { return 2026 + (constellationLevel >= 4 ? 300 : 0); }
+    function getPlayerSpeed() { return constellationLevel >= 4 ? 297 : 265; }
+    function getAtkMult() { return constellationLevel >= 3 ? 1.15 : 1.0; }
+    function getSkillMult() { return constellationLevel >= 5 ? 1.15 : 1.0; }
+    function getCdMult() { return constellationLevel >= 5 ? 0.8 : 1.0; }
+
+    // Cakes 0–3 never change; only the Final Boss (Cake 4) grows with each Constellation
+    function getBossScaledStats(bossIdx) {
+      const def = CAKE_BOSSES[bossIdx];
+      const base = {
+        maxHp: def.maxHp,
+        regDmg: def.regDmg || 0,
+        specialDmg: 200,
+        regInterval: def.regInterval || 3.0,
+        specialInterval: def.specialInterval || 6.0
+      };
+      if (bossIdx !== 4 || constellationLevel <= 0) return base;
+      const c = constellationLevel;
+      return {
+        maxHp: Math.round(def.maxHp * (1 + c * 0.25)),
+        regDmg: Math.round(base.regDmg * (1 + c * 0.14)),
+        specialDmg: Math.round(200 * (1 + c * 0.14)),
+        regInterval: Math.max(1.05, base.regInterval * (1 - c * 0.04)),
+        specialInterval: Math.max(3.4, base.specialInterval * (1 - c * 0.04))
+      };
+    }
+
+    // C6 Companion: Alex (fair-skinned Indian, curly dark hair, black suit with red rose)
+    const alex = {
+      x: 0, y: 0, vx: 0, vy: 0,
+      walkCycle: 0,
+      savesUsed: 0,       // hidden passive: 1st lethal hit = helps her dodge, later ones = he takes the hit
+      hurtFlash: 0,
+      savePoseTimer: 0
+    };
 
     // Combat World Entities
     const player = {
@@ -2633,6 +2806,7 @@
     const activeBeams = [];     // Lightning beams (E-skill & Charged Heavy)
     const activeHammers = [];   // Q-burst giant falling hammer (3x bigger!)
     const activeSlashes = [];   // Basic 5-hit combo arcs
+    const alexHammers = [];     // C6 rose hammers dropped by Alex
     const activeExplosions = [];// Overloaded / Hammer impact rings
     const crystalShards = [];   // Crystallize pickup shards
     const bossProjectiles = []; // Regular attacks from Cakes 1–4
@@ -2897,13 +3071,20 @@
       player.y = H * 0.62;
       player.vx = 0; player.vy = 0;
       player.z = 0; player.vz = 0;
+      player.maxHp = getPlayerMaxHp();
+      player.speed = getPlayerSpeed();
       player.hp = player.maxHp;
       player.shield = 0;
-      player.dashCharges = 2;
+      player.dashCharges = getMaxDashes();
       player.dashCdEnd = 0;
       player.dashTimer = 0;
       player.isCharging = false;
       player.afterimages.length = 0;
+
+      alex.x = player.x - 46; alex.y = player.y + 12;
+      alex.vx = 0; alex.vy = 0;
+      alex.savesUsed = 0; alex.hurtFlash = 0; alex.savePoseTimer = 0;
+      alexHammers.length = 0;
 
       cake.active = false;
       cake.dropping = false;
@@ -2934,9 +3115,10 @@
     function spawnCakeBoss(bossIdx = 0) {
       selectedBossIndex = bossIdx;
       const def = CAKE_BOSSES[bossIdx];
+      const scaled = getBossScaledStats(bossIdx);
       cake.bossIndex = bossIdx;
-      cake.maxHp = def.maxHp;
-      cake.hp = def.maxHp;
+      cake.maxHp = scaled.maxHp;
+      cake.hp = scaled.maxHp;
       cake.scale = def.scale;
       cake.radius = 52 * def.scale;
       cake.x = W * 0.68;
@@ -2952,14 +3134,19 @@
       cake.squashX = 1;
       cake.squashY = 1;
       cake.hopTimer = 2.0;
-      cake.regAttackTimer = def.regInterval || 3.0;
-      cake.specialTimer = def.specialInterval || 6.0;
+      cake.regAttackTimer = scaled.regInterval;
+      cake.specialTimer = scaled.specialInterval;
+
+      // Hidden C6 passive resets for every fresh fight
+      alex.savesUsed = 0; alex.hurtFlash = 0; alex.savePoseTimer = 0;
+      alexHammers.length = 0;
 
       bossProjectiles.length = 0;
       bossHazards.length = 0;
       crystalShards.length = 0;
 
-      questSubText.textContent = `Defeat ${def.shortName} (${def.maxHp.toLocaleString()} HP)`;
+      const cTag = (bossIdx === 4 && constellationLevel > 0) ? ` [C${constellationLevel}]` : '';
+      questSubText.textContent = `Defeat ${def.shortName}${cTag} (${scaled.maxHp.toLocaleString()} HP)`;
       bossBarWrap.classList.add('active');
       updateBossUI();
       playChime(440, 0.22, 'triangle');
@@ -2998,7 +3185,39 @@
         }
       }
 
+      // Hidden C6 lethal-hit protection (deliberately absent from the C6 description)
+      if (player.hp - dmg <= 0 && constellationLevel >= 6) {
+        player.invulnUntil = now + 1300;
+        alex.savePoseTimer = 1.0;
+        if (alex.savesUsed === 0) {
+          // 1st lethal hit: Alex helps her dodge it
+          alex.savesUsed = 1;
+          const pushAng = Math.atan2(player.y - cake.y, player.x - cake.x);
+          player.vx = Math.cos(pushAng) * 520;
+          player.vy = Math.sin(pushAng) * 520;
+          player.dashTimer = 0.22;
+          alex.x = player.x; alex.y = player.y;
+          spawnBurst(player.x, player.y - 16, 22, 1.2, '#f43f5e');
+          spawnFloatText(player.x, player.y - 52, 'ALEX HELPED YOU DODGE!', '#fda4af', 16);
+          playChime(880, 0.22, 'triangle');
+        } else {
+          // Every later lethal hit: Alex steps in and takes it himself
+          alex.savesUsed++;
+          alex.x = player.x + (cake.x >= player.x ? 26 : -26);
+          alex.y = player.y;
+          alex.hurtFlash = 0.65;
+          screenShake = Math.max(screenShake, 8);
+          spawnBurst(alex.x, alex.y - 16, 20, 1.1, '#ef4444');
+          spawnFloatText(alex.x, alex.y - 54, 'ALEX TOOK THE HIT!', '#fda4af', 16);
+          spawnFloatText(alex.x, alex.y - 32, `-${Math.round(dmg)}`, '#fb7185', 16);
+          playChime(320, 0.2, 'sawtooth');
+        }
+        if (navigator.vibrate) navigator.vibrate([20, 30, 20]);
+        return;
+      }
+
       player.hp = Math.max(1, player.hp - dmg);
+      if (navigator.vibrate) navigator.vibrate(rawDmg >= 150 ? 45 : 18);
       player.hurtFlash = 0.35;
       player.invulnUntil = now + 450;
       screenShake = Math.max(screenShake, rawDmg >= 150 ? 11 : 5);
@@ -3011,6 +3230,8 @@
       if (!cake.active || cake.defeated || cake.dropping || performanceEnded) return;
 
       let finalDmg = baseDmg;
+      const hasC2 = constellationLevel >= 2;
+      let triggeredReaction = false;
       let hitColor = '#ffffff';
       const elemColors = { pyro: '#fb923c', hydro: '#38bdf8', electro: '#c084fc', geo: '#f3d9a4', physical: '#f8fafc' };
       hitColor = elemColors[element] || '#ffffff';
@@ -3022,13 +3243,15 @@
           if (existing) {
             // Any element + Geo -> Crystallize (drops a 100-dmg shield shard)
             cake.aura = null;
-            spawnFloatText(cake.x, cake.y - cake.radius - 26, 'CRYSTALLIZE!', '#f3d9a4', 18);
+            triggeredReaction = true;
+            spawnFloatText(cake.x, cake.y - cake.radius - 26, hasC2 ? 'CRYSTALLIZE+!' : 'CRYSTALLIZE!', '#f3d9a4', 18);
             const ang = Math.random() * Math.PI * 2;
             const dist = cake.radius + 46 + Math.random() * 44;
             crystalShards.push({
               x: Math.max(50, Math.min(W - 50, cake.x + Math.cos(ang) * dist)),
               y: Math.max(100, Math.min(H - 80, cake.y + Math.sin(ang) * dist)),
               color: elemColors[existing] || '#f3d9a4',
+              amount: hasC2 ? 120 : 100,
               life: 16
             });
             playChime(880, 0.14, 'triangle');
@@ -3040,33 +3263,46 @@
           } else if (existing === element) {
             cake.aura = element;
           } else if (existing === 'pyro' && element === 'hydro') {
-            // Pyro + Hydro -> 2x Vaporize (1 hit)
-            finalDmg = Math.round(baseDmg * 2.0);
+            // Pyro + Hydro -> 2x Vaporize (2.5x with C2)
+            const vMult = hasC2 ? 2.5 : 2.0;
+            finalDmg = Math.round(baseDmg * vMult);
             cake.aura = null;
-            spawnFloatText(cake.x, cake.y - cake.radius - 28, 'VAPORIZE ×2!', '#38bdf8', 22);
+            triggeredReaction = true;
+            spawnFloatText(cake.x, cake.y - cake.radius - 28, `VAPORIZE ×${vMult}!`, '#38bdf8', 22);
             spawnBurst(cake.x, cake.y, 26, 1.4, '#38bdf8');
           } else if (existing === 'hydro' && element === 'pyro') {
-            // Hydro + Pyro -> 1.5x Vaporize (1 hit)
-            finalDmg = Math.round(baseDmg * 1.5);
+            // Hydro + Pyro -> 1.5x Vaporize (1.9x with C2)
+            const vMult = hasC2 ? 1.9 : 1.5;
+            finalDmg = Math.round(baseDmg * vMult);
             cake.aura = null;
-            spawnFloatText(cake.x, cake.y - cake.radius - 28, 'VAPORIZE ×1.5!', '#fb923c', 21);
+            triggeredReaction = true;
+            spawnFloatText(cake.x, cake.y - cake.radius - 28, `VAPORIZE ×${vMult}!`, '#fb923c', 21);
             spawnBurst(cake.x, cake.y, 24, 1.35, '#fb923c');
           } else if ((existing === 'pyro' && element === 'electro') || (existing === 'electro' && element === 'pyro')) {
-            // Overloaded -> +200 dmg explosion
+            // Overloaded -> +200 dmg explosion (+320 with C2)
+            const ovBonus = hasC2 ? 320 : 200;
             cake.aura = null;
-            finalDmg += 200;
+            triggeredReaction = true;
+            finalDmg += ovBonus;
             knockPower += 260;
             screenShake = Math.max(screenShake, 10);
             activeExplosions.push({ x: cake.x, y: cake.y, r: 16, maxR: cake.radius * 1.85, color: '#fb7185', life: 1 });
-            spawnFloatText(cake.x, cake.y - cake.radius - 30, 'OVERLOADED +200!', '#fb7185', 22);
+            spawnFloatText(cake.x, cake.y - cake.radius - 30, `OVERLOADED +${ovBonus}!`, '#fb7185', 22);
             spawnBurst(cake.x, cake.y, 32, 1.6, '#fb7185');
             playChime(180, 0.24, 'sawtooth');
+            // C2: Overloaded cancels the special attacks of normal bosses (Cakes 1–3, never the Final Boss)
+            if (hasC2 && cake.bossIndex >= 1 && cake.bossIndex <= 3 && bossHazards.length > 0) {
+              bossHazards.length = 0;
+              spawnFloatText(cake.x, cake.y - cake.radius - 56, 'SPECIAL INTERRUPTED!', '#fef08a', 17);
+            }
           } else if ((existing === 'hydro' && element === 'electro') || (existing === 'electro' && element === 'hydro')) {
             // Electro-Charged -> 40 dmg every 0.5s for 2s + Tased (cannot move/attack properly)
             cake.aura = null;
+            triggeredReaction = true;
             const now = performance.now();
+            const ecDmg = hasC2 ? 65 : 40;
             cake.tasedUntil = now + 2000;
-            cake.ecTicks = [now + 500, now + 1000, now + 1500, now + 2000];
+            cake.ecTicks = [now + 500, now + 1000, now + 1500, now + 2000].map((at) => ({ at, dmg: ecDmg }));
             spawnFloatText(cake.x, cake.y - cake.radius - 28, 'ELECTRO-CHARGED!', '#c084fc', 20);
             spawnBurst(cake.x, cake.y, 22, 1.3, '#c084fc');
             playChime(760, 0.16, 'square');
@@ -3090,9 +3326,50 @@
       spawnFloatText(cake.x, cake.y - cake.radius * 0.45, `${finalDmg}`, hitColor, finalDmg >= 200 ? 24 : 17);
       updateBossUI();
 
+      // C6: every reaction summons one of Alex's rose hammers
+      if (triggeredReaction && cake.hp > 0 && constellationLevel >= 6) summonAlexHammer();
+
       if (cake.hp <= 0) {
         onCakeDefeated();
       }
+    }
+
+    // ---- C6: Alex's rose hammer (all reactions at once, half effectiveness; uses C2 values since C6 includes C2)
+    function summonAlexHammer() {
+      if (constellationLevel < 6 || !cake.active || cake.defeated) return;
+      if (alexHammers.length >= 4) return;
+      alexHammers.push({ x: cake.x, y: -170, targetY: cake.y, vy: 1750, impacted: false, life: 1.0 });
+    }
+
+    function alexRoseBurst() {
+      if (!cake.active || cake.defeated) return;
+      const rose = '#fb7185';
+      const hit = (amt, label, color) => {
+        if (cake.defeated) return;
+        cake.hp = Math.max(0, cake.hp - amt);
+        cake.hitFlash = 0.14;
+        spawnFloatText(cake.x + (Math.random() - 0.5) * 50, cake.y - cake.radius * 0.5 - Math.random() * 22, `${amt}${label}`, color, 17);
+      };
+      hit(100, '', '#fda4af');                    // rose hammer base hit
+      hit(75, ' 🌹V', '#38bdf8');                  // half Vaporize bonus  (100 x 1.5 x 0.5)
+      hit(160, ' 🌹O', '#fb7185');                 // half Overloaded     (320 x 0.5)
+      const now = performance.now();               // half Electro-Charged + Tased
+      cake.tasedUntil = Math.max(cake.tasedUntil, now + 2000);
+      for (let i = 1; i <= 4; i++) cake.ecTicks.push({ at: now + i * 500, dmg: 33 });
+      const ang = Math.random() * Math.PI * 2;     // half Crystallize shard
+      crystalShards.push({
+        x: Math.max(50, Math.min(W - 50, cake.x + Math.cos(ang) * (cake.radius + 60))),
+        y: Math.max(100, Math.min(H - 80, cake.y + Math.sin(ang) * (cake.radius + 60))),
+        color: '#fda4af', amount: 60, life: 14
+      });
+      cake.squashX = 1.15; cake.squashY = 0.86;
+      screenShake = Math.max(screenShake, 9);
+      activeExplosions.push({ x: cake.x, y: cake.y, r: 14, maxR: cake.radius * 1.5, color: rose, life: 1 });
+      spawnBurst(cake.x, cake.y, 30, 1.5, rose);
+      spawnFloatText(cake.x, cake.y - cake.radius - 40, 'ROSE HAMMER!', '#fda4af', 18);
+      playChime(520, 0.2, 'triangle');
+      updateBossUI();
+      if (cake.hp <= 0) onCakeDefeated();
     }
 
     function onCakeDefeated() {
@@ -3108,13 +3385,16 @@
       if (cake.bossIndex === 0 && !cake0Beaten) {
         cake0Beaten = true;
         triggerSkyCelebration('birthday');
-        showToast('✦ Cake 0 Defeated! 4 Giant Boss Cakes unlocked in Wishes (✦)!');
-        questSubText.textContent = 'Open Wishes (✦) to challenge 4 Boss Cakes!';
+        showToast('✦ Cake 0 Defeated! Boss Cakes (Wishes ✦) & Constellations (Characters) unlocked!');
+        questSubText.textContent = 'Check Wishes (✦) & Characters for Constellations!';
       } else if (cake.bossIndex === 4 && !cake4Beaten) {
         cake4Beaten = true;
         triggerSkyCelebration('fell');
-        showToast('✦ Celestial Sovereign Defeated! ✦');
-        questSubText.textContent = 'Final Boss Cleared! Replay any cake in Wishes (✦)';
+        showToast('✦ Celestial Sovereign Defeated! A letter has arrived… ✦');
+        questSubText.textContent = 'Final Boss Cleared! Read your letter in the Handbook (📖)';
+        setTimeout(() => {
+          if (currentStage === 'hud' && !performanceEnded) openModal('handbook');
+        }, 3800);
       } else {
         showToast(`✦ ${CAKE_BOSSES[cake.bossIndex].shortName} Defeated! ✦`);
         questSubText.textContent = 'Victory! Pick another boss in Wishes (✦)';
@@ -3162,7 +3442,7 @@
       if (cake.active && !cake.defeated) {
         const dist = Math.hypot(cake.x - player.x, cake.y - player.y);
         if (dist <= cake.radius + 135) {
-          dealDamageToCake(dmg, 'physical', false, hitNum === 4 ? 240 : 120);
+          dealDamageToCake(Math.round(dmg * getAtkMult()), 'physical', false, hitNum === 4 ? 240 : 120);
         }
       }
     }
@@ -3189,7 +3469,7 @@
       });
       playChime(820, 0.2, 'sawtooth');
       if (cake.active && !cake.defeated) {
-        dealDamageToCake(50, theme.id, true, 220);
+        dealDamageToCake(Math.round(50 * getAtkMult()), theme.id, true, 220);
       }
     }
 
@@ -3217,7 +3497,7 @@
     const btnElem = document.getElementById('btn-skill-elem');
     function castElemSkill() {
       if (performanceEnded || currentStage !== 'hud') return;
-      if (!triggerCooldown(btnElem, 4.0)) return;
+      if (!triggerCooldown(btnElem, 4.0 * getCdMult())) return;
       const theme = THEMES[activeSlot];
       playChime(860, 0.18);
 
@@ -3239,7 +3519,7 @@
     const btnBurst = document.getElementById('btn-skill-burst');
     function castBurst() {
       if (performanceEnded || currentStage !== 'hud') return;
-      if (!triggerCooldown(btnBurst, 15.0)) return;
+      if (!triggerCooldown(btnBurst, 15.0 * getCdMult())) return;
       const theme = THEMES[activeSlot];
       const tx = (cake.active && !cake.defeated) ? cake.x : player.x + player.faceX * 140;
       const ty = (cake.active && !cake.defeated) ? cake.y : player.y + player.faceY * 140;
@@ -3277,7 +3557,7 @@
       if (player.dashCharges <= 0) {
         player.dashCdEnd = now + 2000;
         triggerCooldown(btnDash, 2.0);
-        setTimeout(() => { player.dashCharges = 2; }, 2000);
+        setTimeout(() => { player.dashCharges = getMaxDashes(); }, 2000);
       }
     }
 
@@ -3314,10 +3594,13 @@
       slot.addEventListener('click', () => selectPartySlot(Number(slot.dataset.slot)));
     });
 
-    btnElem.addEventListener('click', castElemSkill);
-    btnBurst.addEventListener('click', castBurst);
-    btnDash.addEventListener('click', performDash);
-    document.getElementById('btn-skill-jump').addEventListener('click', performJump);
+    function bindTap(btn, fn) {
+      btn.addEventListener('pointerdown', (e) => { e.preventDefault(); fn(); });
+    }
+    bindTap(btnElem, castElemSkill);
+    bindTap(btnBurst, castBurst);
+    bindTap(btnDash, performDash);
+    bindTap(document.getElementById('btn-skill-jump'), performJump);
 
     // Primary Attack Button & Canvas Left-Click (Tap = 5-hit combo, Hold 1s = Heavy Beam)
     let holdTimer = null;
@@ -3347,17 +3630,32 @@
     }
 
     const btnPrimary = document.getElementById('btn-skill-primary');
-    btnPrimary.addEventListener('pointerdown', (e) => { e.preventDefault(); startAttackHold(); });
-    btnPrimary.addEventListener('pointerup', (e) => { e.preventDefault(); endAttackHold(); });
-    btnPrimary.addEventListener('pointercancel', endAttackHold);
+    let attackPointerId = null;
+    btnPrimary.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      attackPointerId = e.pointerId;
+      try { btnPrimary.setPointerCapture(e.pointerId); } catch (err) {}
+      startAttackHold();
+    });
 
     canvas.addEventListener('pointerdown', (e) => {
       if (e.button !== 0 || currentStage !== 'hud' || performanceEnded) return;
+      // Touch: left half of the screen = floating joystick, right half = attack
+      if (e.pointerType === 'touch' && e.clientX < window.innerWidth * 0.5) {
+        startFloatingJoy(e);
+        return;
+      }
+      attackPointerId = e.pointerId;
       startAttackHold();
     });
-    window.addEventListener('pointerup', () => {
+
+    function endAttackPointer(e) {
+      if (e.pointerId !== attackPointerId) return;   // other fingers (joystick etc.) never end the attack
+      attackPointerId = null;
       if (player.isCharging) endAttackHold();
-    });
+    }
+    window.addEventListener('pointerup', endAttackPointer);
+    window.addEventListener('pointercancel', endAttackPointer);
 
     /* =========================================================================
        8. VIRTUAL JOYSTICK (Touch + Mouse + Auto-Synced with WASD)
@@ -3381,12 +3679,33 @@
       handleJoyMove(e.clientX, e.clientY);
     });
 
+    // Floating joystick: appears under the thumb anywhere on the left half of the screen
+    function startFloatingJoy(e) {
+      if (performanceEnded || joyState.active) return;
+      const w = joyZone.getBoundingClientRect().width;
+      const half = w / 2;
+      const cx = Math.max(half + 8, Math.min(window.innerWidth * 0.5 - half, e.clientX));
+      const cy = Math.max(half + 8, Math.min(window.innerHeight - half - 8, e.clientY));
+      joyZone.style.setProperty('left', `${cx - half}px`, 'important');
+      joyZone.style.setProperty('top', `${cy - half}px`, 'important');
+      joyZone.style.setProperty('bottom', 'auto', 'important');
+      joyZone.classList.add('floating');
+      joyState.active = true;
+      joyState.pointerId = e.pointerId;
+      try { joyZone.setPointerCapture(e.pointerId); } catch (err) {}
+      handleJoyMove(e.clientX, e.clientY);
+    }
+
     function releaseJoy(e) {
       if (e.pointerId !== joyState.pointerId) return;
       joyState.active = false;
       joyState.pointerId = null;
       joyState.dx = 0;
       joyState.dy = 0;
+      joyZone.classList.remove('floating');
+      joyZone.style.removeProperty('left');
+      joyZone.style.removeProperty('top');
+      joyZone.style.removeProperty('bottom');
       updateJoystickVisual(0, 0);
     }
     joyZone.addEventListener('pointerup', releaseJoy);
@@ -3801,6 +4120,111 @@
       ctx.restore();
     }
 
+    // C6 Companion Sprite: Alex (fair-skinned Indian, curly dark hair, black suit, red rose)
+    function drawAlex(time) {
+      if (constellationLevel < 6) return;
+      const ax = alex.x, ay = alex.y;
+
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.36)';
+      ctx.beginPath();
+      ctx.ellipse(ax, ay + 10, 15, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.save();
+      ctx.translate(ax, ay);
+      if (alex.hurtFlash > 0) ctx.filter = 'brightness(1.7) saturate(1.5)';
+      if (alex.savePoseTimer > 0) { ctx.shadowColor = '#fb7185'; ctx.shadowBlur = 16; }
+
+      const moving = Math.hypot(alex.vx, alex.vy) > 12;
+      const step = moving ? Math.sin(alex.walkCycle * 11) : 0;
+      const bob = moving ? Math.abs(Math.sin(alex.walkCycle * 11)) * -2.2 : Math.sin(time * 0.004 + 1.2) * 1.1;
+      ctx.translate(0, bob);
+
+      // Trousers & dress shoes
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(-6.5, -5 + step * 2.6, 5, 11);
+      ctx.fillRect(1.5, -5 - step * 2.6, 5, 11);
+      ctx.fillStyle = '#020617';
+      ctx.beginPath();
+      ctx.roundRect(-7.5, 4.5 + step * 2.6, 6.5, 3.8, 1.5);
+      ctx.roundRect(1, 4.5 - step * 2.6, 6.5, 3.8, 1.5);
+      ctx.fill();
+
+      // Black suit jacket
+      ctx.fillStyle = '#11131a';
+      ctx.beginPath();
+      ctx.roundRect(-11, -20, 22, 16, 4);
+      ctx.fill();
+
+      // White shirt V + black tie
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.moveTo(-4, -20); ctx.lineTo(4, -20); ctx.lineTo(0, -10);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.moveTo(-1.3, -19.5); ctx.lineTo(1.3, -19.5); ctx.lineTo(1.6, -12); ctx.lineTo(0, -10); ctx.lineTo(-1.6, -12);
+      ctx.closePath();
+      ctx.fill();
+
+      // Red rose on the lapel
+      ctx.fillStyle = '#16a34a';
+      ctx.fillRect(4.5, -13.5, 1.8, 3.5);
+      ctx.fillStyle = '#e11d48';
+      ctx.beginPath();
+      ctx.arc(5.4, -15, 2.7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fda4af';
+      ctx.beginPath();
+      ctx.arc(4.8, -15.6, 0.9, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Hands
+      ctx.fillStyle = '#f2cfb6';
+      ctx.beginPath();
+      ctx.arc(-11, -6.5 - step * 2, 2.4, 0, Math.PI * 2);
+      ctx.arc(11, -6.5 + step * 2, 2.4, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Head (warm fair skin)
+      ctx.fillStyle = '#f2cfb6';
+      ctx.beginPath();
+      ctx.arc(0, -30, 9.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Curly dark hair: a cap of overlapping curls
+      ctx.fillStyle = '#1b1210';
+      ctx.beginPath();
+      ctx.arc(0, -34, 9.8, Math.PI * 1.02, Math.PI * 1.98);
+      ctx.fill();
+      for (let i = 0; i < 7; i++) {
+        const a = Math.PI * (1.04 + i * 0.15);
+        ctx.beginPath();
+        ctx.arc(Math.cos(a) * 9.2, -31 + Math.sin(a) * 9.6, 3.3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.beginPath();
+      ctx.arc(-4, -40.5, 3.4, 0, Math.PI * 2);
+      ctx.arc(1.5, -41.5, 3.6, 0, Math.PI * 2);
+      ctx.arc(6, -39.5, 3.1, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Eyes + small smile
+      ctx.fillStyle = '#0b0b10';
+      ctx.beginPath();
+      ctx.arc(-3.3, -29.5, 1.15, 0, Math.PI * 2);
+      ctx.arc(3.3, -29.5, 1.15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#a8553f';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(0, -26.2, 2.4, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
     function drawGiantHammer(h) {
       ctx.save();
       ctx.translate(h.x, h.y);
@@ -3944,10 +4368,17 @@
         updateJoystickVisual(ix, iy);
       }
 
-      if (player.isCharging) {
-        // Locked in place during 1s heavy beam charge
-        player.vx *= 0.8;
-        player.vy *= 0.8;
+      if (player.isCharging && performance.now() - player.chargeStart > 220) {
+        if (constellationLevel >= 1) {
+          // C1 Fluid Resonance: keep moving at 55% speed while charging
+          const slow = player.speed * 0.55;
+          player.vx += (ix * slow - player.vx) * Math.min(1, dt * 14);
+          player.vy += (iy * slow - player.vy) * Math.min(1, dt * 14);
+        } else {
+          // Locked in place during 1s heavy beam charge
+          player.vx *= 0.8;
+          player.vy *= 0.8;
+        }
       } else if (player.dashTimer > 0) {
         player.dashTimer -= dt;
         player.afterimages.push({ x: player.x, y: player.y - player.z, alpha: 0.9 });
@@ -3982,6 +4413,39 @@
       }
 
       if (player.hurtFlash > 0) player.hurtFlash -= dt;
+
+      // C6 companion follows the player
+      if (constellationLevel >= 6) {
+        const side = cake.active && cake.x < player.x ? 1 : -1;
+        const tx = player.x + side * 46;
+        const ty = player.y + 12;
+        const dx = tx - alex.x, dy = ty - alex.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 900) { alex.x = tx; alex.y = ty; }
+        alex.vx = dx * Math.min(1, dt * 5.5) / Math.max(dt, 0.001);
+        alex.vy = dy * Math.min(1, dt * 5.5) / Math.max(dt, 0.001);
+        alex.x += dx * Math.min(1, dt * 5.5);
+        alex.y += dy * Math.min(1, dt * 5.5);
+        if (Math.hypot(alex.vx, alex.vy) > 12) alex.walkCycle += dt;
+        if (alex.hurtFlash > 0) alex.hurtFlash -= dt;
+        if (alex.savePoseTimer > 0) alex.savePoseTimer -= dt;
+      }
+      for (let i = alexHammers.length - 1; i >= 0; i--) {
+        const ah = alexHammers[i];
+        if (!ah.impacted) {
+          ah.x = cake.active ? cake.x : ah.x;
+          ah.targetY = cake.active ? cake.y : ah.targetY;
+          ah.y += ah.vy * dt;
+          if (ah.y >= ah.targetY) {
+            ah.y = ah.targetY;
+            ah.impacted = true;
+            alexRoseBurst();
+          }
+        } else {
+          ah.life -= dt * 2.2;
+          if (ah.life <= 0) alexHammers.splice(i, 1);
+        }
+      }
       for (let i = player.afterimages.length - 1; i >= 0; i--) {
         player.afterimages[i].alpha -= dt * 4.5;
         if (player.afterimages[i].alpha <= 0) player.afterimages.splice(i, 1);
@@ -4013,10 +4477,12 @@
         s.life -= dt;
         if (s.life <= 0) { crystalShards.splice(i, 1); continue; }
         if (Math.hypot(player.x - s.x, player.y - s.y) < 36) {
-          player.shield = 100;
+          const gain = s.amount || 100;
+          // C2: shields stack up to 400
+          player.shield = constellationLevel >= 2 ? Math.min(400, player.shield + gain) : 100;
           player.shieldColor = s.color;
           updateShieldUI();
-          spawnFloatText(player.x, player.y - 46, 'SHIELD +100', s.color, 16);
+          spawnFloatText(player.x, player.y - 46, `SHIELD +${gain}`, s.color, 16);
           playChime(780, 0.14);
           crystalShards.splice(i, 1);
         }
@@ -4042,11 +4508,12 @@
 
           // Electro-Charged DoT ticks (40 dmg every 0.5s for 2s)
           for (let i = cake.ecTicks.length - 1; i >= 0; i--) {
-            if (now >= cake.ecTicks[i]) {
+            if (now >= cake.ecTicks[i].at) {
+              const tick = cake.ecTicks[i].dmg;
               cake.ecTicks.splice(i, 1);
-              cake.hp = Math.max(0, cake.hp - 40);
+              cake.hp = Math.max(0, cake.hp - tick);
               cake.hitFlash = 0.12;
-              spawnFloatText(cake.x, cake.y - cake.radius * 0.4, '40 ⚡', '#c084fc', 17);
+              spawnFloatText(cake.x, cake.y - cake.radius * 0.4, `${tick} ⚡`, '#c084fc', 17);
               updateBossUI();
               if (cake.hp <= 0) { onCakeDefeated(); break; }
             }
@@ -4081,11 +4548,12 @@
               }
 
               const def = CAKE_BOSSES[cake.bossIndex];
+              const sc = getBossScaledStats(cake.bossIndex);
               if (def.canAttack) {
                 // Regular Light Attacks
                 cake.regAttackTimer -= dt;
                 if (cake.regAttackTimer <= 0) {
-                  cake.regAttackTimer = def.regInterval;
+                  cake.regAttackTimer = sc.regInterval;
                   const baseAng = Math.atan2(player.y - cake.y, player.x - cake.x);
                   const spread = cake.bossIndex === 4 ? [-0.28, 0, 0.28] : [0];
                   for (const off of spread) {
@@ -4093,7 +4561,7 @@
                       x: cake.x, y: cake.y,
                       vx: Math.cos(baseAng + off) * (cake.bossIndex === 4 ? 330 : 265),
                       vy: Math.sin(baseAng + off) * (cake.bossIndex === 4 ? 330 : 265),
-                      r: 11, dmg: def.regDmg, color: def.accent, life: 4.5
+                      r: 11, dmg: sc.regDmg, color: def.accent, life: 4.5
                     });
                   }
                 }
@@ -4101,7 +4569,7 @@
                 // Telegraphed 200-dmg Special Attacks
                 cake.specialTimer -= dt;
                 if (cake.specialTimer <= 0) {
-                  cake.specialTimer = def.specialInterval;
+                  cake.specialTimer = sc.specialInterval;
                   spawnBossSpecial(def);
                 }
               }
@@ -4143,17 +4611,17 @@
           if (hz.kind === 'circle') {
             spawnBurst(hz.x, hz.y, 24, 1.4, hz.color);
             if (player.z < 36 && Math.hypot(player.x - hz.x, player.y - hz.y) <= hz.r) {
-              applyDamageToPlayer(200);
+              applyDamageToPlayer(getBossScaledStats(cake.bossIndex).specialDmg);
             }
           } else if (hz.kind === 'ring') {
             if (player.z < 34) {
               const d = Math.hypot(player.x - hz.x, player.y - hz.y);
-              if (d <= hz.r && d >= hz.innerR) applyDamageToPlayer(200);
+              if (d <= hz.r && d >= hz.innerR) applyDamageToPlayer(getBossScaledStats(cake.bossIndex).specialDmg);
             }
           } else if (hz.kind === 'beam') {
             const hitH = Math.abs(player.y - hz.y) < hz.halfW;
             const hitV = Math.abs(player.x - hz.x) < hz.halfW;
-            if (player.z < 36 && (hitH || hitV)) applyDamageToPlayer(200);
+            if (player.z < 36 && (hitH || hitV)) applyDamageToPlayer(getBossScaledStats(cake.bossIndex).specialDmg);
           }
         }
         if (hz.elapsed >= hz.warnTime + 0.45) {
@@ -4171,7 +4639,7 @@
           activeBeams.push({ x1: o.x, y1: o.y, x2: tx, y2: ty, color: o.color, life: 1 });
           playChime(920, 0.12, 'square');
           if (cake.active && !cake.defeated) {
-            dealDamageToCake(50, o.element, true, 140);
+            dealDamageToCake(Math.round(50 * getSkillMult()), o.element, true, 140);
           }
         }
         if (o.struck) o.life -= dt * 2.5;
@@ -4192,7 +4660,7 @@
             spawnBurst(h.x, h.y, 48, 2.2, h.color);
             playChime(140, 0.35, 'sawtooth');
             if (cake.active && !cake.defeated) {
-              dealDamageToCake(400, h.element, true, 360);
+              dealDamageToCake(Math.round(400 * getSkillMult()), h.element, true, 360);
             }
           }
         } else {
@@ -4472,9 +4940,13 @@
       // Draw Cake Boss & Player (Depth sorted by Y)
       if (cake.y < player.y) {
         drawCakeBoss(now);
+        if (alex.y < player.y) drawAlex(now);
         drawPlayer(now);
+        if (alex.y >= player.y) drawAlex(now);
       } else {
+        if (alex.y < player.y) drawAlex(now);
         drawPlayer(now);
+        if (alex.y >= player.y) drawAlex(now);
         drawCakeBoss(now);
       }
 
@@ -4519,6 +4991,14 @@
       // 3x Giant Hammer
       for (const h of activeHammers) {
         drawGiantHammer(h);
+      }
+      // C6 Alex's rose hammers (smaller, rose-gold)
+      for (const ah of alexHammers) {
+        ctx.save();
+        ctx.translate(ah.x, ah.y);
+        ctx.scale(0.42, 0.42);
+        drawGiantHammer({ x: 0, y: 0, life: ah.life, color: '#fb7185', impacted: ah.impacted });
+        ctx.restore();
       }
 
       // Basic Attack Slashes
@@ -4712,7 +5192,7 @@
           <button class="boss-card ${!unlocked ? 'locked' : ''} ${isActive ? 'active-boss' : ''}" data-boss-idx="${idx}" ${!unlocked ? 'disabled' : ''}>
             <div>
               <div class="text-sm font-semibold text-[#f3d9a4]">${b.name}</div>
-              <div class="text-xs text-white/70 mt-0.5">${b.subtitle} • ${b.maxHp.toLocaleString()} HP</div>
+              <div class="text-xs text-white/70 mt-0.5">${b.subtitle} • ${getBossScaledStats(idx).maxHp.toLocaleString()} HP${(idx === 4 && constellationLevel > 0) ? ` (C${constellationLevel} boosted)` : ''}</div>
             </div>
             <div class="text-xs font-semibold px-3 py-1 rounded-full ${unlocked ? 'bg-[#d3bc8e]/20 text-[#f3d9a4] border border-[#d3bc8e]/50' : 'bg-white/10 text-white/50'}">
               ${!unlocked ? '🔒 Beat Cake 0' : (isActive ? 'Active' : 'Summon')}
@@ -4737,6 +5217,105 @@
           spawnCakeBoss(idx);
         });
       });
+    }
+
+    function applyConstellation(level) {
+      const oldMax = player.maxHp || 2026;
+      constellationLevel = level;
+      player.maxHp = getPlayerMaxHp();
+      player.hp = Math.max(1, Math.min(player.maxHp, Math.round(player.hp / oldMax * player.maxHp)));
+      player.speed = getPlayerSpeed();
+      player.dashCharges = getMaxDashes();
+      alex.x = player.x - 46; alex.y = player.y + 12;
+      alex.savesUsed = 0; alex.hurtFlash = 0; alex.savePoseTimer = 0;
+      if (level < 6) alexHammers.length = 0;
+      updatePlayerHpUI();
+      spawnBurst(player.x, player.y - 16, 22, 1.2, '#f3d9a4');
+      playChime(level > 0 ? 760 : 420, 0.18, 'triangle');
+      showToast(level > 0 ? `✦ Constellation C${level} active` : '✦ Constellations cleared (C0)');
+    }
+
+    function renderConstellations() {
+      const inFight = cake.active && !cake.defeated;
+      const cardsHtml = CONSTELLATIONS.map((c) => {
+        const active = constellationLevel >= c.tier;
+        const locked = !cake0Beaten;
+        return `
+          <button class="const-card ${active ? 'unlocked' : ''} ${locked ? 'locked' : ''}" data-const-tier="${c.tier}" ${locked ? 'disabled' : ''}>
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="const-badge">${c.code}</div>
+              <div class="min-w-0">
+                <div class="text-sm font-semibold text-[#f3d9a4]">${c.name}</div>
+                <div class="text-xs text-white/70 mt-0.5 leading-snug">${c.desc}</div>
+              </div>
+            </div>
+            <div class="const-state">${locked ? '🔒 Locked' : (active ? 'Active' : 'Inactive')}</div>
+          </button>`;
+      }).join('');
+
+      modalBody.innerHTML = `
+        <div class="const-header">
+          <div>
+            <div class="text-[10px] uppercase tracking-[0.2em] text-[#d3bc8e] font-semibold">Constellation Level</div>
+            <div class="font-genshin text-xl text-[#f3d9a4]">C${constellationLevel}</div>
+          </div>
+          <div class="text-[11px] text-white/65 text-right leading-snug">
+            ${cake0Beaten ? 'Tap a tier to activate it and every tier below it.<br/>Tap the top active tier again to step down.' : 'Defeat <strong>Cake 0</strong> to unlock Constellations.'}
+          </div>
+        </div>
+        <p class="text-[11px] text-white/60">
+          Cakes 0–3 stay at normal difficulty. <strong>Cake 4 (Celestial Sovereign)</strong> gains +25% HP and +14% damage per constellation you activate.
+          ${inFight ? '<br/><span class="text-[#fda4af]">Constellations can’t be changed during a fight.</span>' : ''}
+        </p>
+        <div class="space-y-2">${cardsHtml}</div>
+      `;
+
+      modalBody.querySelectorAll('[data-const-tier]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (!cake0Beaten) return;
+          if (cake.active && !cake.defeated) {
+            showToast('Finish or leave the current fight first.');
+            return;
+          }
+          const t = Number(btn.dataset.constTier);
+          applyConstellation(constellationLevel === t ? t - 1 : t);
+          renderConstellations();
+        });
+      });
+    }
+
+    function renderHandbook() {
+      if (!cake4Beaten) {
+        modalBody.innerHTML = `
+          <div class="letter-sealed">
+            <div class="letter-seal">🌹</div>
+            <div class="font-genshin text-lg text-[#f3d9a4]">A Sealed Letter</div>
+            <p class="text-xs text-white/70 mt-2 leading-relaxed">
+              Something is waiting here for you.<br/>
+              Defeat the <strong>Celestial Sovereign</strong> (Cake 4) to break the seal.
+            </p>
+          </div>`;
+        return;
+      }
+      const hello = LETTER_RECIPIENT ? `Dear ${LETTER_RECIPIENT},` : 'Dear you,';
+      let delay = 0.2;
+      const paras = LETTER_PARAGRAPHS.map((t) => {
+        const html = `<p style="animation-delay:${delay.toFixed(1)}s">${t}</p>`;
+        delay += 0.9;
+        return html;
+      }).join('');
+      modalBody.innerHTML = `
+        <div class="letter-paper">
+          ${LETTER_RECIPIENT ? `<p class="letter-hello" style="animation-delay:0s">${hello}</p>` : ''}
+          ${paras}
+          <p class="letter-sign" style="animation-delay:${delay.toFixed(1)}s">${LETTER_SIGNOFF}<strong>${LETTER_SIGNATURE}</strong></p>
+        </div>`;
+
+      const curtainBtn = document.createElement('button');
+      curtainBtn.className = 'px-4 py-2 rounded-full bg-gradient-to-r from-[#7f1d1d] to-[#991b1b] border border-[#f3d9a4]/60 text-[#fff4d6] font-semibold text-xs sm:text-sm transition cursor-pointer';
+      curtainBtn.textContent = 'Close the Curtains';
+      curtainBtn.addEventListener('click', triggerEndPerformance);
+      modalFooter.appendChild(curtainBtn);
     }
 
     function triggerEndPerformance() {
@@ -4785,7 +5364,7 @@
     function openModal(key) {
       if (currentStage !== 'hud' || performanceEnded) return;
       activeModalKey = key;
-      modalPanel.classList.toggle('wide', key === 'paimon' || key === 'wishes');
+      modalPanel.classList.toggle('wide', key === 'paimon' || key === 'wishes' || key === 'characters' || key === 'handbook');
       modalTag.style.display = key === 'paimon' ? 'none' : 'block';
       modalFooter.innerHTML = '';
 
@@ -4808,6 +5387,14 @@
         modalTag.textContent = 'Top-Right • Slot 4';
         modalTitle.textContent = 'Inventory • Soundtrack';
         renderInventoryMusicList();
+      } else if (key === 'characters') {
+        modalTag.textContent = 'Top-Right • Slot 5';
+        modalTitle.textContent = 'Characters & Constellations';
+        renderConstellations();
+      } else if (key === 'handbook') {
+        modalTag.textContent = 'Top-Right • Slot 3';
+        modalTitle.textContent = cake4Beaten ? 'A Letter For You' : 'Adventurer Handbook';
+        renderHandbook();
       } else if (key === 'wishes') {
         modalTag.textContent = 'Top-Right • Slot 2';
         modalTitle.textContent = 'Birthday Wishes • Cake Arena';
