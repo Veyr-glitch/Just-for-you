@@ -1045,11 +1045,62 @@
       82% { opacity: 1; transform: translateY(0) scale(1); }
       100% { opacity: 0; transform: translateY(-8px) scale(0.97); }
     }
+
+    /* Inventory Music Switcher (Radiant Spincrystals) */
+    .track-card {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(211, 188, 142, 0.22);
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+    }
+
+    .track-card:hover {
+      background: rgba(211, 188, 142, 0.12);
+      border-color: rgba(243, 217, 164, 0.55);
+      transform: translateX(2px);
+    }
+
+    .track-card.playing {
+      background: linear-gradient(90deg, rgba(211, 188, 142, 0.2), rgba(211, 188, 142, 0.06));
+      border-color: var(--gold-bright);
+      box-shadow: 0 0 16px rgba(211, 188, 142, 0.18);
+    }
+
+    .eq-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2.5px;
+      height: 14px;
+    }
+
+    .eq-bars span {
+      width: 3px;
+      background: var(--gold-bright);
+      border-radius: 2px;
+      animation: eqBounce 0.9s ease-in-out infinite;
+    }
+
+    .eq-bars span:nth-child(2) { animation-delay: 0.2s; }
+    .eq-bars span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes eqBounce {
+      0%, 100% { height: 4px; }
+      50% { height: 14px; }
+    }
   </style>
 </head>
 <body>
 
-  <!-- Background Music Player (upload music.mp3 to your repo root) -->
+  <!-- Intro Music (music0.mp3, intro-only) & Overworld Music Player (music.mp3, music2.mp3..music5.mp3) -->
+  <audio id="introMusic" src="music0.mp3" loop preload="auto"></audio>
   <audio id="bgMusic" src="music.mp3" loop preload="auto"></audio>
 
   <!-- =========================================================================
@@ -1533,19 +1584,18 @@
     });
     introVideo.addEventListener('error', () => {
       introVideoAvailable = false;
-      introVideo.classList.remove('loaded');
     });
 
     // Exact choreography for intro.mp4:
-    // Gate rise: 4.8s -> 6.5s (pause cleanly on glowing gate, show ENTER)
-    // Door open: 9.7s -> 11.3s (cut right before 12s white flash -> Stage 4 black loading)
+    // Gate rise: 2.0s -> 13.9s (skip old login UI, pause cleanly on risen gate, show ENTER)
+    // Door open: 13.9s -> 14.65s (cut right before white flash -> Stage 4 black loading)
     introVideo.addEventListener('timeupdate', () => {
       if (currentStage !== 'celestia') return;
-      if (celestiaPhase === 'gate-rise' && introVideo.currentTime >= 6.5) {
+      if (celestiaPhase === 'gate-rise' && introVideo.currentTime >= 13.9) {
         introVideo.pause();
         celestiaPhase = 'ready';
         celestiaUI.classList.add('ready');
-      } else if (celestiaPhase === 'door-open' && introVideo.currentTime >= 11.3) {
+      } else if (celestiaPhase === 'door-open' && introVideo.currentTime >= 14.65) {
         introVideo.pause();
         startStage4Loading();
       }
@@ -1559,6 +1609,9 @@
       if (currentStage === 'splash') return;
       currentStage = 'splash';
       clearTimeout(splashTimer);
+
+      // Start intro music (music0.mp3) for the opening sequence
+      startIntroMusic();
 
       stageCelestia.classList.remove('active');
       celestiaUI.classList.remove('ready');
@@ -1582,6 +1635,9 @@
       clearTimeout(splashTimer);
       celestiaZoomProgress = 0;
 
+      // Ensure intro music is playing if not already started
+      startIntroMusic();
+
       stageSplash.classList.remove('active', 'reveal');
       stageCelestia.classList.add('active');
       celestiaUI.classList.remove('ready');
@@ -1589,7 +1645,7 @@
       if (introVideoAvailable) {
         celestiaPhase = 'gate-rise';
         try {
-          introVideo.currentTime = 4.8;
+          introVideo.currentTime = 2.0;
           const p = introVideo.play();
           if (p !== undefined) {
             p.catch(() => {
@@ -1625,8 +1681,8 @@
         }
       } catch (e) {}
 
-      // 2. Start Background Music (music.mp3) with smooth fade-in
-      startBackgroundMusic();
+      // 2. Crossfade from intro music (music0.mp3) into main track (music.mp3 - Loser)
+      crossfadeToMainMusic();
       playChime(784, 0.25, 'triangle');
 
       // 3. Hide ENTER button & server pill
@@ -1635,7 +1691,7 @@
       // 4. Play door-opening zoom before fading to Stage 4 black loading screen
       if (introVideoAvailable) {
         try {
-          introVideo.currentTime = 9.7;
+          introVideo.currentTime = 13.9;
           const p = introVideo.play();
           if (p !== undefined) {
             p.catch(() => startStage4Loading());
@@ -1643,7 +1699,7 @@
           // Safety fallback in case timeupdate lags
           setTimeout(() => {
             if (currentStage === 'celestia') startStage4Loading();
-          }, 1900);
+          }, 1200);
         } catch (e) {
           startStage4Loading();
         }
@@ -1756,11 +1812,25 @@
     });
 
     /* =========================================================================
-       2. BACKGROUND MUSIC (music.mp3) + UI CHIMES
+       2. MUSIC SYSTEM (music0.mp3 Intro-Only + 5 Selectable Overworld Tracks)
     ========================================================================= */
+    const introMusic = document.getElementById('introMusic');
     const bgMusic = document.getElementById('bgMusic');
+
+    // Selectable overworld tracks (music0.mp3 is strictly intro-only and excluded here)
+    const OVERWORLD_TRACKS = [
+      { id: 1, file: 'music.mp3',  title: 'Loser',   artist: 'Tame Impala' },
+      { id: 2, file: 'music2.mp3', title: 'Track 2', artist: 'Radiant Spincrystal II' },
+      { id: 3, file: 'music3.mp3', title: 'Track 3', artist: 'Radiant Spincrystal III' },
+      { id: 4, file: 'music4.mp3', title: 'Track 4', artist: 'Radiant Spincrystal IV' },
+      { id: 5, file: 'music5.mp3', title: 'Track 5', artist: 'Radiant Spincrystal V' }
+    ];
+
+    let currentTrackIndex = 0; // Starts on music.mp3 (Loser) after pressing ENTER
     let musicMuted = false;
-    let musicStarted = false;
+    let introMusicStarted = false;
+    let mainMusicStarted = false;
+    let fadeInterval = null;
     let audioCtx = null;
 
     function updateAudioIcons() {
@@ -1768,27 +1838,134 @@
       document.getElementById('icon-audio-off').classList.toggle('hidden', !musicMuted);
     }
 
-    function startBackgroundMusic() {
-      if (musicStarted) {
-        if (!musicMuted && bgMusic.paused) bgMusic.play().catch(() => {});
+    // Plays music0.mp3 during Stage 2 & Stage 3 (before ENTER is clicked)
+    function startIntroMusic() {
+      if (mainMusicStarted || musicMuted) return;
+      if (introMusicStarted && !introMusic.paused) return;
+
+      // Stop main music if replaying intro from Settings
+      bgMusic.pause();
+      introMusic.currentTime = 0;
+      introMusic.volume = 0.45;
+      const playPromise = introMusic.play();
+      if (playPromise !== undefined) {
+        playPromise.then(() => {
+          introMusicStarted = true;
+        }).catch(() => {
+          // Browsers block autoplay until first tap; unlock on first interaction during intro
+          const unlockIntro = () => {
+            if (currentStage === 'splash' || currentStage === 'celestia') {
+              if (!mainMusicStarted && !musicMuted) {
+                introMusic.volume = 0.45;
+                introMusic.play().then(() => { introMusicStarted = true; }).catch(() => {});
+              }
+            }
+            window.removeEventListener('pointerdown', unlockIntro);
+          };
+          window.addEventListener('pointerdown', unlockIntro, { once: true });
+        });
+      }
+    }
+
+    // Smoothly fades out music0.mp3 and fades in music.mp3 (Loser) when ENTER is pressed
+    function crossfadeToMainMusic() {
+      clearInterval(fadeInterval);
+      mainMusicStarted = true;
+      currentTrackIndex = 0;
+
+      // Reset bgMusic to default Track 1 (music.mp3)
+      if (!bgMusic.getAttribute('src') || bgMusic.getAttribute('src') !== OVERWORLD_TRACKS[0].file) {
+        bgMusic.src = OVERWORLD_TRACKS[0].file;
+      }
+
+      if (musicMuted) {
+        introMusic.pause();
         return;
       }
-      musicStarted = true;
+
       bgMusic.volume = 0;
       const playPromise = bgMusic.play();
       if (playPromise !== undefined) {
-        playPromise.then(() => {
+        playPromise.catch(() => {});
+      }
+
+      let step = 0;
+      const totalSteps = 20; // ~1.6 seconds smooth crossfade
+      const startIntroVol = introMusic.paused ? 0 : introMusic.volume;
+
+      fadeInterval = setInterval(() => {
+        step++;
+        const t = step / totalSteps;
+        if (musicMuted) {
+          introMusic.pause();
+          bgMusic.pause();
+          clearInterval(fadeInterval);
+          return;
+        }
+        if (!introMusic.paused) {
+          introMusic.volume = Math.max(0, startIntroVol * (1 - t));
+        }
+        bgMusic.volume = Math.min(0.55, 0.55 * t);
+
+        if (step >= totalSteps) {
+          introMusic.pause();
+          introMusic.currentTime = 0;
+          clearInterval(fadeInterval);
+        }
+      }, 80);
+    }
+
+    // Switch between the 5 overworld tracks (strictly locked until HUD is loaded; music0 excluded)
+    function switchTrack(index) {
+      if (currentStage !== 'hud') return;
+      if (index < 0 || index >= OVERWORLD_TRACKS.length) return;
+
+      const track = OVERWORLD_TRACKS[index];
+      const sameTrack = index === currentTrackIndex && !bgMusic.paused;
+
+      if (sameTrack) {
+        showToast(`♪ Already playing: ${track.title}`);
+        return;
+      }
+
+      clearInterval(fadeInterval);
+      introMusic.pause(); // Ensure music0 is never playing in HUD
+      currentTrackIndex = index;
+
+      // Auto-unmute if she explicitly selects a song
+      if (musicMuted) {
+        musicMuted = false;
+        updateAudioIcons();
+      }
+
+      bgMusic.src = track.file;
+      bgMusic.currentTime = 0;
+      bgMusic.volume = 0;
+
+      const p = bgMusic.play();
+      if (p !== undefined) {
+        p.then(() => {
           let vol = 0;
-          const fade = setInterval(() => {
+          fadeInterval = setInterval(() => {
             if (musicMuted) {
-              clearInterval(fade);
+              clearInterval(fadeInterval);
               return;
             }
-            vol = Math.min(0.55, vol + 0.03);
+            vol = Math.min(0.55, vol + 0.04);
             bgMusic.volume = vol;
-            if (vol >= 0.55) clearInterval(fade);
-          }, 80);
-        }).catch(() => {});
+            if (vol >= 0.55) clearInterval(fadeInterval);
+          }, 60);
+        }).catch(() => {
+          showToast(`Upload ${track.file} to your repo to play`);
+        });
+      }
+
+      playChime(740, 0.14);
+      showToast(`♪ Now Playing: ${track.title}`);
+
+      // Refresh Inventory modal list if currently open
+      if (modalBackdrop.classList.contains('open') && activeModalKey === 'inventory') {
+        renderInventoryMusicList();
       }
     }
 
@@ -1817,14 +1994,15 @@
       musicMuted = !musicMuted;
       updateAudioIcons();
       if (musicMuted) {
+        introMusic.pause();
         bgMusic.pause();
         showToast('Music: Muted');
       } else {
-        if (!musicStarted) {
-          startBackgroundMusic();
-        } else {
+        if (currentStage === 'hud') {
           bgMusic.volume = 0.55;
           bgMusic.play().catch(() => {});
+        } else {
+          startIntroMusic();
         }
         playChime(740, 0.16);
         showToast('Music: On');
@@ -2311,12 +2489,60 @@
     const modalTitle = document.getElementById('modal-title');
     const modalBody = document.getElementById('modal-body');
     const modalFooter = document.getElementById('modal-footer');
+    let activeModalKey = null;
+
+    function renderInventoryMusicList() {
+      const container = document.getElementById('music-track-list');
+      if (!container) return;
+      container.innerHTML = '';
+
+      OVERWORLD_TRACKS.forEach((track, idx) => {
+        const isPlaying = idx === currentTrackIndex && !musicMuted;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `track-card${isPlaying ? ' playing' : ''}`;
+        btn.innerHTML = `
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
+              isPlaying
+                ? 'bg-[#d3bc8e]/30 border border-[#f3d9a4] text-[#f3d9a4]'
+                : 'bg-white/5 border border-white/15 text-white/60'
+            }">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 3v10.55A4 4 0 1014 17V7h4V3h-6z"/>
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-semibold ${isPlaying ? 'text-[#f3d9a4]' : 'text-white'} truncate">${track.title}</div>
+              <div class="text-[11px] text-white/55 truncate">${track.artist}</div>
+            </div>
+          </div>
+          <div class="shrink-0">
+            ${
+              isPlaying
+                ? '<span class="eq-bars" aria-label="Playing"><span></span><span></span><span></span></span>'
+                : '<span class="text-[11px] font-medium text-[#d3bc8e]/80 px-2.5 py-1 rounded-full border border-[#d3bc8e]/30">Play</span>'
+            }
+          </div>
+        `;
+        btn.addEventListener('click', () => switchTrack(idx));
+        container.appendChild(btn);
+      });
+    }
 
     const MODAL_CONTENT = {
       events:     { tag: 'Top-Right • Slot 1', title: 'Events & Countdown', body: '<p>Ready for a birthday countdown, timeline, or special event banner.</p>' },
       wishes:     { tag: 'Top-Right • Slot 2', title: 'Birthday Wishes', body: '<p>Ready for a 1-pull / 10-pull Wish simulator dropping 5-star compliments and memories.</p>' },
       handbook:   { tag: 'Top-Right • Slot 3', title: 'Adventurer Handbook', body: '<p>Ready for a birthday checklist, mini-quests, or a heartfelt letter.</p>' },
-      inventory:  { tag: 'Top-Right • Slot 4', title: 'Inventory & Gifts', body: '<p>Ready for collectible virtual gifts, cake, coupons, or song links.</p>' },
+      inventory: {
+        tag: 'Top-Right • Slot 4',
+        title: 'Inventory • Soundtrack',
+        body: `
+          <p class="text-xs text-white/70">Select a Radiant Spincrystal to switch the background music.</p>
+          <div id="music-track-list" class="space-y-2 pt-1"></div>
+        `,
+        onRender: renderInventoryMusicList
+      },
       characters: { tag: 'Top-Right • Slot 5', title: 'Characters & Memories', body: '<p>Ready for her custom character stats, constellations, and photo memories.</p>' },
       paimon:     { tag: 'Top-Left • Profile', title: 'Main Menu', body: '<p>Quick overview and credits for <strong>Just For You</strong>.</p>' },
       minimap:    { tag: 'Top-Left • Minimap', title: 'World Map', body: '<p>Ready for custom waypoints and special locations.</p>' },
@@ -2331,6 +2557,8 @@
             primary: true,
             onClick: () => {
               closeModal();
+              mainMusicStarted = false;
+              introMusicStarted = false;
               startStage2Splash();
             }
           },
@@ -2350,10 +2578,15 @@
     function openModal(key) {
       const data = MODAL_CONTENT[key];
       if (!data) return;
+      activeModalKey = key;
       modalTag.textContent = data.tag;
       modalTitle.textContent = data.title;
       modalBody.innerHTML = data.body;
       modalFooter.innerHTML = '';
+
+      if (typeof data.onRender === 'function') {
+        data.onRender();
+      }
 
       if (data.actions) {
         data.actions.forEach((act) => {
@@ -2379,6 +2612,7 @@
     }
 
     function closeModal() {
+      activeModalKey = null;
       modalBackdrop.classList.remove('open');
       hudLayer.classList.remove('dimmed');
     }
