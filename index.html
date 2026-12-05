@@ -186,7 +186,6 @@
       z-index: 1;
     }
 
-    /* Optional intro.mp4 video layered seamlessly over the canvas fallback */
     #introVideo {
       position: absolute;
       inset: 0;
@@ -235,7 +234,6 @@
       pointer-events: auto;
     }
 
-    /* Genshin "Click to Begin" / ENTER button */
     .enter-btn {
       position: relative;
       padding: 12px 52px;
@@ -415,6 +413,7 @@
       display: block;
       z-index: 0;
       cursor: crosshair;
+      touch-action: none;
     }
 
     #hud-layer {
@@ -439,7 +438,6 @@
       pointer-events: auto;
     }
 
-    /* Crisp Genshin Icon Styling */
     .hud-icon-btn {
       position: relative;
       display: inline-flex;
@@ -467,7 +465,6 @@
       transform: scale(0.94);
     }
 
-    /* Desktop-only hover tooltips */
     .hud-tooltip {
       position: absolute;
       top: calc(100% + 8px);
@@ -605,6 +602,10 @@
       box-shadow: 0 0 16px rgba(211, 188, 142, 0.22);
     }
 
+    .party-slot.switch-cd {
+      opacity: 0.6;
+    }
+
     .party-avatar {
       width: clamp(32px, 4.5vmin, 44px);
       height: clamp(32px, 4.5vmin, 44px);
@@ -644,11 +645,97 @@
       }
     }
 
+    /* Boss Health Bar (Top-Center) */
+    #boss-bar-wrap {
+      position: fixed;
+      top: calc(clamp(10px, 2vmin, 20px) + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-18px);
+      z-index: 25;
+      width: min(420px, 46vw);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    #boss-bar-wrap.active {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .boss-hp-track {
+      position: relative;
+      width: 100%;
+      height: 11px;
+      background: rgba(12, 14, 22, 0.85);
+      border: 1.5px solid rgba(211, 188, 142, 0.8);
+      border-radius: 9999px;
+      overflow: hidden;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.75);
+    }
+
+    .boss-hp-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #b91c1c 0%, #ef4444 60%, #fca5a5 100%);
+      transition: width 0.14s ease-out;
+    }
+
+    .boss-aura-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 9999px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: rgba(15, 20, 30, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Virtual Joystick (Bottom-Left, above Chat) */
+    #joystick-zone {
+      position: fixed;
+      left: calc(clamp(16px, 3vmin, 34px) + var(--safe-left));
+      bottom: calc(clamp(54px, 9vmin, 76px) + var(--safe-bottom));
+      width: clamp(92px, 14vmin, 124px);
+      height: clamp(92px, 14vmin, 124px);
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(20, 26, 38, 0.42) 0%, rgba(12, 16, 26, 0.65) 100%);
+      border: 1.5px solid rgba(211, 188, 142, 0.42);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5), inset 0 0 14px rgba(243, 217, 164, 0.08);
+      backdrop-filter: blur(4px);
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+    }
+
+    #joystick-knob {
+      width: 40%;
+      height: 40%;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 30%, #fff4d6, #d3bc8e);
+      border: 2px solid rgba(255, 255, 255, 0.75);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.65), 0 0 12px rgba(243, 217, 164, 0.45);
+      pointer-events: none;
+      transform: translate(0px, 0px);
+      transition: transform 0.04s linear;
+    }
+
     /* Bottom-Right Action / Skill Buttons */
     .skill-cluster {
       position: relative;
-      width: clamp(144px, 20vmin, 200px);
-      height: clamp(128px, 18vmin, 178px);
+      width: clamp(156px, 21vmin, 214px);
+      height: clamp(134px, 18.5vmin, 184px);
     }
 
     .skill-btn {
@@ -664,6 +751,7 @@
       cursor: pointer;
       overflow: hidden;
       transition: transform 0.14s ease, border-color 0.2s ease;
+      touch-action: none;
     }
 
     .skill-btn:hover {
@@ -708,11 +796,19 @@
       bottom: clamp(86px, 11.8vmin, 112px);
     }
 
+    .skill-btn-jump {
+      width: clamp(36px, 4.8vmin, 44px);
+      height: clamp(36px, 4.8vmin, 44px);
+      right: clamp(106px, 14.5vmin, 138px);
+      bottom: clamp(66px, 9.2vmin, 88px);
+      border-color: rgba(167, 243, 208, 0.75);
+    }
+
     .cooldown-overlay {
       position: absolute;
       inset: 0;
       border-radius: 9999px;
-      background: rgba(10, 14, 22, 0.75);
+      background: rgba(10, 14, 22, 0.78);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -775,180 +871,63 @@
 
     /* =========================================================================
        CRITICAL MOBILE LANDSCAPE FIX (max-height: 500px)
-       Prevents Party Switcher Slots 3 & 4 from colliding with Skill Cluster
     ========================================================================= */
     @media (max-height: 500px) {
-      .minimap-wrap {
-        width: 72px;
-        height: 72px;
-      }
-      .paimon-badge {
-        width: 26px;
-        height: 26px;
-      }
-      .quest-tracker {
-        margin-top: 4px;
-        padding: 3px 8px 3px 4px;
-      }
-      .quest-title {
-        font-size: 11px !important;
-      }
-      .quest-sub {
-        font-size: 9.5px !important;
-      }
-      .hud-icon-btn {
-        width: 30px;
-        height: 30px;
-      }
-      .hud-icon-btn svg {
-        width: 15px;
-        height: 15px;
-      }
-      #btn-ping {
-        margin-top: 2px;
-        padding: 1px 6px;
-      }
+      .minimap-wrap { width: 72px; height: 72px; }
+      .paimon-badge { width: 26px; height: 26px; }
+      .quest-tracker { margin-top: 4px; padding: 3px 8px 3px 4px; }
+      .quest-title { font-size: 11px !important; }
+      .quest-sub { font-size: 9.5px !important; }
+      .hud-icon-btn { width: 30px; height: 30px; }
+      .hud-icon-btn svg { width: 15px; height: 15px; }
+      #btn-ping { margin-top: 2px; padding: 1px 6px; }
 
-      /* Anchor Party Switcher cleanly right below Top-Right icons */
       #party-container {
         top: calc(58px + var(--safe-top));
         transform: none;
         gap: 3px;
       }
-      .party-slot {
-        padding: 1.5px 5px 1.5px 8px;
-        gap: 6px;
-      }
-      .party-avatar {
-        width: 24px;
-        height: 24px;
-        border-width: 1.5px;
-      }
-      .party-avatar svg {
-        width: 13px;
-        height: 13px;
-      }
-      .party-name {
-        font-size: 10px !important;
-        line-height: 1.1;
-      }
-      .party-hp-bar {
-        width: 48px !important;
-        height: 3px !important;
-        margin-top: 2px !important;
-      }
+      .party-slot { padding: 1.5px 5px 1.5px 8px; gap: 6px; }
+      .party-avatar { width: 24px; height: 24px; border-width: 1.5px; }
+      .party-avatar svg { width: 13px; height: 13px; }
+      .party-name { font-size: 10px !important; line-height: 1.1; }
+      .party-hp-bar { width: 48px !important; height: 3px !important; margin-top: 2px !important; }
 
-      /* Compact Bottom-Right Skill Cluster so it sits cleanly below Party Slot 4 */
-      .skill-cluster {
-        width: 116px;
-        height: 92px;
-      }
-      .skill-btn-primary {
-        width: 44px;
-        height: 44px;
-        right: 2px;
-        bottom: 4px;
-      }
-      .skill-btn-primary svg {
-        width: 22px;
-        height: 22px;
-      }
-      .skill-btn-elem {
-        width: 34px;
-        height: 34px;
-        right: 54px;
-        bottom: 8px;
-      }
-      .skill-btn-elem svg {
-        width: 16px;
-        height: 16px;
-      }
-      .skill-btn-burst {
-        width: 36px;
-        height: 36px;
-        right: 40px;
-        bottom: 48px;
-      }
-      .skill-btn-burst svg {
-        width: 18px;
-        height: 18px;
-      }
-      .skill-btn-secondary {
-        width: 28px;
-        height: 28px;
-        right: 6px;
-        bottom: 54px;
-      }
-      .skill-btn-secondary svg {
-        width: 13px;
-        height: 13px;
-      }
+      .skill-cluster { width: 122px; height: 96px; }
+      .skill-btn-primary { width: 44px; height: 44px; right: 2px; bottom: 4px; }
+      .skill-btn-primary svg { width: 22px; height: 22px; }
+      .skill-btn-elem { width: 34px; height: 34px; right: 54px; bottom: 8px; }
+      .skill-btn-elem svg { width: 16px; height: 16px; }
+      .skill-btn-burst { width: 36px; height: 36px; right: 40px; bottom: 48px; }
+      .skill-btn-burst svg { width: 18px; height: 18px; }
+      .skill-btn-secondary { width: 28px; height: 28px; right: 6px; bottom: 54px; }
+      .skill-btn-secondary svg { width: 13px; height: 13px; }
+      .skill-btn-jump { width: 28px; height: 28px; right: 80px; bottom: 44px; }
+      .skill-btn-jump svg { width: 13px; height: 13px; }
 
-      .hp-bar-track {
-        width: 160px;
-        height: 11px;
-      }
+      #joystick-zone { width: 78px; height: 78px; bottom: calc(46px + var(--safe-bottom)); }
+      #boss-bar-wrap { width: min(290px, 44vw); }
+      .hp-bar-track { width: 160px; height: 11px; }
     }
 
-    /* Ultra-short landscape phones (e.g., 340px viewport height with browser bar) */
     @media (max-height: 380px) {
-      #party-container {
-        top: calc(52px + var(--safe-top));
-        gap: 2px;
-      }
-      .party-avatar {
-        width: 21px;
-        height: 21px;
-      }
-      .skill-cluster {
-        width: 106px;
-        height: 82px;
-      }
-      .skill-btn-primary {
-        width: 38px;
-        height: 38px;
-      }
-      .skill-btn-elem {
-        width: 30px;
-        height: 30px;
-        right: 46px;
-        bottom: 6px;
-      }
-      .skill-btn-burst {
-        width: 32px;
-        height: 32px;
-        right: 34px;
-        bottom: 42px;
-      }
-      .skill-btn-secondary {
-        width: 26px;
-        height: 26px;
-        right: 4px;
-        bottom: 46px;
-      }
+      #party-container { top: calc(52px + var(--safe-top)); gap: 2px; }
+      .party-avatar { width: 21px; height: 21px; }
+      .skill-cluster { width: 108px; height: 84px; }
+      .skill-btn-primary { width: 38px; height: 38px; }
+      .skill-btn-elem { width: 30px; height: 30px; right: 46px; bottom: 6px; }
+      .skill-btn-burst { width: 32px; height: 32px; right: 34px; bottom: 42px; }
+      .skill-btn-secondary { width: 26px; height: 26px; right: 4px; bottom: 46px; }
+      .skill-btn-jump { width: 26px; height: 26px; right: 68px; bottom: 36px; }
+      #joystick-zone { width: 68px; height: 68px; }
     }
 
-    /* Portrait Fallback Mode (if user taps "Continue anyway" on portrait phone) */
-    body.portrait-fallback .party-meta {
-      display: none;
-    }
-    body.portrait-fallback .party-slot {
-      padding: 3px;
-      background: transparent;
-    }
-    body.portrait-fallback .top-right-icons {
-      gap: 4px;
-    }
-    body.portrait-fallback .hud-icon-btn {
-      width: 32px;
-      height: 32px;
-    }
-    body.portrait-fallback .quest-tracker {
-      max-width: 155px;
-    }
-    body.portrait-fallback .hp-bar-track {
-      width: 135px;
-    }
+    body.portrait-fallback .party-meta { display: none; }
+    body.portrait-fallback .party-slot { padding: 3px; background: transparent; }
+    body.portrait-fallback .top-right-icons { gap: 4px; }
+    body.portrait-fallback .hud-icon-btn { width: 32px; height: 32px; }
+    body.portrait-fallback .quest-tracker { max-width: 155px; }
+    body.portrait-fallback .hp-bar-track { width: 135px; }
 
     /* =========================================================================
        MODALS, CHAT DRAWER & TOASTS
@@ -1019,7 +998,7 @@
 
     #toast-container {
       position: fixed;
-      top: calc(clamp(48px, 8vmin, 74px) + var(--safe-top));
+      top: calc(clamp(58px, 10vmin, 86px) + var(--safe-top));
       left: 50%;
       transform: translateX(-50%);
       z-index: 190;
@@ -1050,7 +1029,6 @@
       100% { opacity: 0; transform: translateY(-8px) scale(0.97); }
     }
 
-    /* Inventory Music Switcher (Radiant Spincrystals) */
     .track-card {
       width: 100%;
       display: flex;
@@ -1108,7 +1086,7 @@
   <audio id="bgMusic" src="music.mp3" preload="auto"></audio>
 
   <!-- =========================================================================
-       STAGE 1: MOBILE PORTRAIT GATE (Option A)
+       STAGE 1: MOBILE PORTRAIT GATE
   ========================================================================= -->
   <div id="portrait-gate" role="alertdialog" aria-modal="true" aria-label="Rotate device prompt">
     <div class="max-w-xs flex flex-col items-center">
@@ -1132,12 +1110,11 @@
   </div>
 
   <!-- =========================================================================
-       STAGE 1: BLACK & GOLD TITLE SPLASH
+       STAGE 2: BLACK & GOLD TITLE SPLASH
   ========================================================================= -->
   <section id="stage-splash" aria-label="Birthday Title Splash">
     <canvas id="splash-canvas"></canvas>
     <div class="splash-content">
-      <!-- Delicate Golden Genshin Crescent & Four-Point Star Ornament -->
       <svg class="w-16 h-16 mb-5 text-[#f3d9a4] splash-line splash-line-1" viewBox="0 0 64 64" fill="none">
         <path d="M36 12C24.5 14 17 24.5 19.5 36C21.5 45.5 30 52 39.5 51C30.5 53 20 47.5 17 37.5C13.8 26.5 20.5 15 31.5 12C33 11.6 34.5 11.6 36 12Z" fill="url(#goldGrad)" opacity="0.88"/>
         <path d="M36 18L38.2 25.8L46 28L38.2 30.2L36 38L33.8 30.2L26 28L33.8 25.8L36 18Z" fill="#fff4d6"/>
@@ -1168,12 +1145,8 @@
        STAGE 3: CELESTIA BRIDGE & GATE SCREEN
   ========================================================================= -->
   <section id="stage-celestia" aria-label="Celestia Login Screen">
-    <!-- Built-in Cinematic Canvas Fallback -->
     <canvas id="celestia-canvas"></canvas>
-
-    <!-- Optional intro.mp4 Video (automatically displays if uploaded to repo) -->
     <video id="introVideo" src="intro.mp4" muted playsinline preload="auto"></video>
-
     <div class="celestia-vignette"></div>
 
     <div id="celestia-ui" class="celestia-ui">
@@ -1194,7 +1167,6 @@
   <section id="stage-loading" aria-label="Loading World">
     <canvas id="loading-canvas"></canvas>
     <div class="loading-panel">
-      <!-- 7 Geometric Elemental / Star Emblems -->
       <div class="loading-emblems" id="loading-emblems">
         <svg class="loading-emblem" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3 3-7z"/></svg>
         <svg class="loading-emblem" viewBox="0 0 24 24" fill="currentColor"><polygon points="12,2 21,12 12,22 3,12"/></svg>
@@ -1205,35 +1177,48 @@
         <svg class="loading-emblem" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke="currentColor" stroke-width="2"/></svg>
       </div>
 
-      <!-- Golden Progress Bar -->
       <div class="loading-bar-track">
         <div id="loading-bar-fill" class="loading-bar-fill"></div>
       </div>
 
-      <!-- Caption & Tip -->
       <div class="w-full flex items-center justify-between text-[11px] sm:text-xs tracking-wider text-[#f3d9a4]">
         <span class="font-genshin uppercase">Entering World...</span>
         <span id="loading-percent" class="font-mono text-[#d3bc8e]">0%</span>
       </div>
       <div class="text-[11px] text-[#d3bc8e]/75 tracking-wide text-center">
-        Tip: Tap any icon in the HUD to explore.
+        Tip: Use WASD or Joystick to move, Space to jump, and combine elements on the Birthday Cake!
       </div>
     </div>
   </section>
 
   <!-- =========================================================================
-       STAGE 5: GENSHIN OVERWORLD HUD
+       STAGE 5: GENSHIN OVERWORLD HUD & COMBAT ARENA
   ========================================================================= -->
-  <canvas id="scene-canvas" aria-label="Interactive Genshin twilight landscape"></canvas>
+  <canvas id="scene-canvas" aria-label="Interactive Genshin birthday arena"></canvas>
 
   <div id="hud-layer">
+
+    <!-- TOP-CENTER: GIANT BIRTHDAY CAKE BOSS BAR -->
+    <div id="boss-bar-wrap">
+      <div class="w-full flex items-center justify-between px-1">
+        <span class="font-genshin text-xs sm:text-sm font-bold text-[#f3d9a4] hud-text-shadow tracking-wider">
+          Giant Birthday Cake
+        </span>
+        <span id="boss-hp-text" class="text-[11px] sm:text-xs font-mono font-bold text-white/95 hud-text-shadow">
+          5000 / 5000
+        </span>
+      </div>
+      <div class="boss-hp-track">
+        <div id="boss-hp-fill" class="boss-hp-fill"></div>
+      </div>
+      <div id="boss-status-row" class="flex items-center gap-2 min-h-[18px]"></div>
+    </div>
 
     <!-- TOP-LEFT ZONE: Minimap, Audio/Fullscreen Utility Buttons & Quest Tracker -->
     <div class="fixed top-0 left-0 flex flex-col items-start pointer-events-none"
          style="padding-top: calc(clamp(8px, 1.8vmin, 20px) + var(--safe-top)); padding-left: calc(clamp(10px, 2.2vmin, 24px) + var(--safe-left));">
 
       <div class="flex items-start gap-2 hud-interactive">
-        <!-- Circular Minimap + Star Profile Badge -->
         <div class="minimap-wrap">
           <button id="btn-paimon" class="paimon-badge" aria-label="Main Menu">
             <svg class="w-4 h-4 sm:w-5 sm:h-5 text-[#f3d9a4]" viewBox="0 0 24 24" fill="currentColor">
@@ -1268,7 +1253,6 @@
           </div>
         </div>
 
-        <!-- Audio Mute/Unmute & Fullscreen Toggle -->
         <div class="flex flex-col gap-1.5 pt-0.5">
           <button id="btn-audio" class="hud-icon-btn !w-8 !h-8" aria-label="Toggle Background Music">
             <svg id="icon-audio-on" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -1293,16 +1277,15 @@
         </div>
       </div>
 
-      <!-- Quest Tracker -->
       <div id="btn-quest" class="quest-tracker hud-interactive" role="button" tabindex="0">
         <div class="flex items-center gap-2">
           <span class="quest-diamond"></span>
           <div class="leading-tight">
             <div class="quest-title text-xs sm:text-sm font-semibold text-white hud-text-shadow">
-              Birthday Quest • Prototype
+              Birthday Quest • Cake Boss
             </div>
-            <div class="quest-sub text-[10.5px] font-medium text-[#f3d9a4] hud-text-shadow mt-0.5">
-              Tap any HUD button to test
+            <div id="quest-sub-text" class="quest-sub text-[10.5px] font-medium text-[#f3d9a4] hud-text-shadow mt-0.5">
+              Defeat the Giant Birthday Cake
             </div>
           </div>
         </div>
@@ -1364,7 +1347,6 @@
         </button>
       </div>
 
-      <!-- Ping / Signal Indicator -->
       <button id="btn-ping" class="hud-interactive mt-1 flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-black/30 hover:bg-black/50 transition cursor-pointer">
         <span class="flex items-end gap-[2px] h-2.5">
           <span class="w-[2.5px] h-1 bg-[#7be856] rounded-sm"></span>
@@ -1438,19 +1420,26 @@
       </div>
     </div>
 
-    <!-- BOTTOM-RIGHT ZONE: Skill Arc + UID Tag -->
+    <!-- BOTTOM-LEFT VIRTUAL JOYSTICK (Synced with WASD on Chromebook + Touch on Mobile/Tablet) -->
+    <div id="joystick-zone" class="hud-interactive" aria-label="Movement Joystick">
+      <div id="joystick-knob"></div>
+    </div>
+
+    <!-- BOTTOM-RIGHT ZONE: Skill Arc + Jump + UID Tag -->
     <div class="fixed bottom-0 right-0 flex flex-col items-end pointer-events-none"
          style="padding-bottom: calc(clamp(4px, 1.2vmin, 12px) + var(--safe-bottom)); padding-right: calc(clamp(10px, 2.2vmin, 24px) + var(--safe-right));">
 
       <div class="skill-cluster hud-interactive">
-        <button id="btn-skill-burst" class="skill-btn skill-btn-burst" aria-label="Elemental Burst">
+        <!-- Elemental Burst (Q): 15s CD, Giant Hammer 400 dmg -->
+        <button id="btn-skill-burst" class="skill-btn skill-btn-burst" aria-label="Elemental Burst (Q)">
           <svg class="w-6 h-6 text-[#f3d9a4]" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12 1l2.8 7.2L22 11l-7.2 2.8L12 21l-2.8-7.2L2 11l7.2-2.8L12 1z"/>
           </svg>
           <div class="cooldown-overlay"><span class="cd-text"></span></div>
         </button>
 
-        <button id="btn-skill-elem" class="skill-btn skill-btn-elem" aria-label="Elemental Skill">
+        <!-- Elemental Skill (E): 4s CD, 2 Orbs Lightning 100 dmg (50x2) -->
+        <button id="btn-skill-elem" class="skill-btn skill-btn-elem" aria-label="Elemental Skill (E)">
           <svg class="w-5 h-5 text-[#93c5fd]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <circle cx="12" cy="12" r="4"/>
             <path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12"/>
@@ -1458,13 +1447,23 @@
           <div class="cooldown-overlay"><span class="cd-text"></span></div>
         </button>
 
-        <button id="btn-skill-dash" class="skill-btn skill-btn-secondary" aria-label="Starlight Dash">
-          <svg class="w-4 h-4 text-white/90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M13 5l7 7-7 7M5 5l7 7-7 7"/>
+        <!-- Jump (Space): Unlimited directional jump -->
+        <button id="btn-skill-jump" class="skill-btn skill-btn-jump" aria-label="Jump (Space)">
+          <svg class="w-4 h-4 text-[#a7f3d0]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <path d="M12 19V5M5 12l7-7 7 7"/>
           </svg>
         </button>
 
-        <button id="btn-skill-primary" class="skill-btn skill-btn-primary" aria-label="Cast Stardust">
+        <!-- Dodge / Dash (Shift): Double dash then 2s CD, pure dodge -->
+        <button id="btn-skill-dash" class="skill-btn skill-btn-secondary" aria-label="Dodge Dash (Shift)">
+          <svg class="w-4 h-4 text-white/90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M13 5l7 7-7 7M5 5l7 7-7 7"/>
+          </svg>
+          <div class="cooldown-overlay"><span class="cd-text"></span></div>
+        </button>
+
+        <!-- Primary Attack (Tap: 5-hit combo 15/15/15/15/25 | Hold: 1s Lock + 50 dmg Beam) -->
+        <button id="btn-skill-primary" class="skill-btn skill-btn-primary" aria-label="Attack / Hold for Heavy Beam">
           <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3z"/>
             <circle cx="12" cy="12" r="2.5" fill="#f3d9a4" stroke="none"/>
@@ -1477,9 +1476,12 @@
       </button>
     </div>
 
-    <!-- BOTTOM-CENTER ZONE: Level + HP Bar -->
+    <!-- BOTTOM-CENTER ZONE: Shield Indicator + Level + HP Bar -->
     <div class="fixed bottom-0 left-1/2 -translate-x-1/2 flex flex-col items-center pointer-events-none"
          style="padding-bottom: calc(clamp(8px, 1.8vmin, 18px) + var(--safe-bottom));">
+      <div id="shield-badge" class="hidden mb-1 px-2.5 py-0.5 rounded-full bg-[#f3d9a4]/20 border border-[#f3d9a4]/80 text-[10px] font-bold text-[#fff4d6] tracking-wider uppercase hud-text-shadow">
+        Shield: 100
+      </div>
       <div id="btn-hp-bar" class="hud-interactive flex items-center gap-2 cursor-pointer" role="button" tabindex="0">
         <span class="text-xs sm:text-sm font-bold text-white hud-text-shadow tracking-wide">Lv. 18</span>
         <div class="hp-bar-track">
@@ -1521,12 +1523,12 @@
 
     <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3 text-xs sm:text-sm">
       <div class="bg-white/5 border border-white/10 rounded-xl p-3">
-        <div class="text-[11px] font-semibold text-[#f3d9a4] mb-1">System • Quest Notice</div>
-        <p class="text-white/85 leading-relaxed">Welcome to the Birthday HUD! Tap any icon or press keys 1–4 on desktop to switch themes.</p>
+        <div class="text-[11px] font-semibold text-[#f3d9a4] mb-1">System • Combat Guide</div>
+        <p class="text-white/85 leading-relaxed">WASD / Joystick to move • Space to Jump • Shift / >> to Double-Dash • Tap/Click to Combo • Hold to Charge Beam • E for Orbs • Q for Giant Hammer • 1–4 to switch Elements!</p>
       </div>
       <div class="bg-[#d3bc8e]/12 border border-[#d3bc8e]/30 rounded-xl p-3">
         <div class="text-[11px] font-semibold text-[#93c5fd] mb-1">Alex</div>
-        <p class="text-white/90 leading-relaxed">Happy Birthday! This chat drawer is ready for custom messages and inside jokes.</p>
+        <p class="text-white/90 leading-relaxed">Happy Birthday! Try triggering Vaporize, Overloaded, Electro-Charged, and Crystallize on the giant cake.</p>
       </div>
     </div>
 
@@ -1581,7 +1583,6 @@
     const hudLayer = document.getElementById('hud-layer');
     const introVideo = document.getElementById('introVideo');
 
-    // Detect if intro.mp4 is present and playable
     introVideo.addEventListener('loadedmetadata', () => {
       introVideoAvailable = true;
       introVideo.classList.add('loaded');
@@ -1590,9 +1591,6 @@
       introVideoAvailable = false;
     });
 
-    // Exact choreography for intro.mp4:
-    // Gate rise: 2.0s -> 13.9s (skip old login UI, pause cleanly on risen gate, show ENTER)
-    // Door open: 13.9s -> 14.65s (cut right before white flash -> Stage 4 black loading)
     introVideo.addEventListener('timeupdate', () => {
       if (currentStage !== 'celestia') return;
       if (celestiaPhase === 'gate-rise' && introVideo.currentTime >= 13.9) {
@@ -1613,8 +1611,6 @@
       if (currentStage === 'splash') return;
       currentStage = 'splash';
       clearTimeout(splashTimer);
-
-      // Start intro music (music0.mp3) for the opening sequence
       startIntroMusic();
 
       stageCelestia.classList.remove('active');
@@ -1627,7 +1623,6 @@
         setTimeout(() => stageSplash.classList.add('reveal'), 60);
       });
 
-      // Hold ~2.8s then crossfade into Stage 3
       splashTimer = setTimeout(() => {
         startStage3Celestia();
       }, 2800);
@@ -1638,8 +1633,6 @@
       currentStage = 'celestia';
       clearTimeout(splashTimer);
       celestiaZoomProgress = 0;
-
-      // Ensure intro music is playing if not already started
       startIntroMusic();
 
       stageSplash.classList.remove('active', 'reveal');
@@ -1653,7 +1646,6 @@
           const p = introVideo.play();
           if (p !== undefined) {
             p.catch(() => {
-              // If autoplay is blocked, show ENTER immediately
               celestiaPhase = 'ready';
               celestiaUI.classList.add('ready');
             });
@@ -1663,7 +1655,6 @@
           celestiaUI.classList.add('ready');
         }
       } else {
-        // Fallback canvas: reveal ENTER smoothly after brief moment
         celestiaPhase = 'ready';
         setTimeout(() => {
           if (currentStage === 'celestia') celestiaUI.classList.add('ready');
@@ -1675,7 +1666,6 @@
       if (currentStage !== 'celestia' || celestiaPhase === 'door-open') return;
       celestiaPhase = 'door-open';
 
-      // 1. Request Fullscreen (with vendor fallbacks & silent catch for iOS)
       try {
         const el = document.documentElement;
         if (!document.fullscreenElement && el.requestFullscreen) {
@@ -1685,22 +1675,15 @@
         }
       } catch (e) {}
 
-      // 2. Crossfade from intro music (music0.mp3) into main track (music.mp3 - Loser)
       crossfadeToMainMusic();
       playChime(784, 0.25, 'triangle');
-
-      // 3. Hide ENTER button & server pill
       celestiaUI.classList.remove('ready');
 
-      // 4. Play door-opening zoom before fading to Stage 4 black loading screen
       if (introVideoAvailable) {
         try {
           introVideo.currentTime = 13.9;
           const p = introVideo.play();
-          if (p !== undefined) {
-            p.catch(() => startStage4Loading());
-          }
-          // Safety fallback in case timeupdate lags
+          if (p !== undefined) p.catch(() => startStage4Loading());
           setTimeout(() => {
             if (currentStage === 'celestia') startStage4Loading();
           }, 1200);
@@ -1708,7 +1691,6 @@
           startStage4Loading();
         }
       } else {
-        // Fallback canvas: ~0.9s camera zoom into the glowing gate
         const zoomStart = performance.now();
         function runFallbackZoom(now) {
           if (currentStage !== 'celestia') return;
@@ -1728,32 +1710,27 @@
       currentStage = 'loading';
       introVideo.pause();
 
-      // Reset loading UI
       loadingBarFill.style.width = '0%';
       loadingPercent.textContent = '0%';
       loadingEmblems.forEach((em) => em.classList.remove('lit'));
 
-      // Fade into pure black loading screen
       stageLoading.classList.add('active');
       setTimeout(() => {
         stageCelestia.classList.remove('active');
       }, 450);
 
-      // Animate 0% -> 100% over ~2.2 seconds
       const duration = 2200;
       const startTime = performance.now();
 
       function tickLoading(now) {
         if (currentStage !== 'loading') return;
         const raw = Math.min(1, (now - startTime) / duration);
-        // Smooth ease-in-out curve
         const progress = raw < 0.5 ? 2 * raw * raw : 1 - Math.pow(-2 * raw + 2, 2) / 2;
         const pct = Math.round(progress * 100);
 
         loadingBarFill.style.width = `${pct}%`;
         loadingPercent.textContent = `${pct}%`;
 
-        // Light up the 7 golden emblems sequentially
         const litCount = Math.floor(progress * loadingEmblems.length + 0.15);
         loadingEmblems.forEach((em, idx) => {
           em.classList.toggle('lit', idx < litCount);
@@ -1776,13 +1753,13 @@
       hudLayer.classList.add('visible');
       stageLoading.classList.remove('active');
       spawnBurst(W * 0.5, H * 0.45, 36, 1.5);
+      resetCombatWorld();
+      scheduleCakeDrop();
     }
 
-    // Allow skipping Stage 2 splash on tap/click
     stageSplash.addEventListener('click', () => {
       if (currentStage === 'splash') startStage3Celestia();
     });
-
     document.getElementById('btn-enter').addEventListener('click', handleEnterClick);
 
     function checkOrientation() {
@@ -1797,9 +1774,7 @@
       } else {
         portraitGate.classList.remove('active');
         document.body.classList.remove('portrait-fallback');
-        if (currentStage === 'init') {
-          startStage2Splash();
-        }
+        if (currentStage === 'init') startStage2Splash();
       }
     }
 
@@ -1821,7 +1796,6 @@
     const introMusic = document.getElementById('introMusic');
     const bgMusic = document.getElementById('bgMusic');
 
-    // Selectable overworld tracks (music0.mp3 is strictly intro-only and excluded here)
     const OVERWORLD_TRACKS = [
       { id: 1, file: 'music.mp3',  title: 'Loser',    artist: 'Tame Impala' },
       { id: 2, file: 'music2.mp3', title: '2DK',      artist: 'grentperez' },
@@ -1830,7 +1804,7 @@
       { id: 5, file: 'music5.mp3', title: 'Mute',     artist: 'The Neighbourhood' }
     ];
 
-    let currentTrackIndex = 0; // Starts on music.mp3 (Loser) after pressing ENTER
+    let currentTrackIndex = 0;
     let musicMuted = false;
     let introMusicStarted = false;
     let mainMusicStarted = false;
@@ -1842,12 +1816,10 @@
       document.getElementById('icon-audio-off').classList.toggle('hidden', !musicMuted);
     }
 
-    // Plays music0.mp3 during Stage 2 & Stage 3 (before ENTER is clicked)
     function startIntroMusic() {
       if (mainMusicStarted || musicMuted) return;
       if (introMusicStarted && !introMusic.paused) return;
 
-      // Stop main music if replaying intro from Settings
       bgMusic.pause();
       introMusic.currentTime = 0;
       introMusic.volume = 0.45;
@@ -1856,7 +1828,6 @@
         playPromise.then(() => {
           introMusicStarted = true;
         }).catch(() => {
-          // Browsers block autoplay until first tap; unlock on first interaction during intro
           const unlockIntro = () => {
             if (currentStage === 'splash' || currentStage === 'celestia') {
               if (!mainMusicStarted && !musicMuted) {
@@ -1871,13 +1842,11 @@
       }
     }
 
-    // Smoothly fades out music0.mp3 and fades in music.mp3 (Loser) when ENTER is pressed
     function crossfadeToMainMusic() {
       clearInterval(fadeInterval);
       mainMusicStarted = true;
       currentTrackIndex = 0;
 
-      // Reset bgMusic to default Track 1 (music.mp3)
       if (!bgMusic.getAttribute('src') || bgMusic.getAttribute('src') !== OVERWORLD_TRACKS[0].file) {
         bgMusic.src = OVERWORLD_TRACKS[0].file;
       }
@@ -1889,12 +1858,10 @@
 
       bgMusic.volume = 0;
       const playPromise = bgMusic.play();
-      if (playPromise !== undefined) {
-        playPromise.catch(() => {});
-      }
+      if (playPromise !== undefined) playPromise.catch(() => {});
 
       let step = 0;
-      const totalSteps = 20; // ~1.6 seconds smooth crossfade
+      const totalSteps = 20;
       const startIntroVol = introMusic.paused ? 0 : introMusic.volume;
 
       fadeInterval = setInterval(() => {
@@ -1919,7 +1886,6 @@
       }, 80);
     }
 
-    // Switch between the 5 overworld tracks (strictly locked until HUD is loaded; music0 excluded)
     function switchTrack(index, isAutoAdvance = false) {
       if (!isAutoAdvance && currentStage !== 'hud') return;
       if (index < 0 || index >= OVERWORLD_TRACKS.length) return;
@@ -1933,10 +1899,9 @@
       }
 
       clearInterval(fadeInterval);
-      introMusic.pause(); // Ensure music0 is never playing in HUD
+      introMusic.pause();
       currentTrackIndex = index;
 
-      // Auto-unmute if she explicitly selects a song
       if (!isAutoAdvance && musicMuted) {
         musicMuted = false;
         updateAudioIcons();
@@ -1951,10 +1916,7 @@
         p.then(() => {
           let vol = 0;
           fadeInterval = setInterval(() => {
-            if (musicMuted) {
-              clearInterval(fadeInterval);
-              return;
-            }
+            if (musicMuted) { clearInterval(fadeInterval); return; }
             vol = Math.min(0.55, vol + 0.04);
             bgMusic.volume = vol;
             if (vol >= 0.55) clearInterval(fadeInterval);
@@ -1971,13 +1933,11 @@
         showToast(`♪ Up Next: ${track.title} — ${track.artist}`);
       }
 
-      // Refresh Inventory modal list if currently open
       if (modalBackdrop.classList.contains('open') && activeModalKey === 'inventory') {
         renderInventoryMusicList();
       }
     }
 
-    // Auto-advance to the next track when the current song finishes (loops 1 -> 2 -> 3 -> 4 -> 5 -> 1)
     bgMusic.addEventListener('ended', () => {
       if (musicMuted || !mainMusicStarted) return;
       const nextIndex = (currentTrackIndex + 1) % OVERWORLD_TRACKS.length;
@@ -1987,9 +1947,7 @@
     function playChime(freq = 660, duration = 0.16, type = 'sine') {
       if (musicMuted) return;
       try {
-        if (!audioCtx) {
-          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        }
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         if (audioCtx.state === 'suspended') audioCtx.resume();
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
@@ -2028,11 +1986,8 @@
       try {
         if (!document.fullscreenElement) {
           const el = document.documentElement;
-          if (el.requestFullscreen) {
-            el.requestFullscreen().catch(() => showToast('Fullscreen not supported here'));
-          } else if (el.webkitRequestFullscreen) {
-            el.webkitRequestFullscreen();
-          }
+          if (el.requestFullscreen) el.requestFullscreen().catch(() => showToast('Fullscreen not supported here'));
+          else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
         } else if (document.exitFullscreen) {
           document.exitFullscreen().catch(() => {});
         }
@@ -2042,7 +1997,7 @@
     });
 
     /* =========================================================================
-       3. STAGE 1 & STAGE 4 GOLDEN DUST CANVASES (Splash + Black Loading)
+       3. STAGE 2 & STAGE 4 GOLDEN DUST CANVASES
     ========================================================================= */
     const splashCanvas = document.getElementById('splash-canvas');
     const sCtx = splashCanvas.getContext('2d');
@@ -2081,7 +2036,7 @@
     }
 
     /* =========================================================================
-       4. STAGE 2 CELESTIA BRIDGE CANVAS (Cinematic Fallback)
+       4. STAGE 3 CELESTIA BRIDGE CANVAS (Cinematic Fallback)
     ========================================================================= */
     const celestiaCanvas = document.getElementById('celestia-canvas');
     const cCtx = celestiaCanvas.getContext('2d');
@@ -2110,7 +2065,6 @@
         cCtx.scale(z, z);
         cCtx.translate(-W * 0.5, -H * 0.42);
       }
-      // Golden-violet Celestia twilight sky
       const sky = cCtx.createLinearGradient(0, 0, 0, H);
       sky.addColorStop(0, '#2a2252');
       sky.addColorStop(0.38, '#6a4c7d');
@@ -2119,7 +2073,6 @@
       cCtx.fillStyle = sky;
       cCtx.fillRect(0, 0, W, H);
 
-      // Radiant distant gate sun-glow
       const gx = W * 0.5;
       const gy = H * 0.42;
       const pulse = 1 + Math.sin(time * 0.002) * 0.06;
@@ -2130,7 +2083,6 @@
       cCtx.fillStyle = glow;
       cCtx.fillRect(0, 0, W, H);
 
-      // Drifting luminous clouds
       for (const cl of celClouds) {
         cl.x += cl.speed;
         if (cl.x > 1.25) cl.x = -0.35;
@@ -2145,7 +2097,6 @@
         cCtx.fill();
       }
 
-      // Silhouetted Classical Temple Pillars (Left & Right)
       const pillars = [
         { x: 0.08, w: 0.055, h: 0.72 },
         { x: 0.17, w: 0.038, h: 0.58 },
@@ -2161,11 +2112,9 @@
         const ph = p.h * H;
         const py = H - ph;
         cCtx.fillRect(px, py, pw, ph);
-        // Pillar capital
         cCtx.fillRect(px - pw * 0.2, py, pw * 1.4, Math.max(6, H * 0.015));
       }
 
-      // Glowing Stone Bridge / Stairway leading to distant gate
       const bridgeGrad = cCtx.createLinearGradient(0, gy + 12, 0, H);
       bridgeGrad.addColorStop(0, 'rgba(255, 245, 220, 0.85)');
       bridgeGrad.addColorStop(0.5, 'rgba(220, 195, 165, 0.72)');
@@ -2179,7 +2128,6 @@
       cCtx.closePath();
       cCtx.fill();
 
-      // Subtle stair lines on bridge
       cCtx.strokeStyle = 'rgba(255, 250, 235, 0.35)';
       cCtx.lineWidth = 1;
       for (let i = 1; i <= 10; i++) {
@@ -2192,14 +2140,12 @@
         cCtx.stroke();
       }
 
-      // Distant glowing Celestia Gate Arch
       cCtx.strokeStyle = 'rgba(255, 250, 235, 0.9)';
       cCtx.lineWidth = 2.5;
       cCtx.beginPath();
       cCtx.arc(gx, gy + 6, Math.min(W, H) * 0.045, Math.PI, 0);
       cCtx.stroke();
 
-      // Rising golden light motes
       for (const m of celMotes) {
         m.phase += 0.03;
         m.y += m.vy;
@@ -2213,13 +2159,13 @@
     }
 
     /* =========================================================================
-       5. STAGE 3 OVERWORLD HUD CANVAS (Twilight Mountains + Themes)
+       5. STAGE 5 OVERWORLD CANVAS, PLAYABLE CHARACTER, BOUNCING CAKE BOSS & REACTIONS
     ========================================================================= */
     const THEMES = [
-      { name: 'Slot 1 • Pyro',    skyTop: [24, 18, 38], skyMid: [76, 38, 52],  skyBot: [184, 102, 58], particle: '#ffd27d', mtn1: '#1a1226', mtn2: '#27192f', mtn3: '#3a2234' },
-      { name: 'Slot 2 • Hydro',   skyTop: [10, 22, 46], skyMid: [22, 62, 102], skyBot: [56, 136, 168], particle: '#93e5ff', mtn1: '#0c182c', mtn2: '#132742', mtn3: '#1c3b5c' },
-      { name: 'Slot 3 • Electro', skyTop: [16, 11, 36], skyMid: [49, 24, 84],  skyBot: [108, 58, 148], particle: '#e0b3ff', mtn1: '#120b24', mtn2: '#1f133b', mtn3: '#311d54' },
-      { name: 'Slot 4 • Geo',     skyTop: [22, 20, 34], skyMid: [72, 54, 44],  skyBot: [176, 132, 74], particle: '#f3d9a4', mtn1: '#191522', mtn2: '#2a222b', mtn3: '#423332' }
+      { id: 'pyro',    label: 'Pyro',    name: 'Slot 1 • Pyro',    auraColor: '#fb923c', skyTop: [24, 18, 38], skyMid: [76, 38, 52],  skyBot: [184, 102, 58], particle: '#ffd27d', mtn1: '#1a1226', mtn2: '#27192f', mtn3: '#3a2234' },
+      { id: 'hydro',   label: 'Hydro',   name: 'Slot 2 • Hydro',   auraColor: '#38bdf8', skyTop: [10, 22, 46], skyMid: [22, 62, 102], skyBot: [56, 136, 168], particle: '#93e5ff', mtn1: '#0c182c', mtn2: '#132742', mtn3: '#1c3b5c' },
+      { id: 'electro', label: 'Electro', name: 'Slot 3 • Electro', auraColor: '#c084fc', skyTop: [16, 11, 36], skyMid: [49, 24, 84],  skyBot: [108, 58, 148], particle: '#e0b3ff', mtn1: '#120b24', mtn2: '#1f133b', mtn3: '#311d54' },
+      { id: 'geo',     label: 'Geo',     name: 'Slot 4 • Geo',     auraColor: '#f3d9a4', skyTop: [22, 20, 34], skyMid: [72, 54, 44],  skyBot: [176, 132, 74], particle: '#f3d9a4', mtn1: '#191522', mtn2: '#2a222b', mtn3: '#423332' }
     ];
 
     let activeSlot = 0;
@@ -2234,6 +2180,529 @@
     let pointerX = 0.5, pointerY = 0.5, smoothX = 0.5, smoothY = 0.5;
     const stars = [], fireflies = [], burstParticles = [], shootingStars = [];
 
+    // Boss & Combat UI Elements
+    const bossBarWrap = document.getElementById('boss-bar-wrap');
+    const bossHpFill = document.getElementById('boss-hp-fill');
+    const bossHpText = document.getElementById('boss-hp-text');
+    const bossStatusRow = document.getElementById('boss-status-row');
+    const shieldBadge = document.getElementById('shield-badge');
+    const questSubText = document.getElementById('quest-sub-text');
+
+    // Combat World Entities
+    const player = {
+      x: 0, y: 0, vx: 0, vy: 0,
+      z: 0, vz: 0, // vertical jump altitude
+      faceX: 1, faceY: 0,
+      radius: 22,
+      speed: 260,
+      dashCharges: 2,
+      dashCdEnd: 0,
+      dashTimer: 0,
+      afterimages: [],
+      comboIndex: 0,
+      comboResetAt: 0,
+      isCharging: false,
+      chargeStart: 0,
+      shield: 0,
+      shieldColor: '#f3d9a4',
+      invulnUntil: 0
+    };
+
+    const cake = {
+      active: false,
+      dropping: false,
+      defeated: false,
+      x: 0, y: 0, vx: 0, vy: 0,
+      radius: 54,
+      hp: 5000,
+      maxHp: 5000,
+      aura: null, // 'pyro' | 'hydro' | 'electro' | null (geo never applies aura)
+      tasedUntil: 0,
+      ecTicks: [],
+      squashX: 1,
+      squashY: 1,
+      hitFlash: 0,
+      hopTimer: 2.2
+    };
+
+    const activeOrbs = [];      // E-skill flying orbs
+    const activeBeams = [];     // Lightning beams (E-skill & Charged Heavy)
+    const activeHammers = [];   // Q-burst giant falling hammer
+    const activeSlashes = [];   // Basic 5-hit combo arcs
+    const activeExplosions = [];// Overloaded / Hammer impact rings
+    const crystalShards = [];   // Crystallize pickup shards
+    const floatingTexts = [];   // Damage numbers & Reaction callouts
+
+    let cakeDropTimer = null;
+    let switchCdUntil = 0;
+    let lastFrameTime = performance.now();
+
+    // Movement Input State (WASD + Joystick)
+    const keysDown = { w: false, a: false, s: false, d: false };
+    const joystickZone = document.getElementById('joystick-zone');
+    const joystickKnob = document.getElementById('joystick-knob');
+    let joyPointerId = null;
+    let joyX = 0, joyY = 0; // -1..1
+
+    function updateJoystickVisual(nx, ny) {
+      const maxOffset = (joystickZone.offsetWidth || 96) * 0.3;
+      joystickKnob.style.transform = `translate(${(nx * maxOffset).toFixed(1)}px, ${(ny * maxOffset).toFixed(1)}px)`;
+    }
+
+    function getMoveVector() {
+      let kx = (keysDown.d ? 1 : 0) - (keysDown.a ? 1 : 0);
+      let ky = (keysDown.s ? 1 : 0) - (keysDown.w ? 1 : 0);
+      if (kx !== 0 || ky !== 0) {
+        const len = Math.hypot(kx, ky);
+        const nx = kx / len;
+        const ny = ky / len;
+        // Auto-move the virtual joystick knob when using WASD on Chromebook
+        if (joyPointerId === null) updateJoystickVisual(nx, ny);
+        return { x: nx, y: ny };
+      }
+      if (joyPointerId === null) updateJoystickVisual(0, 0);
+      return { x: joyX, y: joyY };
+    }
+
+    joystickZone.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      joyPointerId = e.pointerId;
+      joystickZone.setPointerCapture(e.pointerId);
+      handleJoystickMove(e);
+    });
+    joystickZone.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== joyPointerId) return;
+      handleJoystickMove(e);
+    });
+    function releaseJoystick(e) {
+      if (e.pointerId !== joyPointerId) return;
+      joyPointerId = null;
+      joyX = 0;
+      joyY = 0;
+      updateJoystickVisual(0, 0);
+    }
+    joystickZone.addEventListener('pointerup', releaseJoystick);
+    joystickZone.addEventListener('pointercancel', releaseJoystick);
+
+    function handleJoystickMove(e) {
+      const rect = joystickZone.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const maxR = rect.width * 0.35;
+      let dx = e.clientX - cx;
+      let dy = e.clientY - cy;
+      const dist = Math.hypot(dx, dy);
+      if (dist > maxR) {
+        dx = (dx / dist) * maxR;
+        dy = (dy / dist) * maxR;
+      }
+      joyX = dx / maxR;
+      joyY = dy / maxR;
+      updateJoystickVisual(joyX, joyY);
+    }
+
+    function resetCombatWorld() {
+      clearTimeout(cakeDropTimer);
+      player.x = W * 0.28;
+      player.y = H * 0.68;
+      player.vx = 0; player.vy = 0;
+      player.z = 0; player.vz = 0;
+      player.faceX = 1; player.faceY = 0;
+      player.dashCharges = 2;
+      player.dashCdEnd = 0;
+      player.dashTimer = 0;
+      player.afterimages.length = 0;
+      player.isCharging = false;
+      player.shield = 0;
+      updateShieldUI();
+
+      cake.active = false;
+      cake.dropping = false;
+      cake.defeated = false;
+      cake.hp = cake.maxHp;
+      cake.aura = null;
+      cake.tasedUntil = 0;
+      cake.ecTicks.length = 0;
+      cake.vx = 0; cake.vy = 0;
+      cake.squashX = 1; cake.squashY = 1;
+      bossBarWrap.classList.remove('active');
+      questSubText.textContent = 'Giant Birthday Cake incoming...';
+
+      activeOrbs.length = 0;
+      activeBeams.length = 0;
+      activeHammers.length = 0;
+      activeSlashes.length = 0;
+      activeExplosions.length = 0;
+      crystalShards.length = 0;
+      floatingTexts.length = 0;
+    }
+
+    function scheduleCakeDrop() {
+      clearTimeout(cakeDropTimer);
+      cakeDropTimer = setTimeout(() => {
+        if (currentStage !== 'hud') return;
+        cake.active = true;
+        cake.dropping = true;
+        cake.defeated = false;
+        cake.hp = cake.maxHp;
+        cake.x = W * 0.62;
+        cake.y = -110;
+        cake.vx = 0;
+        cake.vy = 0;
+        cake.aura = null;
+        cake.tasedUntil = 0;
+        cake.ecTicks.length = 0;
+        updateBossUI();
+        bossBarWrap.classList.add('active');
+        questSubText.textContent = 'Defeat the Giant Birthday Cake (5,000 HP)';
+        playChime(320, 0.3, 'triangle');
+      }, 2000);
+    }
+
+    function updateBossUI() {
+      const pct = Math.max(0, (cake.hp / cake.maxHp) * 100);
+      bossHpFill.style.width = `${pct}%`;
+      bossHpText.textContent = `${Math.max(0, Math.round(cake.hp))} / ${cake.maxHp}`;
+
+      const badges = [];
+      if (cake.aura) {
+        const t = THEMES.find((x) => x.id === cake.aura);
+        if (t) {
+          badges.push(`<span class="boss-aura-pill" style="color:${t.auraColor}; border-color:${t.auraColor}80;">● ${t.label} Aura</span>`);
+        }
+      }
+      if (performance.now() < cake.tasedUntil) {
+        badges.push(`<span class="boss-aura-pill" style="color:#d8b4fe; border-color:#c084fc;">⚡ Tased</span>`);
+      }
+      bossStatusRow.innerHTML = badges.join('');
+    }
+
+    function updateShieldUI() {
+      if (player.shield > 0) {
+        shieldBadge.textContent = `Shield: ${Math.round(player.shield)}`;
+        shieldBadge.classList.remove('hidden');
+      } else {
+        shieldBadge.classList.add('hidden');
+      }
+    }
+
+    function spawnFloatingText(x, y, text, color = '#ffffff', size = 18, bold = true) {
+      floatingTexts.push({
+        x: x + (Math.random() - 0.5) * 28,
+        y: y - 10 + (Math.random() - 0.5) * 14,
+        vy: -1.35,
+        text: String(text),
+        color,
+        size,
+        bold,
+        life: 1,
+        decay: 0.017
+      });
+    }
+
+    function getActiveElement() {
+      return THEMES[activeSlot];
+    }
+
+    /* -------------------------------------------------------------------------
+       ELEMENTAL REACTION ENGINE
+       - applyAura = true for Ult (Q), Skill (E), Heavy Beam; false for Basic 5-hit
+       - Pyro + Hydro -> 2x Vaporize (1 hit)
+       - Hydro + Pyro -> 1.5x Vaporize (1 hit)
+       - Pyro <-> Electro -> Overloaded (+200 dmg, explosion)
+       - Hydro <-> Electro -> Electro-Charged (40 dmg / 0.5s for 2s + tased)
+       - Geo has NO aura (Geo + any = nothing)
+       - Any aura + Geo -> Crystallize (drops 100 HP shield shard)
+    ------------------------------------------------------------------------- */
+    function damageCake(baseDmg, elemId, applyAura, knockbackPower = 1) {
+      if (!cake.active || cake.defeated) return;
+      const now = performance.now();
+      let finalDmg = baseDmg;
+      let reactionLabel = null;
+      let reactionColor = '#ffffff';
+
+      if (applyAura && elemId) {
+        const existing = cake.aura;
+
+        if (!existing) {
+          // Geo has no aura to be applied
+          if (elemId !== 'geo') {
+            cake.aura = elemId;
+          }
+        } else if (existing === elemId) {
+          // Refresh same aura
+          cake.aura = elemId;
+        } else {
+          // Trigger elemental reaction in exact order of application!
+          if (existing === 'pyro' && elemId === 'hydro') {
+            // Pyro + Hydro -> 2x Vaporize (1 hit)
+            finalDmg = Math.round(baseDmg * 2);
+            reactionLabel = 'Vaporize 2×!';
+            reactionColor = '#7dd3fc';
+            cake.aura = null;
+          } else if (existing === 'hydro' && elemId === 'pyro') {
+            // Hydro + Pyro -> 1.5x Vaporize (1 hit)
+            finalDmg = Math.round(baseDmg * 1.5);
+            reactionLabel = 'Vaporize 1.5×!';
+            reactionColor = '#fdba74';
+            cake.aura = null;
+          } else if ((existing === 'pyro' && elemId === 'electro') || (existing === 'electro' && elemId === 'pyro')) {
+            // Overloaded -> +200 bonus dmg + explosion
+            reactionLabel = 'Overloaded!';
+            reactionColor = '#f472b6';
+            cake.aura = null;
+            activeExplosions.push({ x: cake.x, y: cake.y, r: 16, maxR: 135, color: '#f472b6', life: 1 });
+            spawnBurst(cake.x, cake.y, 26, 1.5);
+            playChime(210, 0.28, 'sawtooth');
+            // Apply bonus 200 overloaded dmg
+            cake.hp = Math.max(0, cake.hp - 200);
+            spawnFloatingText(cake.x, cake.y - 34, '200', '#f472b6', 22, true);
+            knockbackPower *= 1.8;
+          } else if ((existing === 'hydro' && elemId === 'electro') || (existing === 'electro' && elemId === 'hydro')) {
+            // Electro-Charged -> 40 dmg every 0.5s for 2s (4 ticks) + tased
+            reactionLabel = 'Electro-Charged!';
+            reactionColor = '#d8b4fe';
+            cake.aura = null;
+            cake.tasedUntil = now + 2000;
+            cake.ecTicks = [now + 500, now + 1000, now + 1500, now + 2000];
+            playChime(920, 0.2, 'square');
+          } else if (elemId === 'geo' && (existing === 'pyro' || existing === 'hydro' || existing === 'electro')) {
+            // Any element + Geo -> Crystallize shard (absorbs 100 dmg)
+            const shardTheme = THEMES.find((t) => t.id === existing) || THEMES[3];
+            reactionLabel = 'Crystallize!';
+            reactionColor = shardTheme.auraColor;
+            cake.aura = null;
+            const ang = Math.random() * Math.PI * 2;
+            const dist = 85 + Math.random() * 55;
+            crystalShards.push({
+              x: Math.max(80, Math.min(W - 80, cake.x + Math.cos(ang) * dist)),
+              y: Math.max(120, Math.min(H - 110, cake.y + Math.sin(ang) * dist)),
+              color: shardTheme.auraColor,
+              label: shardTheme.label,
+              life: 15, // lasts 15s on ground
+              bob: Math.random() * Math.PI * 2
+            });
+            playChime(680, 0.22, 'triangle');
+          }
+        }
+      }
+
+      cake.hp = Math.max(0, cake.hp - finalDmg);
+      cake.hitFlash = 1;
+      cake.squashX = 1.24;
+      cake.squashY = 0.78;
+
+      // Bounce cake away from player when struck (unless tased)
+      if (now >= cake.tasedUntil) {
+        let dx = cake.x - player.x;
+        let dy = cake.y - player.y;
+        const d = Math.hypot(dx, dy) || 1;
+        const impulse = (180 + Math.min(260, finalDmg * 0.55)) * knockbackPower;
+        cake.vx += (dx / d) * impulse;
+        cake.vy += (dy / d) * impulse - 130 * knockbackPower;
+      }
+
+      const dmgColor = applyAura && elemId ? (THEMES.find((t) => t.id === elemId)?.auraColor || '#ffffff') : '#ffffff';
+      spawnFloatingText(cake.x, cake.y - 16, finalDmg, dmgColor, finalDmg >= 200 ? 26 : 19, true);
+      if (reactionLabel) {
+        spawnFloatingText(cake.x, cake.y - 52, reactionLabel, reactionColor, 15, true);
+      }
+
+      updateBossUI();
+
+      // Check Cake Defeat
+      if (cake.hp <= 0 && !cake.defeated) {
+        cake.defeated = true;
+        cake.aura = null;
+        cake.ecTicks.length = 0;
+        activeExplosions.push({ x: cake.x, y: cake.y, r: 20, maxR: 220, color: '#f3d9a4', life: 1 });
+        for (let i = 0; i < 4; i++) {
+          setTimeout(() => {
+            spawnBurst(cake.x + (Math.random() - 0.5) * 140, cake.y + (Math.random() - 0.5) * 90, 34, 1.7);
+            spawnShootingStar();
+          }, i * 130);
+        }
+        playChime(880, 0.4, 'triangle');
+        questSubText.textContent = 'Cake Defeated! Happy Birthday!';
+        showToast('🎂 Giant Birthday Cake Defeated! Tap HP Bar to respawn.');
+        setTimeout(() => {
+          bossBarWrap.classList.remove('active');
+        }, 2500);
+      }
+    }
+
+    /* -------------------------------------------------------------------------
+       COMBAT ACTIONS (Basic 5-Hit, 1s Heavy Beam, 4s Dual-Orb Skill, 15s Hammer)
+    ------------------------------------------------------------------------- */
+    function performBasicAttack() {
+      if (currentStage !== 'hud' || player.isCharging) return;
+      const now = performance.now();
+      if (now > player.comboResetAt) player.comboIndex = 0;
+
+      const hitNum = player.comboIndex;
+      const dmg = hitNum === 4 ? 25 : 15; // 5-hit string: 15, 15, 15, 15, 25
+      player.comboIndex = (player.comboIndex + 1) % 5;
+      player.comboResetAt = now + 1300;
+
+      // Aim toward cake if active, otherwise facing direction
+      let angle = Math.atan2(player.faceY, player.faceX);
+      if (cake.active && !cake.defeated) {
+        const dx = cake.x - player.x;
+        const dy = cake.y - player.y;
+        angle = Math.atan2(dy, dx);
+        player.faceX = Math.cos(angle);
+        player.faceY = Math.sin(angle);
+      }
+
+      const elem = getActiveElement();
+      activeSlashes.push({
+        x: player.x + Math.cos(angle) * 28,
+        y: player.y - player.z + Math.sin(angle) * 28,
+        angle,
+        radius: hitNum === 4 ? 64 : 46,
+        color: hitNum === 4 ? elem.auraColor : '#fff4d6',
+        life: 1
+      });
+
+      playChime(520 + hitNum * 55, 0.09, 'sine');
+
+      // Hit check against cake (generous range so combat feels snappy on mobile)
+      if (cake.active && !cake.defeated) {
+        const dist = Math.hypot(cake.x - player.x, cake.y - (player.y - player.z));
+        if (dist <= cake.radius + 145) {
+          damageCake(dmg, elem.id, false, hitNum === 4 ? 1.25 : 0.7);
+          spawnBurst(cake.x, cake.y, hitNum === 4 ? 16 : 8, 0.9);
+        }
+      }
+    }
+
+    function beginHeavyCharge() {
+      if (currentStage !== 'hud' || player.isCharging) return;
+      player.isCharging = true;
+      player.chargeStart = performance.now();
+      playChime(440, 0.14, 'sine');
+    }
+
+    function cancelHeavyCharge() {
+      player.isCharging = false;
+    }
+
+    function unleashHeavyBeam() {
+      player.isCharging = false;
+      const elem = getActiveElement();
+      const targetX = (cake.active && !cake.defeated) ? cake.x : player.x + player.faceX * 320;
+      const targetY = (cake.active && !cake.defeated) ? cake.y : player.y + player.faceY * 320;
+
+      if (cake.active && !cake.defeated) {
+        const ang = Math.atan2(targetY - player.y, targetX - player.x);
+        player.faceX = Math.cos(ang);
+        player.faceY = Math.sin(ang);
+      }
+
+      activeBeams.push({
+        x1: player.x,
+        y1: player.y - player.z,
+        x2: targetX,
+        y2: targetY,
+        color: elem.auraColor,
+        life: 1
+      });
+      playChime(920, 0.24, 'sawtooth');
+
+      if (cake.active && !cake.defeated) {
+        damageCake(50, elem.id, true, 1.25);
+        spawnBurst(cake.x, cake.y, 20, 1.2);
+      }
+    }
+
+    function performElementalSkill(btn) {
+      if (currentStage !== 'hud' || player.isCharging) return;
+      if (!triggerCooldown(btn, 4.0)) return; // 4-second CD
+
+      const elem = getActiveElement();
+      playChime(820, 0.18, 'triangle');
+
+      // Summon 2 small flying orbs that strike the cake with lightning VFX (50 dmg each = 100 total)
+      for (let i = 0; i < 2; i++) {
+        const side = i === 0 ? -1 : 1;
+        activeOrbs.push({
+          x: player.x + side * 34,
+          y: player.y - player.z - 32,
+          color: elem.auraColor,
+          elemId: elem.id,
+          strikeAt: performance.now() + 260 + i * 220,
+          struck: false,
+          life: 1.15
+        });
+      }
+    }
+
+    function performElementalBurst(btn) {
+      if (currentStage !== 'hud' || player.isCharging) return;
+      if (!triggerCooldown(btn, 15.0)) return; // 15-second CD
+
+      const elem = getActiveElement();
+      const tx = (cake.active && !cake.defeated) ? cake.x : player.x + player.faceX * 140;
+      const ty = (cake.active && !cake.defeated) ? cake.y : player.y;
+
+      activeHammers.push({
+        x: tx,
+        y: -140,
+        targetY: ty,
+        vy: 0,
+        color: elem.auraColor,
+        elemId: elem.id,
+        impacted: false,
+        life: 1.0
+      });
+      playChime(310, 0.35, 'triangle');
+    }
+
+    function performDodgeDash(btn) {
+      if (currentStage !== 'hud' || player.isCharging) return;
+      const now = performance.now();
+      if (now < player.dashCdEnd) return;
+      if (player.dashCharges <= 0) return;
+
+      player.dashCharges--;
+      player.dashTimer = 0.16;
+      player.invulnUntil = now + 260;
+
+      const mv = getMoveVector();
+      const dx = (mv.x !== 0 || mv.y !== 0) ? mv.x : player.faceX;
+      const dy = (mv.x !== 0 || mv.y !== 0) ? mv.y : player.faceY;
+      const len = Math.hypot(dx, dy) || 1;
+      player.faceX = dx / len;
+      player.faceY = dy / len;
+      player.vx = player.faceX * 760;
+      player.vy = player.faceY * 760;
+
+      playChime(587, 0.1, 'sine');
+
+      if (player.dashCharges === 0) {
+        player.dashCdEnd = now + 2000; // 2s cooldown after double dash
+        triggerCooldown(btn, 2.0, () => {
+          player.dashCharges = 2;
+        });
+      }
+    }
+
+    function performJump() {
+      if (currentStage !== 'hud' || player.isCharging) return;
+      // Unlimited jump in the direction she is pointing!
+      player.vz = 420;
+      const mv = getMoveVector();
+      const dx = (mv.x !== 0 || mv.y !== 0) ? mv.x : player.faceX;
+      const dy = (mv.x !== 0 || mv.y !== 0) ? mv.y : player.faceY;
+      const len = Math.hypot(dx, dy) || 1;
+      player.vx += (dx / len) * 210;
+      player.vy += (dy / len) * 140;
+      playChime(660, 0.08, 'sine');
+    }
+
+    /* -------------------------------------------------------------------------
+       ARENA PHYSICS & RENDERING LOOP
+    ------------------------------------------------------------------------- */
     function resizeAllCanvases() {
       W = window.innerWidth;
       H = window.innerHeight;
@@ -2243,6 +2712,10 @@
         c.height = Math.floor(H * dpr);
         c.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
       });
+      if (player.x === 0) {
+        player.x = W * 0.28;
+        player.y = H * 0.68;
+      }
     }
 
     function initSceneEntities() {
@@ -2293,11 +2766,569 @@
       ctx.fill();
     }
 
+    function drawLightningBolt(x1, y1, x2, y2, color, alpha) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = color;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 16;
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      const segs = 7;
+      for (let i = 1; i < segs; i++) {
+        const t = i / segs;
+        const jx = (Math.random() - 0.5) * 22;
+        const jy = (Math.random() - 0.5) * 22;
+        ctx.lineTo(x1 + (x2 - x1) * t + jx, y1 + (y2 - y1) * t + jy);
+      }
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function updateCombat(dt, now) {
+      const minX = 48, maxX = W - 48;
+      const minY = Math.max(96, H * 0.24), maxY = H - 72;
+
+      // 1. Player Heavy Charge Lock (1 second)
+      if (player.isCharging) {
+        player.vx *= 0.8;
+        player.vy *= 0.8;
+        if (now - player.chargeStart >= 1000) {
+          unleashHeavyBeam();
+        }
+      } else if (player.dashTimer > 0) {
+        // Active Dash movement + afterimages
+        player.dashTimer -= dt;
+        player.afterimages.push({ x: player.x, y: player.y - player.z, color: getActiveElement().auraColor, life: 0.7 });
+      } else {
+        const mv = getMoveVector();
+        if (mv.x !== 0 || mv.y !== 0) {
+          player.vx += (mv.x * player.speed - player.vx) * Math.min(1, dt * 14);
+          player.vy += (mv.y * player.speed - player.vy) * Math.min(1, dt * 14);
+          player.faceX = mv.x;
+          player.faceY = mv.y;
+        } else {
+          player.vx *= Math.pow(0.001, dt);
+          player.vy *= Math.pow(0.001, dt);
+        }
+      }
+
+      player.x = Math.max(minX, Math.min(maxX, player.x + player.vx * dt));
+      player.y = Math.max(minY, Math.min(maxY, player.y + player.vy * dt));
+
+      // Jump gravity
+      if (player.z > 0 || player.vz > 0) {
+        player.z += player.vz * dt;
+        player.vz -= 1200 * dt;
+        if (player.z <= 0) {
+          player.z = 0;
+          player.vz = 0;
+        }
+      }
+
+      // Update minimap arrow to match facing direction
+      const faceDeg = Math.atan2(player.faceY, player.faceX) * (180 / Math.PI) + 90;
+      minimapArrow.style.transform = `rotate(${faceDeg}deg)`;
+
+      // Afterimages decay
+      for (let i = player.afterimages.length - 1; i >= 0; i--) {
+        player.afterimages[i].life -= dt * 3.2;
+        if (player.afterimages[i].life <= 0) player.afterimages.splice(i, 1);
+      }
+
+      // 2. Giant Birthday Cake Boss Physics & Electro-Charged Ticks
+      if (cake.active && !cake.defeated) {
+        // Process Electro-Charged 40 dmg ticks every 0.5s
+        for (let i = cake.ecTicks.length - 1; i >= 0; i--) {
+          if (now >= cake.ecTicks[i]) {
+            cake.ecTicks.splice(i, 1);
+            cake.hp = Math.max(0, cake.hp - 40);
+            cake.hitFlash = 0.8;
+            spawnFloatingText(cake.x, cake.y - 22, '40', '#d8b4fe', 18, true);
+            drawLightningBolt(cake.x - 28, cake.y - 36, cake.x + 28, cake.y + 24, '#c084fc', 0.9);
+            updateBossUI();
+            if (cake.hp <= 0) {
+              damageCake(0, null, false, 0); // triggers defeat
+            }
+          }
+        }
+
+        if (cake.dropping) {
+          cake.vy += 1550 * dt;
+          cake.y += cake.vy * dt;
+          const landY = H * 0.62;
+          if (cake.y >= landY) {
+            cake.y = landY;
+            cake.vy = -cake.vy * 0.42;
+            cake.squashX = 1.32;
+            cake.squashY = 0.72;
+            activeExplosions.push({ x: cake.x, y: cake.y + 30, r: 15, maxR: 120, color: '#f3d9a4', life: 0.9 });
+            playChime(180, 0.25, 'triangle');
+            if (Math.abs(cake.vy) < 120) {
+              cake.vy = 0;
+              cake.dropping = false;
+            }
+          }
+        } else {
+          const isTased = now < cake.tasedUntil;
+          if (isTased) {
+            // Cannot move or attack properly while tased
+            cake.vx *= 0.82;
+            cake.vy *= 0.82;
+            updateBossUI();
+          } else {
+            // Gentle playful bounce hop every ~2.6s when idle
+            cake.hopTimer -= dt;
+            if (cake.hopTimer <= 0) {
+              cake.hopTimer = 2.4 + Math.random() * 1.4;
+              const dx = player.x - cake.x;
+              const dy = player.y - cake.y;
+              const d = Math.hypot(dx, dy) || 1;
+              cake.vx += (dx / d) * 140;
+              cake.vy += (dy / d) * 110;
+              cake.squashX = 0.86;
+              cake.squashY = 1.18;
+            }
+
+            cake.x += cake.vx * dt;
+            cake.y += cake.vy * dt;
+            cake.vx *= Math.pow(0.28, dt);
+            cake.vy *= Math.pow(0.28, dt);
+
+            // Bounce cleanly off arena walls
+            const padX = cake.radius + 24;
+            const padTop = Math.max(110, H * 0.22);
+            const padBot = H - 86;
+            if (cake.x < padX) { cake.x = padX; cake.vx = Math.abs(cake.vx) * 0.88; cake.squashX = 0.78; cake.squashY = 1.2; }
+            if (cake.x > W - padX) { cake.x = W - padX; cake.vx = -Math.abs(cake.vx) * 0.88; cake.squashX = 0.78; cake.squashY = 1.2; }
+            if (cake.y < padTop) { cake.y = padTop; cake.vy = Math.abs(cake.vy) * 0.88; cake.squashX = 1.2; cake.squashY = 0.78; }
+            if (cake.y > padBot) { cake.y = padBot; cake.vy = -Math.abs(cake.vy) * 0.88; cake.squashX = 1.2; cake.squashY = 0.78; }
+          }
+
+          // Cake collision against player (tests Crystallize 100-dmg shield!)
+          if (now >= player.invulnUntil && !isTased && player.z < 26) {
+            const distP = Math.hypot(cake.x - player.x, cake.y - player.y);
+            if (distP < cake.radius + player.radius - 6) {
+              player.invulnUntil = now + 900;
+              const ang = Math.atan2(player.y - cake.y, player.x - cake.x);
+              player.vx += Math.cos(ang) * 320;
+              player.vy += Math.sin(ang) * 240;
+              if (player.shield > 0) {
+                const absorbed = Math.min(player.shield, 35);
+                player.shield = Math.max(0, player.shield - absorbed);
+                updateShieldUI();
+                spawnFloatingText(player.x, player.y - 34, `Shield -${absorbed}`, '#f3d9a4', 13, true);
+              } else {
+                spawnFloatingText(player.x, player.y - 34, 'Bonk!', '#fca5a5', 14, true);
+              }
+            }
+          }
+        }
+
+        cake.squashX += (1 - cake.squashX) * Math.min(1, dt * 10);
+        cake.squashY += (1 - cake.squashY) * Math.min(1, dt * 10);
+        cake.hitFlash = Math.max(0, cake.hitFlash - dt * 5);
+      }
+
+      // 3. Crystallize Shards (Pick up by moving over them)
+      for (let i = crystalShards.length - 1; i >= 0; i--) {
+        const sh = crystalShards[i];
+        sh.bob += dt * 4;
+        sh.life -= dt;
+        const d = Math.hypot(player.x - sh.x, player.y - sh.y);
+        if (d < player.radius + 26) {
+          player.shield = 100;
+          player.shieldColor = sh.color;
+          updateShieldUI();
+          spawnFloatingText(player.x, player.y - 40, 'Shield +100', sh.color, 15, true);
+          spawnBurst(player.x, player.y, 14, 1);
+          playChime(880, 0.16, 'triangle');
+          crystalShards.splice(i, 1);
+          continue;
+        }
+        if (sh.life <= 0) crystalShards.splice(i, 1);
+      }
+
+      // 4. Flying Orbs (E-Skill)
+      for (let i = activeOrbs.length - 1; i >= 0; i--) {
+        const orb = activeOrbs[i];
+        orb.life -= dt;
+        if (!orb.struck && now >= orb.strikeAt) {
+          orb.struck = true;
+          const tx = (cake.active && !cake.defeated) ? cake.x : player.x + player.faceX * 220;
+          const ty = (cake.active && !cake.defeated) ? cake.y : player.y;
+          activeBeams.push({ x1: orb.x, y1: orb.y, x2: tx, y2: ty, color: orb.color, life: 1 });
+          playChime(960, 0.14, 'square');
+          if (cake.active && !cake.defeated) {
+            damageCake(50, orb.elemId, true, 0.85);
+            spawnBurst(cake.x, cake.y, 12, 1);
+          }
+        }
+        if (orb.life <= 0) activeOrbs.splice(i, 1);
+      }
+
+      // 5. Giant Hammer (Q-Burst)
+      for (let i = activeHammers.length - 1; i >= 0; i--) {
+        const hm = activeHammers[i];
+        if (!hm.impacted) {
+          hm.vy += 3200 * dt;
+          hm.y += hm.vy * dt;
+          if (hm.y >= hm.targetY) {
+            hm.y = hm.targetY;
+            hm.impacted = true;
+            activeExplosions.push({ x: hm.x, y: hm.y, r: 22, maxR: 175, color: hm.color, life: 1 });
+            spawnBurst(hm.x, hm.y, 34, 1.6);
+            playChime(140, 0.35, 'sawtooth');
+            if (cake.active && !cake.defeated) {
+              damageCake(400, hm.elemId, true, 1.9);
+            }
+          }
+        } else {
+          hm.life -= dt * 2.2;
+          if (hm.life <= 0) activeHammers.splice(i, 1);
+        }
+      }
+
+      // 6. Beams, Slashes, Explosions, Floating Texts
+      for (let i = activeBeams.length - 1; i >= 0; i--) {
+        activeBeams[i].life -= dt * 3.8;
+        if (activeBeams[i].life <= 0) activeBeams.splice(i, 1);
+      }
+      for (let i = activeSlashes.length - 1; i >= 0; i--) {
+        activeSlashes[i].life -= dt * 5.2;
+        if (activeSlashes[i].life <= 0) activeSlashes.splice(i, 1);
+      }
+      for (let i = activeExplosions.length - 1; i >= 0; i--) {
+        const ex = activeExplosions[i];
+        ex.r += (ex.maxR - ex.r) * Math.min(1, dt * 11);
+        ex.life -= dt * 2.4;
+        if (ex.life <= 0) activeExplosions.splice(i, 1);
+      }
+      for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        const ft = floatingTexts[i];
+        ft.y += ft.vy;
+        ft.life -= ft.decay;
+        if (ft.life <= 0) floatingTexts.splice(i, 1);
+      }
+    }
+
+    function drawCakeBoss(now) {
+      if (!cake.active || cake.defeated) return;
+      const isTased = now < cake.tasedUntil;
+      const jitterX = isTased ? (Math.random() - 0.5) * 10 : 0;
+      const jitterY = isTased ? (Math.random() - 0.5) * 8 : 0;
+      const cx = cake.x + jitterX;
+      const cy = cake.y + jitterY;
+
+      ctx.save();
+      // Ground shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.42)';
+      ctx.beginPath();
+      ctx.ellipse(cake.x, cake.y + 44, 54 * cake.squashX, 14, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.translate(cx, cy);
+      ctx.scale(cake.squashX, cake.squashY);
+
+      // Active Aura Glow behind cake
+      if (cake.aura) {
+        const auraTheme = THEMES.find((t) => t.id === cake.aura);
+        if (auraTheme) {
+          const g = ctx.createRadialGradient(0, 0, 12, 0, 0, 74);
+          g.addColorStop(0, `${auraTheme.auraColor}66`);
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(0, 0, 74, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Golden Platter
+      ctx.fillStyle = '#d3bc8e';
+      ctx.beginPath();
+      ctx.ellipse(0, 38, 56, 12, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Bottom Tier (Rich Sponge + Berry Filling)
+      ctx.fillStyle = cake.hitFlash > 0.3 ? '#ffffff' : '#f7d8b5';
+      ctx.beginPath();
+      ctx.roundRect(-46, 4, 92, 34, 8);
+      ctx.fill();
+      ctx.fillStyle = '#f472b6';
+      ctx.fillRect(-46, 18, 92, 6);
+
+      // Frosting Drips on Bottom Tier
+      ctx.fillStyle = '#fff5f7';
+      ctx.beginPath();
+      ctx.roundRect(-48, 0, 96, 12, 6);
+      ctx.fill();
+      for (let i = -38; i <= 38; i += 19) {
+        ctx.beginPath();
+        ctx.arc(i, 12, 7, 0, Math.PI);
+        ctx.fill();
+      }
+
+      // Top Tier
+      ctx.fillStyle = cake.hitFlash > 0.3 ? '#ffffff' : '#ffe4c4';
+      ctx.beginPath();
+      ctx.roundRect(-32, -26, 64, 28, 7);
+      ctx.fill();
+      ctx.fillStyle = '#fff5f7';
+      ctx.beginPath();
+      ctx.roundRect(-34, -30, 68, 10, 5);
+      ctx.fill();
+
+      // Strawberries
+      ctx.fillStyle = '#ef4444';
+      [-20, 0, 20].forEach((sx) => {
+        ctx.beginPath();
+        ctx.arc(sx, -32, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 3 Glowing Birthday Candles
+      [-14, 0, 14].forEach((kx, idx) => {
+        ctx.fillStyle = idx === 1 ? '#fbbf24' : '#93c5fd';
+        ctx.fillRect(kx - 2.5, -50, 5, 20);
+        const flicker = Math.sin(now * 0.015 + idx) * 2;
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.ellipse(kx, -55 + flicker * 0.4, 3.5, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Cute Boss Eyes (angry or dizzy when tased)
+      ctx.fillStyle = '#1f1626';
+      if (isTased) {
+        ctx.strokeStyle = '#d8b4fe';
+        ctx.lineWidth = 2;
+        [-12, 12].forEach((ex) => {
+          ctx.beginPath();
+          ctx.moveTo(ex - 4, -14); ctx.lineTo(ex + 4, -6);
+          ctx.moveTo(ex + 4, -14); ctx.lineTo(ex - 4, -6);
+          ctx.stroke();
+        });
+      } else {
+        ctx.beginPath();
+        ctx.arc(-11, -11, 3.2, 0, Math.PI * 2);
+        ctx.arc(11, -11, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      if (isTased && Math.random() < 0.35) {
+        drawLightningBolt(cx - 42, cy - 35, cx + 42, cy + 25, '#d8b4fe', 0.75);
+      }
+    }
+
+    function drawPlayerCharacter(now) {
+      const elem = getActiveElement();
+      const px = player.x;
+      const py = player.y - player.z;
+
+      // Dash Afterimages
+      for (const img of player.afterimages) {
+        ctx.save();
+        ctx.globalAlpha = img.life * 0.45;
+        ctx.fillStyle = img.color;
+        ctx.beginPath();
+        ctx.arc(img.x, img.y, 18, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      ctx.save();
+      // Ground shadow
+      const shadowScale = Math.max(0.45, 1 - player.z / 180);
+      ctx.fillStyle = 'rgba(0,0,0,0.45)';
+      ctx.beginPath();
+      ctx.ellipse(player.x, player.y + 18, 18 * shadowScale, 7 * shadowScale, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 1-Second Heavy Charge Progress Ring
+      if (player.isCharging) {
+        const prog = Math.min(1, (now - player.chargeStart) / 1000);
+        ctx.strokeStyle = elem.auraColor;
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.arc(px, py, 32, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * prog);
+        ctx.stroke();
+      }
+
+      // Crystallize Shield Dome
+      if (player.shield > 0) {
+        ctx.strokeStyle = player.shieldColor;
+        ctx.fillStyle = `${player.shieldColor}22`;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(px, py - 2, 30, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // Traveler Cloak / Body
+      ctx.fillStyle = '#1e2436';
+      ctx.beginPath();
+      ctx.moveTo(px - 14, py + 16);
+      ctx.quadraticCurveTo(px, py - 10, px + 14, py + 16);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = elem.auraColor;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Head
+      ctx.fillStyle = '#fde6d2';
+      ctx.beginPath();
+      ctx.arc(px, py - 10, 12, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Hair & Golden Hairpin
+      ctx.fillStyle = '#f3d9a4';
+      ctx.beginPath();
+      ctx.arc(px, py - 13, 12.5, Math.PI, 0);
+      ctx.fill();
+
+      // Eyes facing direction
+      const eyeOffset = player.faceX >= 0 ? 3 : -3;
+      ctx.fillStyle = '#1e2436';
+      ctx.beginPath();
+      ctx.arc(px + eyeOffset - 3, py - 9, 1.8, 0, Math.PI * 2);
+      ctx.arc(px + eyeOffset + 3, py - 9, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Floating Elemental Vision Orb beside character
+      const orbX = px - player.faceX * 24;
+      const orbY = py - 16 + Math.sin(now * 0.006) * 4;
+      ctx.fillStyle = elem.auraColor;
+      ctx.shadowColor = elem.auraColor;
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.arc(orbX, orbY, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawCombatEffects() {
+      // Crystallize pickup shards
+      for (const sh of crystalShards) {
+        const sy = sh.y + Math.sin(sh.bob) * 5;
+        ctx.save();
+        ctx.fillStyle = sh.color;
+        ctx.shadowColor = sh.color;
+        ctx.shadowBlur = 14;
+        ctx.beginPath();
+        ctx.moveTo(sh.x, sy - 13);
+        ctx.lineTo(sh.x + 9, sy);
+        ctx.lineTo(sh.x, sy + 13);
+        ctx.lineTo(sh.x - 9, sy);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // E-Skill Flying Orbs
+      for (const orb of activeOrbs) {
+        ctx.save();
+        ctx.fillStyle = orb.color;
+        ctx.shadowColor = orb.color;
+        ctx.shadowBlur = 16;
+        ctx.beginPath();
+        ctx.arc(orb.x, orb.y, 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(orb.x, orb.y, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Lightning Beams (E-Skill & Heavy Beam)
+      for (const b of activeBeams) {
+        drawLightningBolt(b.x1, b.y1, b.x2, b.y2, b.color, b.life);
+      }
+
+      // Basic Attack Slash Arcs
+      for (const sl of activeSlashes) {
+        ctx.save();
+        ctx.globalAlpha = sl.life;
+        ctx.strokeStyle = sl.color;
+        ctx.lineWidth = 5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(sl.x, sl.y, sl.radius, sl.angle - 0.85, sl.angle + 0.85);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Q-Burst Giant Elemental Hammer
+      for (const hm of activeHammers) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, hm.life);
+        ctx.translate(hm.x, hm.y);
+        ctx.shadowColor = hm.color;
+        ctx.shadowBlur = 24;
+        // Handle
+        ctx.fillStyle = '#d3bc8e';
+        ctx.fillRect(-7, -110, 14, 95);
+        // Giant Hammer Head
+        ctx.fillStyle = hm.color;
+        ctx.strokeStyle = '#fff5dc';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(-56, -24, 112, 48, 12);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Explosions / Impact Shockwaves
+      for (const ex of activeExplosions) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, ex.life);
+        ctx.strokeStyle = ex.color;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(ex.x, ex.y, ex.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Floating Damage Numbers & Reaction Callouts
+      for (const ft of floatingTexts) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, ft.life);
+        ctx.font = `${ft.bold ? '800' : '600'} ${ft.size}px "Plus Jakarta Sans", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+        ctx.strokeText(ft.text, ft.x, ft.y);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+      }
+    }
+
     let frameCount = 0;
     function animate(time) {
+      const now = time || performance.now();
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
+      lastFrameTime = now;
+
       frameCount++;
       drawSplashCanvas();
-      drawCelestiaCanvas(time || 0);
+      drawCelestiaCanvas(now);
 
       if (currentStage === 'hud') {
         smoothX += (pointerX - smoothX) * 0.06;
@@ -2356,6 +3387,12 @@
         }
         ctx.globalAlpha = 1;
 
+        // Update & Render Combat Entities
+        updateCombat(dt, now);
+        drawCakeBoss(now);
+        drawPlayerCharacter(now);
+        drawCombatEffects();
+
         for (let i = burstParticles.length - 1; i >= 0; i--) {
           const p = burstParticles[i];
           p.x += p.vx; p.y += p.vy; p.vx *= 0.97; p.vy *= 0.97; p.life -= p.decay;
@@ -2391,16 +3428,49 @@
     function updatePointer(clientX, clientY) {
       pointerX = clientX / W;
       pointerY = clientY / H;
-      const angle = Math.atan2(clientY - H / 2, clientX - W / 2) * (180 / Math.PI) + 90;
-      minimapArrow.style.transform = `rotate(${angle}deg)`;
     }
     window.addEventListener('mousemove', (e) => updatePointer(e.clientX, e.clientY));
     window.addEventListener('touchmove', (e) => {
       if (e.touches[0]) updatePointer(e.touches[0].clientX, e.touches[0].clientY);
     }, { passive: true });
-    canvas.addEventListener('click', (e) => {
-      spawnBurst(e.clientX, e.clientY, 18, 1);
-      playChime(740, 0.12);
+
+    // Hold-vs-Tap Helper for Primary Attack Button & Canvas Left-Click
+    let attackHoldTimer = null;
+    let attackDidHold = false;
+
+    function startAttackPress(e) {
+      if (currentStage !== 'hud') return;
+      if (e.button !== undefined && e.button !== 0) return;
+      attackDidHold = false;
+      clearTimeout(attackHoldTimer);
+      attackHoldTimer = setTimeout(() => {
+        attackDidHold = true;
+        beginHeavyCharge();
+      }, 220);
+    }
+
+    function endAttackPress() {
+      clearTimeout(attackHoldTimer);
+      if (attackDidHold) {
+        if (player.isCharging) cancelHeavyCharge();
+      } else {
+        performBasicAttack();
+      }
+      attackDidHold = false;
+    }
+
+    const primaryBtn = document.getElementById('btn-skill-primary');
+    primaryBtn.addEventListener('pointerdown', (e) => { e.stopPropagation(); startAttackPress(e); });
+    primaryBtn.addEventListener('pointerup', (e) => { e.stopPropagation(); endAttackPress(); });
+    primaryBtn.addEventListener('pointerleave', () => { clearTimeout(attackHoldTimer); if (player.isCharging) cancelHeavyCharge(); });
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (e.target !== canvas || currentStage !== 'hud') return;
+      startAttackPress(e);
+    });
+    canvas.addEventListener('pointerup', (e) => {
+      if (e.target !== canvas || currentStage !== 'hud') return;
+      endAttackPress();
     });
 
     const toastContainer = document.getElementById('toast-container');
@@ -2412,18 +3482,29 @@
       setTimeout(() => el.remove(), 2650);
     }
 
+    // Party Switching with 1-second cooldown
     const partySlots = document.querySelectorAll('.party-slot');
     function selectPartySlot(index) {
-      if (index < 0 || index >= THEMES.length) return;
+      if (index < 0 || index >= THEMES.length || index === activeSlot) return;
+      const now = performance.now();
+      if (now < switchCdUntil) return;
+      switchCdUntil = now + 1000;
+
       activeSlot = index;
-      partySlots.forEach((slot, i) => slot.classList.toggle('active', i === index));
-      spawnBurst(W * 0.5, H * 0.45, 26, 1.3);
-      playChime(520 + index * 90, 0.18);
-      showToast(`Switched to ${THEMES[index].name}`);
+      partySlots.forEach((slot, i) => {
+        slot.classList.toggle('active', i === index);
+        if (i !== index) slot.classList.add('switch-cd');
+      });
+      setTimeout(() => {
+        partySlots.forEach((slot) => slot.classList.remove('switch-cd'));
+      }, 1000);
+
+      spawnBurst(player.x, player.y - player.z, 18, 1.1);
+      playChime(520 + index * 90, 0.16);
     }
     partySlots.forEach((slot) => slot.addEventListener('click', () => selectPartySlot(Number(slot.dataset.slot))));
 
-    function triggerCooldown(btn, seconds) {
+    function triggerCooldown(btn, seconds, onComplete) {
       if (btn.classList.contains('on-cooldown')) return false;
       btn.classList.add('on-cooldown');
       const cdText = btn.querySelector('.cd-text');
@@ -2435,6 +3516,7 @@
           clearInterval(interval);
           btn.classList.remove('on-cooldown');
           if (cdText) cdText.textContent = '';
+          if (typeof onComplete === 'function') onComplete();
         } else if (cdText) {
           cdText.textContent = remaining.toFixed(1);
         }
@@ -2442,33 +3524,15 @@
       return true;
     }
 
-    document.getElementById('btn-skill-primary').addEventListener('click', () => {
-      spawnBurst(W * 0.5, H * 0.5, 24, 1.2);
-      playChime(660, 0.14);
-    });
-    document.getElementById('btn-skill-elem').addEventListener('click', function () {
-      if (!triggerCooldown(this, 3.0)) return;
-      spawnBurst(W * 0.4, H * 0.48, 30, 1.35);
-      spawnBurst(W * 0.6, H * 0.48, 30, 1.35);
-      playChime(880, 0.2);
-      showToast('Elemental Skill activated!');
-    });
-    document.getElementById('btn-skill-burst').addEventListener('click', function () {
-      if (!triggerCooldown(this, 5.0)) return;
-      for (let i = 0; i < 4; i++) {
-        setTimeout(() => {
-          spawnBurst(W * (0.25 + i * 0.16), H * (0.35 + (i % 2) * 0.15), 32, 1.5);
-          spawnShootingStar();
-        }, i * 120);
-      }
-      playChime(988, 0.28, 'triangle');
-      showToast('✦ Constellation Burst unleashed! ✦');
-    });
-    document.getElementById('btn-skill-dash').addEventListener('click', () => {
-      spawnShootingStar();
-      spawnBurst(W * 0.5, H * 0.62, 16, 1.1);
-      playChime(587, 0.1);
-    });
+    const elemBtn = document.getElementById('btn-skill-elem');
+    const burstBtn = document.getElementById('btn-skill-burst');
+    const dashBtn = document.getElementById('btn-skill-dash');
+    const jumpBtn = document.getElementById('btn-skill-jump');
+
+    elemBtn.addEventListener('click', () => performElementalSkill(elemBtn));
+    burstBtn.addEventListener('click', () => performElementalBurst(burstBtn));
+    dashBtn.addEventListener('click', () => performDodgeDash(dashBtn));
+    jumpBtn.addEventListener('click', () => performJump());
 
     document.getElementById('btn-uid').addEventListener('click', () => {
       const uid = '06122026';
@@ -2490,7 +3554,12 @@
       this.classList.add('hp-pulse');
       spawnBurst(W * 0.5, H * 0.78, 28, 1.25);
       playChime(880, 0.18);
-      showToast('Level Up! Happy Birthday Energy: 100%');
+      if (cake.defeated) {
+        scheduleCakeDrop();
+        showToast('Respawning Giant Birthday Cake...');
+      } else {
+        showToast('Level Up! Happy Birthday Energy: 100%');
+      }
     });
 
     document.getElementById('btn-ping').addEventListener('click', () => {
@@ -2583,7 +3652,20 @@
         `
       },
       minimap:    { tag: 'Top-Left • Minimap', title: 'World Map', body: '<p>Ready for custom waypoints and special locations.</p>' },
-      quest:      { tag: 'Top-Left • Quest', title: 'Birthday Quest Log', body: '<p><strong>Active Objective:</strong> Explore every zone of the HUD.</p>' },
+      quest: {
+        tag: 'Top-Left • Quest',
+        title: 'Birthday Quest • Cake Boss',
+        body: `
+          <p><strong>Active Objective:</strong> Defeat the 5,000 HP Giant Birthday Cake using elemental reactions!</p>
+          <ul class="list-disc pl-5 text-xs space-y-1 text-white/80">
+            <li><strong>Pyro → Hydro:</strong> Vaporize 2× dmg (1 hit)</li>
+            <li><strong>Hydro → Pyro:</strong> Vaporize 1.5× dmg (1 hit)</li>
+            <li><strong>Pyro ↔ Electro:</strong> Overloaded (+200 explosion dmg)</li>
+            <li><strong>Hydro ↔ Electro:</strong> Electro-Charged (40 dmg / 0.5s for 2s + Tased)</li>
+            <li><strong>Any Element → Geo:</strong> Crystallize (drop 100 HP Shield shard)</li>
+          </ul>
+        `
+      },
       settings: {
         tag: 'Top-Right • Settings',
         title: 'Settings & Preview Tools',
@@ -2624,9 +3706,7 @@
       modalBody.innerHTML = data.body;
       modalFooter.innerHTML = '';
 
-      if (typeof data.onRender === 'function') {
-        data.onRender();
-      }
+      if (typeof data.onRender === 'function') data.onRender();
 
       if (data.actions) {
         data.actions.forEach((act) => {
@@ -2689,12 +3769,13 @@
       playChime(780, 0.1);
     });
 
-    /* Keyboard Shortcuts */
+    /* Keyboard Shortcuts (WASD, Space Jump, Shift Dash, E Skill, Q Burst, 1-4 Elements) */
     window.addEventListener('keydown', (e) => {
       if (document.activeElement === chatInput) {
         if (e.key === 'Escape') chatDrawer.classList.remove('open');
         return;
       }
+      const k = e.key.toLowerCase();
       if (e.key === 'Escape') {
         closeModal();
         chatDrawer.classList.remove('open');
@@ -2702,9 +3783,27 @@
           manualPortraitPreview = false;
           portraitGate.classList.remove('active');
         }
-      } else if (currentStage === 'hud' && ['1', '2', '3', '4'].includes(e.key)) {
-        selectPartySlot(Number(e.key) - 1);
+        return;
       }
+      if (currentStage !== 'hud') return;
+
+      if (k === 'w' || e.key === 'ArrowUp') keysDown.w = true;
+      else if (k === 'a' || e.key === 'ArrowLeft') keysDown.a = true;
+      else if (k === 's' || e.key === 'ArrowDown') keysDown.s = true;
+      else if (k === 'd' || e.key === 'ArrowRight') keysDown.d = true;
+      else if (e.code === 'Space') { e.preventDefault(); performJump(); }
+      else if (e.key === 'Shift') performDodgeDash(dashBtn);
+      else if (k === 'e') performElementalSkill(elemBtn);
+      else if (k === 'q') performElementalBurst(burstBtn);
+      else if (['1', '2', '3', '4'].includes(e.key)) selectPartySlot(Number(e.key) - 1);
+    });
+
+    window.addEventListener('keyup', (e) => {
+      const k = e.key.toLowerCase();
+      if (k === 'w' || e.key === 'ArrowUp') keysDown.w = false;
+      else if (k === 'a' || e.key === 'ArrowLeft') keysDown.a = false;
+      else if (k === 's' || e.key === 'ArrowDown') keysDown.s = false;
+      else if (k === 'd' || e.key === 'ArrowRight') keysDown.d = false;
     });
 
     /* Init */
@@ -2718,7 +3817,7 @@
       resizeAllCanvases();
       initSceneEntities();
       checkOrientation();
-      animate(0);
+      animate(performance.now());
     };
   </script>
 </body>
