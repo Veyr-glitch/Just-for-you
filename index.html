@@ -1255,6 +1255,99 @@
       cursor: not-allowed;
       filter: grayscale(0.4);
     }
+
+    /* =========================================================================
+       SKY CELEBRATION BANNER (First-Time Cake 0 & Final Boss Defeat)
+    ========================================================================= */
+    #sky-celebration {
+      position: fixed;
+      top: calc(clamp(56px, 12vh, 118px) + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%) scale(0.75);
+      z-index: 22;
+      pointer-events: none;
+      text-align: center;
+      width: min(92vw, 860px);
+      opacity: 0;
+      transition: opacity 0.85s ease, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #sky-celebration.show {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+
+    #sky-celebration.fade-out {
+      opacity: 0;
+      transform: translateX(-50%) scale(1.06);
+      transition: opacity 1.3s ease, transform 1.3s ease;
+    }
+
+    .sky-celeb-giant {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: clamp(32px, 7.2vw, 76px);
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      line-height: 1.1;
+      background: linear-gradient(180deg, #fffdf5 0%, #f8e3b2 45%, #d3bc8e 82%, #b58d4b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 24px rgba(243, 217, 164, 0.85)) drop-shadow(0 4px 18px rgba(0, 0, 0, 0.85));
+    }
+
+    .sky-celeb-intimate {
+      font-family: 'Cinzel', Georgia, serif;
+      font-style: italic;
+      font-size: clamp(20px, 3.4vw, 34px);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: #fff4df;
+      text-shadow: 0 0 22px rgba(244, 114, 182, 0.65), 0 0 36px rgba(243, 217, 164, 0.55), 0 3px 14px rgba(0, 0, 0, 0.9);
+    }
+
+    .sky-celeb-sub {
+      margin-top: 8px;
+      font-size: clamp(11px, 1.5vw, 14px);
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: #f3d9a4;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+    }
+
+    /* Events Live Countdown Boxes */
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .countdown-box {
+      background: linear-gradient(180deg, rgba(211, 188, 142, 0.14), rgba(15, 20, 32, 0.72));
+      border: 1px solid rgba(211, 188, 142, 0.45);
+      border-radius: 12px;
+      padding: 12px 6px;
+      text-align: center;
+      box-shadow: inset 0 0 14px rgba(243, 217, 164, 0.08);
+    }
+
+    .countdown-num {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: clamp(20px, 3.4vw, 28px);
+      font-weight: 700;
+      color: #fff4d6;
+      line-height: 1.1;
+      text-shadow: 0 0 12px rgba(243, 217, 164, 0.45);
+    }
+
+    .countdown-label {
+      margin-top: 4px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #d3bc8e;
+    }
   </style>
 </head>
 <body>
@@ -1391,6 +1484,9 @@
       </div>
       <div id="boss-status-row" class="flex items-center gap-2 min-h-[18px]"></div>
     </div>
+
+    <!-- UPPER SKY CELEBRATION TEXT (First-Time Cake 0 & Final Boss Defeat) -->
+    <div id="sky-celebration" aria-live="polite"></div>
 
     <!-- TOP-LEFT ZONE: Minimap, Audio/Fullscreen Utility Buttons & Quest Tracker -->
     <div class="fixed top-0 left-0 flex flex-col items-start pointer-events-none"
@@ -2474,6 +2570,7 @@
     ];
 
     let cake0Beaten = false;
+    let cake4Beaten = false;
     let selectedBossIndex = 0;
     let screenShake = 0;
 
@@ -2541,6 +2638,89 @@
     const bossProjectiles = []; // Regular attacks from Cakes 1–4
     const bossHazards = [];     // Telegraphed 200-dmg Special Attacks
     const floatingTexts = [];   // Damage numbers & Reaction callouts
+    const skyFireworks = [];    // Launching firework rockets
+    const fireworkSparks = [];  // Exploded firework particles in the sky
+
+    const skyCelebrationEl = document.getElementById('sky-celebration');
+    let skyCelebrationTimer = null;
+
+    function launchSkyFirework(palette) {
+      const targetX = W * (0.14 + Math.random() * 0.72);
+      const targetY = H * (0.11 + Math.random() * 0.28);
+      const color = palette[Math.floor(Math.random() * palette.length)];
+      skyFireworks.push({
+        x: targetX + (Math.random() - 0.5) * 70,
+        y: H * 0.82,
+        targetX,
+        targetY,
+        vx: (targetX - (targetX + (Math.random() - 0.5) * 40)) * 0.8,
+        vy: -(H * 0.65 + Math.random() * 140),
+        color,
+        trail: []
+      });
+    }
+
+    function explodeFirework(x, y, color) {
+      const count = 42;
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.16;
+        const speed = 75 + Math.random() * 170;
+        fireworkSparks.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          r: Math.random() * 2.4 + 1.2,
+          color: i % 5 === 0 ? '#fff9e6' : color,
+          life: 1,
+          decay: 0.45 + Math.random() * 0.35
+        });
+      }
+      playChime(520 + Math.random() * 380, 0.18, 'triangle');
+    }
+
+    function triggerSkyCelebration(kind) {
+      clearTimeout(skyCelebrationTimer);
+      skyCelebrationEl.classList.remove('show', 'fade-out');
+
+      const palette = kind === 'birthday'
+        ? ['#facc15', '#f472b6', '#38bdf8', '#c084fc', '#fb923c', '#fff4d6']
+        : ['#f3d9a4', '#f472b6', '#fda4af', '#e9d5ff', '#fff4d6'];
+
+      if (kind === 'birthday') {
+        skyCelebrationEl.innerHTML = `
+          <div class="sky-celeb-giant">HAPPY BIRTHDAY!</div>
+          <div class="sky-celeb-sub">✦ Make a Wish ✦</div>
+        `;
+      } else {
+        skyCelebrationEl.innerHTML = `
+          <div class="sky-celeb-intimate">that's why I fell for you</div>
+        `;
+      }
+
+      // Launch waves of sky fireworks
+      const rocketCount = kind === 'birthday' ? 14 : 11;
+      for (let i = 0; i < rocketCount; i++) {
+        setTimeout(() => {
+          if (!performanceEnded && currentStage === 'hud') {
+            launchSkyFirework(palette);
+          }
+        }, i * 360 + Math.random() * 140);
+      }
+
+      requestAnimationFrame(() => {
+        skyCelebrationEl.classList.add('show');
+      });
+
+      const holdMs = kind === 'birthday' ? 6200 : 6600;
+      skyCelebrationTimer = setTimeout(() => {
+        skyCelebrationEl.classList.add('fade-out');
+        setTimeout(() => {
+          skyCelebrationEl.classList.remove('show', 'fade-out');
+          skyCelebrationEl.innerHTML = '';
+        }, 1350);
+      }, holdMs);
+    }
 
     let cakeDropTimer = null;
     let performanceEnded = false;
@@ -2927,8 +3107,14 @@
 
       if (cake.bossIndex === 0 && !cake0Beaten) {
         cake0Beaten = true;
+        triggerSkyCelebration('birthday');
         showToast('✦ Cake 0 Defeated! 4 Giant Boss Cakes unlocked in Wishes (✦)!');
         questSubText.textContent = 'Open Wishes (✦) to challenge 4 Boss Cakes!';
+      } else if (cake.bossIndex === 4 && !cake4Beaten) {
+        cake4Beaten = true;
+        triggerSkyCelebration('fell');
+        showToast('✦ Celestial Sovereign Defeated! ✦');
+        questSubText.textContent = 'Final Boss Cleared! Replay any cake in Wishes (✦)';
       } else {
         showToast(`✦ ${CAKE_BOSSES[cake.bossIndex].shortName} Defeated! ✦`);
         questSubText.textContent = 'Victory! Pick another boss in Wishes (✦)';
@@ -4037,6 +4223,29 @@
         if (ft.life <= 0) floatingTexts.splice(i, 1);
       }
 
+      // 10. Sky Fireworks Rockets & Sparks
+      for (let i = skyFireworks.length - 1; i >= 0; i--) {
+        const fw = skyFireworks[i];
+        fw.trail.push({ x: fw.x, y: fw.y });
+        if (fw.trail.length > 7) fw.trail.shift();
+        fw.x += (fw.targetX - fw.x) * Math.min(1, dt * 2.5);
+        fw.y += fw.vy * dt;
+        fw.vy *= Math.pow(0.55, dt);
+        if (fw.y <= fw.targetY || fw.vy > -45) {
+          explodeFirework(fw.x, fw.y, fw.color);
+          skyFireworks.splice(i, 1);
+        }
+      }
+      for (let i = fireworkSparks.length - 1; i >= 0; i--) {
+        const sp = fireworkSparks[i];
+        sp.x += sp.vx * dt;
+        sp.y += sp.vy * dt;
+        sp.vx *= Math.pow(0.26, dt);
+        sp.vy = sp.vy * Math.pow(0.28, dt) + 72 * dt;
+        sp.life -= sp.decay * dt;
+        if (sp.life <= 0) fireworkSparks.splice(i, 1);
+      }
+
       if (screenShake > 0) screenShake = Math.max(0, screenShake - dt * 35);
       updateMinimapRadar();
     }
@@ -4132,6 +4341,38 @@
         ctx.moveTo(st.x, st.y);
         ctx.lineTo(st.x - st.vx * 4, st.y - st.vy * 4);
         ctx.stroke();
+      }
+
+      // Sky Fireworks (Rockets + Exploding Sparks in the upper sky)
+      for (const fw of skyFireworks) {
+        ctx.save();
+        for (let t = 0; t < fw.trail.length; t++) {
+          const pt = fw.trail[t];
+          ctx.fillStyle = '#fff4d6';
+          ctx.globalAlpha = (t + 1) / fw.trail.length * 0.7;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 1.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        ctx.shadowColor = fw.color;
+        ctx.shadowBlur = 12;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(fw.x, fw.y, 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      for (const sp of fireworkSparks) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, sp.life);
+        ctx.shadowColor = sp.color;
+        ctx.shadowBlur = 10;
+        ctx.fillStyle = sp.color;
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, sp.r * (0.4 + sp.life * 0.6), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
       }
 
       // Mountains
@@ -4356,6 +4597,79 @@
     const modalBody = document.getElementById('modal-body');
     const modalFooter = document.getElementById('modal-footer');
     let activeModalKey = null;
+    let eventsCountdownTimer = null;
+
+    function renderEventsCountdown() {
+      // Dec 6, 2027 00:00:00 Calgary Time (MST, UTC-7)
+      const targetTime = new Date('2027-12-06T00:00:00-07:00').getTime();
+
+      modalBody.innerHTML = `
+        <div class="rounded-xl p-4 bg-gradient-to-b from-[#d3bc8e]/12 to-black/35 border border-[#d3bc8e]/35">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-[11px] uppercase tracking-[0.2em] text-[#d3bc8e] font-semibold">Next Birthday Countdown</span>
+            <span class="text-[11px] text-[#f3d9a4]/85 font-mono">Dec 6, 2027 • Calgary (MST)</span>
+          </div>
+
+          <div class="countdown-grid">
+            <div class="countdown-box">
+              <div id="cd-days" class="countdown-num">---</div>
+              <div class="countdown-label">Days</div>
+            </div>
+            <div class="countdown-box">
+              <div id="cd-hours" class="countdown-num">--</div>
+              <div class="countdown-label">Hours</div>
+            </div>
+            <div class="countdown-box">
+              <div id="cd-mins" class="countdown-num">--</div>
+              <div class="countdown-label">Mins</div>
+            </div>
+            <div class="countdown-box">
+              <div id="cd-secs" class="countdown-num">--</div>
+              <div class="countdown-label">Secs</div>
+            </div>
+          </div>
+
+          <div id="cd-calgary-now" class="mt-3 text-center text-[11px] text-white/65 font-mono"></div>
+        </div>
+      `;
+
+      function tickCountdown() {
+        const now = Date.now();
+        const diff = Math.max(0, targetTime - now);
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const mins = Math.floor((diff / (1000 * 60)) % 60);
+        const secs = Math.floor((diff / 1000) % 60);
+
+        const elD = document.getElementById('cd-days');
+        const elH = document.getElementById('cd-hours');
+        const elM = document.getElementById('cd-mins');
+        const elS = document.getElementById('cd-secs');
+        const elNow = document.getElementById('cd-calgary-now');
+
+        if (elD) elD.textContent = String(days);
+        if (elH) elH.textContent = String(hours).padStart(2, '0');
+        if (elM) elM.textContent = String(mins).padStart(2, '0');
+        if (elS) elS.textContent = String(secs).padStart(2, '0');
+
+        if (elNow) {
+          try {
+            const calgaryFmt = new Intl.DateTimeFormat('en-CA', {
+              timeZone: 'America/Edmonton',
+              dateStyle: 'medium',
+              timeStyle: 'medium'
+            }).format(new Date(now));
+            elNow.textContent = `Calgary Time: ${calgaryFmt}`;
+          } catch (e) {
+            elNow.textContent = 'Target: Dec 6, 2027 00:00 MST';
+          }
+        }
+      }
+
+      clearInterval(eventsCountdownTimer);
+      tickCountdown();
+      eventsCountdownTimer = setInterval(tickCountdown, 1000);
+    }
 
     function renderInventoryMusicList() {
       const listHtml = OVERWORLD_TRACKS.map((t, idx) => {
@@ -4498,6 +4812,10 @@
         modalTag.textContent = 'Top-Right • Slot 2';
         modalTitle.textContent = 'Birthday Wishes • Cake Arena';
         renderWishesBossSelector();
+      } else if (key === 'events') {
+        modalTag.textContent = 'Top-Right • Slot 1';
+        modalTitle.textContent = 'Events & Countdown';
+        renderEventsCountdown();
       } else if (key === 'settings') {
         modalTag.textContent = 'Top-Right • Settings';
         modalTitle.textContent = 'Settings & Stage Controls';
@@ -4557,6 +4875,7 @@
     }
 
     function closeModal() {
+      clearInterval(eventsCountdownTimer);
       modalBackdrop.classList.remove('open');
       hudLayer.classList.remove('dimmed');
       activeModalKey = null;
