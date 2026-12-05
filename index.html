@@ -986,6 +986,10 @@
       transition: transform 0.22s ease;
     }
 
+    .genshin-modal.wide {
+      max-width: min(740px, 94vw);
+    }
+
     .genshin-modal-backdrop.open .genshin-modal {
       transform: scale(1) translateY(0);
     }
@@ -2555,7 +2559,29 @@
         onRender: renderInventoryMusicList
       },
       characters: { tag: 'Top-Right • Slot 5', title: 'Characters & Memories', body: '<p>Ready for her custom character stats, constellations, and photo memories.</p>' },
-      paimon:     { tag: 'Top-Left • Profile', title: 'Main Menu', body: '<p>Quick overview and credits for <strong>Just For You</strong>.</p>' },
+      paimon: {
+        tag: '',
+        title: 'Just For You',
+        wide: true,
+        body: `
+          <div class="rounded-xl overflow-hidden border border-[#d3bc8e]/50 bg-black/40 shadow-lg">
+            <img src="profile.jpg"
+                 alt="intune Genshin Profile"
+                 class="w-full max-h-[52dvh] object-contain block mx-auto"
+                 onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+            <div class="hidden p-6 text-center text-xs text-[#d3bc8e]/80">
+              Upload her profile screenshot as <span class="font-mono text-[#f3d9a4]">profile.jpg</span> in your repo to display it here.
+            </div>
+          </div>
+
+          <div class="mt-3 pt-3.5 px-4 pb-3.5 rounded-xl bg-gradient-to-b from-[#d3bc8e]/12 to-black/30 border border-[#d3bc8e]/35 text-center">
+            <div class="text-[10px] uppercase tracking-[0.26em] text-[#d3bc8e] font-semibold mb-1.5">Credits</div>
+            <p class="font-genshin text-sm sm:text-base text-[#f3d9a4] tracking-wide leading-relaxed">
+              To Alex, Gemini, the underrated youtubers and your birthday
+            </p>
+          </div>
+        `
+      },
       minimap:    { tag: 'Top-Left • Minimap', title: 'World Map', body: '<p>Ready for custom waypoints and special locations.</p>' },
       quest:      { tag: 'Top-Left • Quest', title: 'Birthday Quest Log', body: '<p><strong>Active Objective:</strong> Explore every zone of the HUD.</p>' },
       settings: {
@@ -2590,7 +2616,10 @@
       const data = MODAL_CONTENT[key];
       if (!data) return;
       activeModalKey = key;
-      modalTag.textContent = data.tag;
+      const modalEl = modalBackdrop.querySelector('.genshin-modal');
+      modalEl.classList.toggle('wide', Boolean(data.wide));
+      modalTag.textContent = data.tag || '';
+      modalTag.style.display = data.tag ? 'block' : 'none';
       modalTitle.textContent = data.title;
       modalBody.innerHTML = data.body;
       modalFooter.innerHTML = '';
