@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
-  <title>Genshin HUD • Birthday Prototype</title>
+  <title>Just For You • Happy Birthday</title>
 
-  <!-- Fonts: Cinzel for Genshin-inspired serif titles, Inter for clean UI text -->
+  <!-- Fonts: Cinzel for Genshin-inspired serif titles, Plus Jakarta Sans for clean UI text -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -17,11 +17,8 @@
     :root {
       --gold: #d3bc8e;
       --gold-bright: #f3d9a4;
-      --slate-panel: rgba(22, 26, 36, 0.92);
-      --slate-glass: rgba(18, 22, 32, 0.72);
-      --hud-shadow: 0 2px 8px rgba(0, 0, 0, 0.75);
-      --hp-green: #8ee05a;
-      --hp-green-dark: #4ea832;
+      --gold-soft: rgba(243, 217, 164, 0.45);
+      --slate-panel: rgba(20, 24, 34, 0.92);
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-right: env(safe-area-inset-right, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -40,8 +37,8 @@
       width: 100vw;
       height: 100dvh;
       overflow: hidden;
-      background-color: #0d1220;
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #060608;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
       color: #f8f5ec;
       touch-action: manipulation;
     }
@@ -50,7 +47,366 @@
       font-family: 'Cinzel', Georgia, serif;
     }
 
-    /* Full-bleed Canvas Backdrop */
+    .hud-text-shadow {
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9), 0 0 10px rgba(0, 0, 0, 0.55);
+    }
+
+    /* =========================================================================
+       STAGE 0: MOBILE PORTRAIT GATE
+    ========================================================================= */
+    #portrait-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(7, 7, 10, 0.92);
+      backdrop-filter: blur(16px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      text-align: center;
+    }
+
+    #portrait-gate.active {
+      display: flex;
+    }
+
+    .rotate-phone-icon {
+      width: 68px;
+      height: 68px;
+      color: var(--gold-bright);
+      animation: rotatePrompt 2.4s ease-in-out infinite;
+      filter: drop-shadow(0 0 14px rgba(211, 188, 142, 0.5));
+    }
+
+    @keyframes rotatePrompt {
+      0%, 15% { transform: rotate(0deg); }
+      45%, 65% { transform: rotate(-90deg); }
+      90%, 100% { transform: rotate(0deg); }
+    }
+
+    /* =========================================================================
+       STAGE 1: BLACK & GOLD TITLE SPLASH
+    ========================================================================= */
+    #stage-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: radial-gradient(circle at 50% 45%, #121018 0%, #07070a 75%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.9s ease;
+      cursor: pointer;
+    }
+
+    #stage-splash.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #splash-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .splash-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .splash-line {
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 1s ease, transform 1s ease;
+    }
+
+    #stage-splash.reveal .splash-line-1 {
+      opacity: 1;
+      transform: translateY(0);
+      transition-delay: 0.25s;
+    }
+
+    #stage-splash.reveal .splash-line-2 {
+      opacity: 1;
+      transform: translateY(0);
+      transition-delay: 0.75s;
+    }
+
+    #stage-splash.reveal .splash-line-3 {
+      opacity: 1;
+      transform: translateY(0);
+      transition-delay: 1.3s;
+    }
+
+    .gold-gradient-text {
+      background: linear-gradient(180deg, #fff5dc 0%, #f3d9a4 48%, #c7a66b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 16px rgba(211, 188, 142, 0.35));
+    }
+
+    /* =========================================================================
+       STAGE 2: CELESTIA BRIDGE & GATE SCREEN
+    ========================================================================= */
+    #stage-celestia {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: #141124;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1s ease;
+      overflow: hidden;
+    }
+
+    #stage-celestia.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #celestia-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+    }
+
+    /* Optional intro.mp4 video layered seamlessly over the canvas fallback */
+    #introVideo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.14);
+      z-index: 2;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+      pointer-events: none;
+    }
+
+    #introVideo.loaded {
+      opacity: 1;
+    }
+
+    .celestia-vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      background: radial-gradient(circle at 50% 45%, rgba(255, 240, 210, 0.06) 0%, rgba(12, 10, 22, 0.52) 100%);
+      pointer-events: none;
+    }
+
+    .celestia-ui {
+      position: relative;
+      z-index: 4;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: calc(clamp(28px, 8vh, 72px) + var(--safe-bottom));
+      gap: 18px;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+
+    .celestia-ui.ready {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    /* Genshin "Click to Begin" / ENTER button */
+    .enter-btn {
+      position: relative;
+      padding: 12px 52px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, rgba(20, 18, 30, 0.15), rgba(20, 18, 30, 0.58), rgba(20, 18, 30, 0.15));
+      border: 1px solid rgba(243, 217, 164, 0.65);
+      color: #fffaf0;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: clamp(16px, 2.8vmin, 22px);
+      font-weight: 700;
+      letter-spacing: 0.28em;
+      text-indent: 0.28em;
+      cursor: pointer;
+      overflow: hidden;
+      box-shadow: 0 0 28px rgba(243, 217, 164, 0.28), inset 0 0 18px rgba(243, 217, 164, 0.14);
+      transition: transform 0.2s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .enter-btn:hover {
+      transform: scale(1.05);
+      border-color: #fff3d4;
+      box-shadow: 0 0 38px rgba(243, 217, 164, 0.55), inset 0 0 24px rgba(243, 217, 164, 0.28);
+    }
+
+    .enter-btn:active {
+      transform: scale(0.96);
+    }
+
+    .enter-btn::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(110deg, transparent, rgba(255, 248, 225, 0.45), transparent);
+      animation: btnShimmer 3.2s infinite;
+    }
+
+    @keyframes btnShimmer {
+      0% { left: -100%; }
+      45%, 100% { left: 150%; }
+    }
+
+    .server-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 26px;
+      border-radius: 9999px;
+      background: rgba(18, 22, 34, 0.68);
+      border: 1px solid rgba(211, 188, 142, 0.45);
+      backdrop-filter: blur(8px);
+      font-size: 12.5px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      color: #f3e8d2;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+    }
+
+    .server-diamond {
+      width: 8px;
+      height: 8px;
+      background: #f3d9a4;
+      transform: rotate(45deg);
+      box-shadow: 0 0 10px #f3d9a4;
+    }
+
+    /* =========================================================================
+       STAGE 4: BLACK SCREEN WITH GOLDEN-THEMED LOADING PANEL
+    ========================================================================= */
+    #stage-loading {
+      position: fixed;
+      inset: 0;
+      z-index: 175;
+      background: #060608;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.55s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: calc(clamp(24px, 7vh, 64px) + var(--safe-bottom));
+      padding-left: 20px;
+      padding-right: 20px;
+    }
+
+    #stage-loading.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #loading-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .loading-panel {
+      position: relative;
+      z-index: 2;
+      width: min(460px, 92vw);
+      background: linear-gradient(180deg, rgba(24, 20, 14, 0.82), rgba(10, 9, 12, 0.92));
+      border: 1px solid rgba(211, 188, 142, 0.45);
+      border-radius: 14px;
+      padding: 18px 22px 16px;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.85), inset 0 0 24px rgba(211, 188, 142, 0.08);
+      backdrop-filter: blur(10px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .loading-emblems {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(10px, 3vw, 20px);
+    }
+
+    .loading-emblem {
+      width: 18px;
+      height: 18px;
+      color: rgba(211, 188, 142, 0.25);
+      transition: color 0.3s ease, filter 0.3s ease, transform 0.3s ease;
+    }
+
+    .loading-emblem.lit {
+      color: #f8e3b2;
+      filter: drop-shadow(0 0 8px rgba(243, 217, 164, 0.85));
+      transform: scale(1.12);
+    }
+
+    .loading-bar-track {
+      position: relative;
+      width: 100%;
+      height: 5px;
+      border-radius: 9999px;
+      background: rgba(211, 188, 142, 0.16);
+      overflow: visible;
+    }
+
+    .loading-bar-fill {
+      position: relative;
+      height: 100%;
+      width: 0%;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #a8864b 0%, #e5cb94 70%, #fff4d6 100%);
+      box-shadow: 0 0 12px rgba(243, 217, 164, 0.6);
+    }
+
+    .loading-bar-fill::after {
+      content: "";
+      position: absolute;
+      right: -3px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 9px;
+      height: 9px;
+      border-radius: 9999px;
+      background: #fff9e6;
+      box-shadow: 0 0 12px 3px rgba(243, 217, 164, 0.95);
+    }
+
+    /* =========================================================================
+       STAGE 5: GENSHIN OVERWORLD HUD
+    ========================================================================= */
     #scene-canvas {
       position: fixed;
       inset: 0;
@@ -61,18 +417,17 @@
       cursor: crosshair;
     }
 
-    /* HUD Master Layer */
     #hud-layer {
       position: fixed;
       inset: 0;
       z-index: 10;
       pointer-events: none;
-      padding:
-        calc(clamp(10px, 2vmin, 22px) + var(--safe-top))
-        calc(clamp(12px, 2.4vmin, 26px) + var(--safe-right))
-        calc(clamp(10px, 2vmin, 20px) + var(--safe-bottom))
-        calc(clamp(12px, 2.4vmin, 26px) + var(--safe-left));
-      transition: opacity 0.3s ease, filter 0.3s ease;
+      opacity: 0;
+      transition: opacity 0.6s ease, filter 0.3s ease;
+    }
+
+    #hud-layer.visible {
+      opacity: 1;
     }
 
     #hud-layer.dimmed {
@@ -94,8 +449,8 @@
       height: clamp(36px, 4.4vmin, 44px);
       border-radius: 9999px;
       color: #ffffff;
-      background: rgba(15, 20, 30, 0.35);
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(15, 20, 30, 0.38);
+      border: 1px solid rgba(255, 255, 255, 0.18);
       backdrop-filter: blur(4px);
       filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.7));
       transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
@@ -134,18 +489,17 @@
     }
 
     @media (hover: hover) and (pointer: fine) {
-      .hud-icon-btn:hover .hud-tooltip,
-      .has-tooltip:hover .hud-tooltip {
+      .hud-icon-btn:hover .hud-tooltip {
         opacity: 1;
         transform: translateX(-50%) translateY(0);
       }
     }
 
-    /* Minimap Styling */
+    /* Minimap */
     .minimap-wrap {
       position: relative;
-      width: clamp(84px, 13vmin, 134px);
-      height: clamp(84px, 13vmin, 134px);
+      width: clamp(82px, 13vmin, 130px);
+      height: clamp(82px, 13vmin, 130px);
     }
 
     .minimap-circle {
@@ -170,8 +524,8 @@
       position: absolute;
       top: -6px;
       left: -6px;
-      width: clamp(32px, 4.4vmin, 42px);
-      height: clamp(32px, 4.4vmin, 42px);
+      width: clamp(30px, 4.4vmin, 40px);
+      height: clamp(30px, 4.4vmin, 40px);
       border-radius: 9999px;
       background: linear-gradient(145deg, #273046, #141926);
       border: 2px solid var(--gold);
@@ -191,13 +545,13 @@
 
     /* Quest Tracker */
     .quest-tracker {
-      margin-top: clamp(8px, 1.4vmin, 14px);
+      margin-top: clamp(6px, 1.4vmin, 14px);
       padding: 6px 10px 6px 6px;
       border-radius: 8px;
       background: linear-gradient(90deg, rgba(16, 21, 32, 0.55), rgba(16, 21, 32, 0));
       cursor: pointer;
       transition: background 0.18s ease, transform 0.15s ease;
-      max-width: clamp(180px, 26vw, 270px);
+      max-width: clamp(175px, 26vw, 270px);
     }
 
     .quest-tracker:hover {
@@ -216,6 +570,17 @@
     }
 
     /* Party Switcher (Middle-Right) */
+    #party-container {
+      position: fixed;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: calc(clamp(10px, 2vmin, 22px) + var(--safe-right));
+    }
+
     .party-slot {
       display: flex;
       align-items: center;
@@ -241,14 +606,13 @@
     }
 
     .party-avatar {
-      width: clamp(34px, 4.6vmin, 46px);
-      height: clamp(34px, 4.6vmin, 46px);
+      width: clamp(32px, 4.5vmin, 44px);
+      height: clamp(32px, 4.5vmin, 44px);
       border-radius: 9999px;
       border: 2px solid rgba(255, 255, 255, 0.55);
       display: flex;
       align-items: center;
       justify-content: center;
-      position: relative;
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.65);
       transition: transform 0.2s ease, border-color 0.2s ease;
       flex-shrink: 0;
@@ -256,7 +620,7 @@
 
     .party-slot.active .party-avatar {
       border-color: var(--gold-bright);
-      transform: scale(1.08);
+      transform: scale(1.06);
       box-shadow: 0 0 14px rgba(243, 217, 164, 0.65);
     }
 
@@ -283,8 +647,8 @@
     /* Bottom-Right Action / Skill Buttons */
     .skill-cluster {
       position: relative;
-      width: clamp(148px, 21vmin, 210px);
-      height: clamp(132px, 19vmin, 186px);
+      width: clamp(144px, 20vmin, 200px);
+      height: clamp(128px, 18vmin, 178px);
     }
 
     .skill-btn {
@@ -299,7 +663,7 @@
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65), inset 0 0 12px rgba(255, 255, 255, 0.08);
       cursor: pointer;
       overflow: hidden;
-      transition: transform 0.14s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      transition: transform 0.14s ease, border-color 0.2s ease;
     }
 
     .skill-btn:hover {
@@ -312,48 +676,47 @@
     }
 
     .skill-btn-primary {
-      width: clamp(58px, 8vmin, 76px);
-      height: clamp(58px, 8vmin, 76px);
-      right: 6px;
-      bottom: 18px;
+      width: clamp(56px, 7.8vmin, 74px);
+      height: clamp(56px, 7.8vmin, 74px);
+      right: 4px;
+      bottom: 12px;
       border-color: rgba(243, 217, 164, 0.85);
       box-shadow: 0 0 18px rgba(211, 188, 142, 0.35), 0 4px 14px rgba(0, 0, 0, 0.7);
     }
 
     .skill-btn-elem {
-      width: clamp(46px, 6.2vmin, 58px);
-      height: clamp(46px, 6.2vmin, 58px);
-      right: clamp(76px, 10.5vmin, 98px);
-      bottom: clamp(22px, 3vmin, 30px);
+      width: clamp(44px, 6vmin, 56px);
+      height: clamp(44px, 6vmin, 56px);
+      right: clamp(72px, 10vmin, 94px);
+      bottom: clamp(16px, 2.5vmin, 24px);
       border-color: rgba(147, 197, 253, 0.75);
     }
 
     .skill-btn-burst {
-      width: clamp(48px, 6.5vmin, 62px);
-      height: clamp(48px, 6.5vmin, 62px);
-      right: clamp(54px, 7.6vmin, 72px);
-      bottom: clamp(78px, 10.8vmin, 102px);
+      width: clamp(46px, 6.2vmin, 60px);
+      height: clamp(46px, 6.2vmin, 60px);
+      right: clamp(52px, 7.2vmin, 70px);
+      bottom: clamp(70px, 10vmin, 96px);
       border-color: rgba(243, 217, 164, 0.9);
       box-shadow: 0 0 16px rgba(243, 217, 164, 0.45);
     }
 
     .skill-btn-secondary {
-      width: clamp(38px, 5vmin, 46px);
-      height: clamp(38px, 5vmin, 46px);
-      right: 14px;
-      bottom: clamp(92px, 12.6vmin, 118px);
+      width: clamp(36px, 4.8vmin, 44px);
+      height: clamp(36px, 4.8vmin, 44px);
+      right: 12px;
+      bottom: clamp(86px, 11.8vmin, 112px);
     }
 
-    /* Radial Cooldown Overlay */
     .cooldown-overlay {
       position: absolute;
       inset: 0;
       border-radius: 9999px;
-      background: rgba(10, 14, 22, 0.72);
+      background: rgba(10, 14, 22, 0.75);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
       color: var(--gold-bright);
       opacity: 0;
@@ -365,17 +728,10 @@
       opacity: 1;
     }
 
-    .cooldown-ring {
-      position: absolute;
-      inset: 0;
-      border-radius: 9999px;
-      pointer-events: none;
-    }
-
     /* Bottom-Center HP / Level Bar */
     .hp-bar-track {
       position: relative;
-      width: clamp(160px, 28vw, 310px);
+      width: clamp(150px, 26vw, 300px);
       height: clamp(12px, 1.8vmin, 16px);
       background: rgba(12, 16, 24, 0.8);
       border: 1.5px solid rgba(211, 188, 142, 0.65);
@@ -417,11 +773,190 @@
       100% { transform: scale(1); filter: brightness(1); }
     }
 
-    /* Genshin Modal Styling */
+    /* =========================================================================
+       CRITICAL MOBILE LANDSCAPE FIX (max-height: 500px)
+       Prevents Party Switcher Slots 3 & 4 from colliding with Skill Cluster
+    ========================================================================= */
+    @media (max-height: 500px) {
+      .minimap-wrap {
+        width: 72px;
+        height: 72px;
+      }
+      .paimon-badge {
+        width: 26px;
+        height: 26px;
+      }
+      .quest-tracker {
+        margin-top: 4px;
+        padding: 3px 8px 3px 4px;
+      }
+      .quest-title {
+        font-size: 11px !important;
+      }
+      .quest-sub {
+        font-size: 9.5px !important;
+      }
+      .hud-icon-btn {
+        width: 30px;
+        height: 30px;
+      }
+      .hud-icon-btn svg {
+        width: 15px;
+        height: 15px;
+      }
+      #btn-ping {
+        margin-top: 2px;
+        padding: 1px 6px;
+      }
+
+      /* Anchor Party Switcher cleanly right below Top-Right icons */
+      #party-container {
+        top: calc(58px + var(--safe-top));
+        transform: none;
+        gap: 3px;
+      }
+      .party-slot {
+        padding: 1.5px 5px 1.5px 8px;
+        gap: 6px;
+      }
+      .party-avatar {
+        width: 24px;
+        height: 24px;
+        border-width: 1.5px;
+      }
+      .party-avatar svg {
+        width: 13px;
+        height: 13px;
+      }
+      .party-name {
+        font-size: 10px !important;
+        line-height: 1.1;
+      }
+      .party-hp-bar {
+        width: 48px !important;
+        height: 3px !important;
+        margin-top: 2px !important;
+      }
+
+      /* Compact Bottom-Right Skill Cluster so it sits cleanly below Party Slot 4 */
+      .skill-cluster {
+        width: 116px;
+        height: 92px;
+      }
+      .skill-btn-primary {
+        width: 44px;
+        height: 44px;
+        right: 2px;
+        bottom: 4px;
+      }
+      .skill-btn-primary svg {
+        width: 22px;
+        height: 22px;
+      }
+      .skill-btn-elem {
+        width: 34px;
+        height: 34px;
+        right: 54px;
+        bottom: 8px;
+      }
+      .skill-btn-elem svg {
+        width: 16px;
+        height: 16px;
+      }
+      .skill-btn-burst {
+        width: 36px;
+        height: 36px;
+        right: 40px;
+        bottom: 48px;
+      }
+      .skill-btn-burst svg {
+        width: 18px;
+        height: 18px;
+      }
+      .skill-btn-secondary {
+        width: 28px;
+        height: 28px;
+        right: 6px;
+        bottom: 54px;
+      }
+      .skill-btn-secondary svg {
+        width: 13px;
+        height: 13px;
+      }
+
+      .hp-bar-track {
+        width: 160px;
+        height: 11px;
+      }
+    }
+
+    /* Ultra-short landscape phones (e.g., 340px viewport height with browser bar) */
+    @media (max-height: 380px) {
+      #party-container {
+        top: calc(52px + var(--safe-top));
+        gap: 2px;
+      }
+      .party-avatar {
+        width: 21px;
+        height: 21px;
+      }
+      .skill-cluster {
+        width: 106px;
+        height: 82px;
+      }
+      .skill-btn-primary {
+        width: 38px;
+        height: 38px;
+      }
+      .skill-btn-elem {
+        width: 30px;
+        height: 30px;
+        right: 46px;
+        bottom: 6px;
+      }
+      .skill-btn-burst {
+        width: 32px;
+        height: 32px;
+        right: 34px;
+        bottom: 42px;
+      }
+      .skill-btn-secondary {
+        width: 26px;
+        height: 26px;
+        right: 4px;
+        bottom: 46px;
+      }
+    }
+
+    /* Portrait Fallback Mode (if user taps "Continue anyway" on portrait phone) */
+    body.portrait-fallback .party-meta {
+      display: none;
+    }
+    body.portrait-fallback .party-slot {
+      padding: 3px;
+      background: transparent;
+    }
+    body.portrait-fallback .top-right-icons {
+      gap: 4px;
+    }
+    body.portrait-fallback .hud-icon-btn {
+      width: 32px;
+      height: 32px;
+    }
+    body.portrait-fallback .quest-tracker {
+      max-width: 155px;
+    }
+    body.portrait-fallback .hp-bar-track {
+      width: 135px;
+    }
+
+    /* =========================================================================
+       MODALS, CHAT DRAWER & TOASTS
+    ========================================================================= */
     .genshin-modal-backdrop {
       position: fixed;
       inset: 0;
-      z-index: 40;
+      z-index: 60;
       background: rgba(8, 11, 18, 0.62);
       backdrop-filter: blur(6px);
       display: flex;
@@ -449,21 +984,19 @@
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75), inset 0 0 0 1px rgba(243, 217, 164, 0.15);
       transform: scale(0.95) translateY(8px);
       transition: transform 0.22s ease;
-      position: relative;
     }
 
     .genshin-modal-backdrop.open .genshin-modal {
       transform: scale(1) translateY(0);
     }
 
-    /* Chat Drawer (Bottom-Left) */
     .chat-drawer {
       position: fixed;
       top: calc(14px + var(--safe-top));
       bottom: calc(14px + var(--safe-bottom));
       left: calc(14px + var(--safe-left));
       width: min(350px, calc(100vw - 28px));
-      z-index: 35;
+      z-index: 55;
       background: rgba(20, 24, 34, 0.92);
       border: 1.5px solid var(--gold);
       border-radius: 16px;
@@ -480,13 +1013,12 @@
       transform: translateX(0);
     }
 
-    /* Toast Notification */
     #toast-container {
       position: fixed;
-      top: calc(clamp(56px, 9vmin, 80px) + var(--safe-top));
+      top: calc(clamp(48px, 8vmin, 74px) + var(--safe-top));
       left: 50%;
       transform: translateX(-50%);
-      z-index: 60;
+      z-index: 190;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -498,9 +1030,9 @@
       background: rgba(18, 22, 32, 0.94);
       border: 1px solid var(--gold);
       color: var(--gold-bright);
-      padding: 8px 18px;
+      padding: 7px 16px;
       border-radius: 9999px;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 500;
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
       animation: toastInOut 2.6s ease forwards;
@@ -513,158 +1045,148 @@
       82% { opacity: 1; transform: translateY(0) scale(1); }
       100% { opacity: 0; transform: translateY(-8px) scale(0.97); }
     }
-
-    /* Phone Portrait Gate (Option A) */
-    #portrait-gate {
-      position: fixed;
-      inset: 0;
-      z-index: 100;
-      background: rgba(11, 15, 24, 0.88);
-      backdrop-filter: blur(14px);
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 28px;
-      text-align: center;
-    }
-
-    #portrait-gate.active {
-      display: flex;
-    }
-
-    .rotate-phone-icon {
-      width: 68px;
-      height: 68px;
-      color: var(--gold-bright);
-      animation: rotatePrompt 2.4s ease-in-out infinite;
-      filter: drop-shadow(0 0 14px rgba(211, 188, 142, 0.45));
-    }
-
-    @keyframes rotatePrompt {
-      0%, 15% { transform: rotate(0deg); }
-      45%, 65% { transform: rotate(-90deg); }
-      90%, 100% { transform: rotate(0deg); }
-    }
-
-    /* Compact Phone Landscape Adjustments */
-    @media (max-height: 520px) {
-      .minimap-wrap {
-        width: 78px;
-        height: 78px;
-      }
-      .paimon-badge {
-        width: 28px;
-        height: 28px;
-      }
-      .quest-tracker {
-        margin-top: 4px;
-        padding: 3px 8px 3px 4px;
-      }
-      .quest-title {
-        font-size: 11px !important;
-      }
-      .quest-sub {
-        font-size: 10px !important;
-      }
-      .hud-icon-btn {
-        width: 34px;
-        height: 34px;
-      }
-      .party-slot {
-        padding: 2px 6px 2px 10px;
-        gap: 7px;
-      }
-      .party-avatar {
-        width: 32px;
-        height: 32px;
-      }
-      .party-name {
-        font-size: 11px !important;
-      }
-      .skill-cluster {
-        width: 138px;
-        height: 122px;
-      }
-      .skill-btn-primary {
-        width: 52px;
-        height: 52px;
-        bottom: 14px;
-      }
-      .skill-btn-elem {
-        width: 42px;
-        height: 42px;
-        right: 68px;
-        bottom: 18px;
-      }
-      .skill-btn-burst {
-        width: 44px;
-        height: 44px;
-        right: 48px;
-        bottom: 68px;
-      }
-      .skill-btn-secondary {
-        width: 34px;
-        height: 34px;
-        bottom: 78px;
-      }
-      .hp-bar-track {
-        width: 170px;
-        height: 11px;
-      }
-    }
-
-    /* Portrait Fallback Mode (when user taps "Continue anyway" on portrait phone) */
-    body.portrait-fallback .party-meta {
-      display: none;
-    }
-    body.portrait-fallback .party-slot {
-      padding: 3px;
-      background: transparent;
-    }
-    body.portrait-fallback .top-right-icons {
-      gap: 4px;
-    }
-    body.portrait-fallback .hud-icon-btn {
-      width: 32px;
-      height: 32px;
-    }
-    body.portrait-fallback .quest-tracker {
-      max-width: 155px;
-    }
-    body.portrait-fallback .hp-bar-track {
-      width: 135px;
-    }
-
-    /* Subtle text shadow for readability over bright sky particles */
-    .hud-text-shadow {
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9), 0 0 10px rgba(0, 0, 0, 0.55);
-    }
   </style>
 </head>
 <body>
 
-  <!-- 1. CENTER VIEWPORT: Full-Screen Interactive Canvas -->
+  <!-- Background Music Player (upload music.mp3 to your repo root) -->
+  <audio id="bgMusic" src="music.mp3" loop preload="auto"></audio>
+
+  <!-- =========================================================================
+       STAGE 1: MOBILE PORTRAIT GATE (Option A)
+  ========================================================================= -->
+  <div id="portrait-gate" role="alertdialog" aria-modal="true" aria-label="Rotate device prompt">
+    <div class="max-w-xs flex flex-col items-center">
+      <svg class="rotate-phone-icon mb-5" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6">
+        <rect x="18" y="8" width="28" height="48" rx="5" />
+        <line x1="28" y1="49" x2="36" y2="49" stroke-linecap="round"/>
+        <circle cx="32" cy="14" r="1.5" fill="currentColor" stroke="none"/>
+      </svg>
+
+      <div class="text-[11px] uppercase tracking-[0.22em] text-[#d3bc8e] font-semibold mb-1.5">Landscape Recommended</div>
+      <h2 class="font-genshin text-xl font-bold text-[#f3d9a4] mb-2">Rotate Your Device</h2>
+      <p class="text-sm text-white/80 leading-relaxed mb-7">
+        Rotate to landscape for the best experience.
+      </p>
+
+      <button id="btn-continue-portrait"
+              class="px-5 py-2.5 rounded-full border border-[#d3bc8e]/55 text-xs font-medium text-[#f3d9a4] hover:bg-[#d3bc8e]/20 transition cursor-pointer">
+        Continue anyway
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       STAGE 1: BLACK & GOLD TITLE SPLASH
+  ========================================================================= -->
+  <section id="stage-splash" aria-label="Birthday Title Splash">
+    <canvas id="splash-canvas"></canvas>
+    <div class="splash-content">
+      <!-- Delicate Golden Genshin Crescent & Four-Point Star Ornament -->
+      <svg class="w-16 h-16 mb-5 text-[#f3d9a4] splash-line splash-line-1" viewBox="0 0 64 64" fill="none">
+        <path d="M36 12C24.5 14 17 24.5 19.5 36C21.5 45.5 30 52 39.5 51C30.5 53 20 47.5 17 37.5C13.8 26.5 20.5 15 31.5 12C33 11.6 34.5 11.6 36 12Z" fill="url(#goldGrad)" opacity="0.88"/>
+        <path d="M36 18L38.2 25.8L46 28L38.2 30.2L36 38L33.8 30.2L26 28L33.8 25.8L36 18Z" fill="#fff4d6"/>
+        <circle cx="46" cy="18" r="1.6" fill="#f3d9a4"/>
+        <defs>
+          <linearGradient id="goldGrad" x1="16" y1="12" x2="42" y2="52" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#fff4d6"/>
+            <stop offset="0.5" stop-color="#f3d9a4"/>
+            <stop offset="1" stop-color="#b69153"/>
+          </linearGradient>
+        </defs>
+      </svg>
+
+      <p class="font-genshin text-sm sm:text-base tracking-[0.28em] uppercase text-[#d3bc8e] mb-2 splash-line splash-line-1">
+        To You,
+      </p>
+      <h1 class="font-genshin text-3xl sm:text-5xl font-bold tracking-wider gold-gradient-text mb-4 splash-line splash-line-2">
+        Happy Birthday
+      </h1>
+      <div class="w-24 h-[1px] bg-gradient-to-r from-transparent via-[#d3bc8e]/70 to-transparent mb-4 splash-line splash-line-2"></div>
+      <p class="font-genshin italic text-base sm:text-xl tracking-[0.22em] text-[#f3d9a4]/90 splash-line splash-line-3">
+        ~ Alex
+      </p>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       STAGE 3: CELESTIA BRIDGE & GATE SCREEN
+  ========================================================================= -->
+  <section id="stage-celestia" aria-label="Celestia Login Screen">
+    <!-- Built-in Cinematic Canvas Fallback -->
+    <canvas id="celestia-canvas"></canvas>
+
+    <!-- Optional intro.mp4 Video (automatically displays if uploaded to repo) -->
+    <video id="introVideo" src="intro.mp4" muted playsinline preload="auto"></video>
+
+    <div class="celestia-vignette"></div>
+
+    <div id="celestia-ui" class="celestia-ui">
+      <button id="btn-enter" class="enter-btn" aria-label="Enter">
+        ENTER
+      </button>
+
+      <div class="server-pill">
+        <span class="server-diamond"></span>
+        <span>Just For You</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       STAGE 4: BLACK SCREEN WITH GOLDEN-THEMED LOADING PANEL
+  ========================================================================= -->
+  <section id="stage-loading" aria-label="Loading World">
+    <canvas id="loading-canvas"></canvas>
+    <div class="loading-panel">
+      <!-- 7 Geometric Elemental / Star Emblems -->
+      <div class="loading-emblems" id="loading-emblems">
+        <svg class="loading-emblem" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3 3-7z"/></svg>
+        <svg class="loading-emblem" viewBox="0 0 24 24" fill="currentColor"><polygon points="12,2 21,12 12,22 3,12"/></svg>
+        <svg class="loading-emblem" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a9 9 0 109 9c0-1.2-.2-2.3-.7-3.3A7 7 0 0112 19a7 7 0 01-7-7 7 7 0 017-7V3z"/></svg>
+        <svg class="loading-emblem" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.6 6.8L22 12l-7.4 3.2L12 22l-2.6-6.8L2 12l7.4-3.2L12 2z"/></svg>
+        <svg class="loading-emblem" viewBox="0 0 24 24" fill="currentColor"><polygon points="12,2 21,7 21,17 12,22 3,17 3,7"/></svg>
+        <svg class="loading-emblem" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z"/></svg>
+        <svg class="loading-emblem" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke="currentColor" stroke-width="2"/></svg>
+      </div>
+
+      <!-- Golden Progress Bar -->
+      <div class="loading-bar-track">
+        <div id="loading-bar-fill" class="loading-bar-fill"></div>
+      </div>
+
+      <!-- Caption & Tip -->
+      <div class="w-full flex items-center justify-between text-[11px] sm:text-xs tracking-wider text-[#f3d9a4]">
+        <span class="font-genshin uppercase">Entering World...</span>
+        <span id="loading-percent" class="font-mono text-[#d3bc8e]">0%</span>
+      </div>
+      <div class="text-[11px] text-[#d3bc8e]/75 tracking-wide text-center">
+        Tip: Tap any icon in the HUD to explore.
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       STAGE 5: GENSHIN OVERWORLD HUD
+  ========================================================================= -->
   <canvas id="scene-canvas" aria-label="Interactive Genshin twilight landscape"></canvas>
 
-  <!-- HUD OVERLAY LAYER -->
   <div id="hud-layer">
 
-    <!-- 2. TOP-LEFT ZONE: Minimap, Utility Buttons & Quest Tracker -->
+    <!-- TOP-LEFT ZONE: Minimap, Audio/Fullscreen Utility Buttons & Quest Tracker -->
     <div class="fixed top-0 left-0 flex flex-col items-start pointer-events-none"
-         style="padding-top: calc(clamp(10px, 2vmin, 22px) + var(--safe-top)); padding-left: calc(clamp(12px, 2.4vmin, 26px) + var(--safe-left));">
+         style="padding-top: calc(clamp(8px, 1.8vmin, 20px) + var(--safe-top)); padding-left: calc(clamp(10px, 2.2vmin, 24px) + var(--safe-left));">
 
-      <div class="flex items-start gap-2.5 hud-interactive">
-        <!-- Circular Minimap + Paimon/Main Menu Badge -->
+      <div class="flex items-start gap-2 hud-interactive">
+        <!-- Circular Minimap + Star Profile Badge -->
         <div class="minimap-wrap">
           <button id="btn-paimon" class="paimon-badge" aria-label="Main Menu">
-            <svg class="w-5 h-5 text-[#f3d9a4]" viewBox="0 0 24 24" fill="currentColor">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5 text-[#f3d9a4]" viewBox="0 0 24 24" fill="currentColor">
               <path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4L12 2z"/>
             </svg>
           </button>
 
           <div id="btn-minimap" class="minimap-circle" role="button" tabindex="0" aria-label="Open World Map">
-            <!-- Translucent Radar / Terrain SVG -->
             <svg class="w-full h-full opacity-80" viewBox="0 0 120 120">
               <defs>
                 <radialGradient id="mapGlow" cx="50%" cy="50%" r="50%">
@@ -673,65 +1195,58 @@
                 </radialGradient>
               </defs>
               <circle cx="60" cy="60" r="56" fill="url(#mapGlow)"/>
-              <!-- Contour lines -->
               <path d="M15,42 Q40,28 65,44 T108,35" fill="none" stroke="rgba(211,188,142,0.28)" stroke-width="1.2"/>
               <path d="M10,74 Q45,58 75,78 T112,68" fill="none" stroke="rgba(211,188,142,0.22)" stroke-width="1.2"/>
               <circle cx="60" cy="60" r="36" fill="none" stroke="rgba(255,255,255,0.12)" stroke-dasharray="3 4"/>
-              <circle cx="60" cy="60" r="18" fill="none" stroke="rgba(255,255,255,0.12)"/>
-              <!-- Waypoint Markers -->
               <circle cx="38" cy="40" r="3" fill="#4fc3f7"/>
               <circle cx="84" cy="72" r="3" fill="#f3d9a4"/>
-              <!-- Cardinal Ticks -->
               <text x="60" y="13" text-anchor="middle" fill="#d3bc8e" font-size="8" font-weight="700">N</text>
               <text x="110" y="63" text-anchor="middle" fill="rgba(255,255,255,0.5)" font-size="7">E</text>
               <text x="60" y="114" text-anchor="middle" fill="rgba(255,255,255,0.5)" font-size="7">S</text>
               <text x="10" y="63" text-anchor="middle" fill="rgba(255,255,255,0.5)" font-size="7">W</text>
             </svg>
-
-            <!-- Player Direction Arrow -->
             <div id="minimap-arrow" class="absolute inset-0 flex items-center justify-center pointer-events-none transition-transform duration-150">
-              <svg class="w-5 h-5 drop-shadow" viewBox="0 0 24 24" fill="#f3d9a4">
+              <svg class="w-4 h-4 sm:w-5 sm:h-5 drop-shadow" viewBox="0 0 24 24" fill="#f3d9a4">
                 <path d="M12 3L19 20L12 16.5L5 20L12 3Z" stroke="#182030" stroke-width="1.2"/>
               </svg>
             </div>
           </div>
         </div>
 
-        <!-- Two Small Utility Buttons beside Minimap -->
-        <div class="flex flex-col gap-2 pt-1">
-          <button id="btn-audio" class="hud-icon-btn !w-8 !h-8" aria-label="Toggle Sound">
-            <svg id="icon-audio-on" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <!-- Audio Mute/Unmute & Fullscreen Toggle -->
+        <div class="flex flex-col gap-1.5 pt-0.5">
+          <button id="btn-audio" class="hud-icon-btn !w-8 !h-8" aria-label="Toggle Background Music">
+            <svg id="icon-audio-on" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M11 5L6 9H2v6h4l5 4V5z"/>
               <path d="M15.54 8.46a5 5 0 010 7.07"/>
               <path d="M19.07 4.93a10 10 0 010 14.14"/>
             </svg>
-            <svg id="icon-audio-off" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg id="icon-audio-off" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M11 5L6 9H2v6h4l5 4V5z"/>
               <line x1="23" y1="9" x2="17" y2="15"/>
               <line x1="17" y1="9" x2="23" y2="15"/>
             </svg>
-            <span class="hud-tooltip">Audio / Chimes</span>
+            <span class="hud-tooltip">Music On / Off</span>
           </button>
 
-          <button id="btn-guide" class="hud-icon-btn !w-8 !h-8" aria-label="Waypoint Guide">
+          <button id="btn-fullscreen" class="hud-icon-btn !w-8 !h-8" aria-label="Toggle Fullscreen">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="9"/>
-              <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" fill="currentColor"/>
+              <path d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3"/>
             </svg>
-            <span class="hud-tooltip">HUD Guide</span>
+            <span class="hud-tooltip">Fullscreen</span>
           </button>
         </div>
       </div>
 
       <!-- Quest Tracker -->
       <div id="btn-quest" class="quest-tracker hud-interactive" role="button" tabindex="0">
-        <div class="flex items-center gap-2.5">
+        <div class="flex items-center gap-2">
           <span class="quest-diamond"></span>
           <div class="leading-tight">
             <div class="quest-title text-xs sm:text-sm font-semibold text-white hud-text-shadow">
               Birthday Quest • Prototype
             </div>
-            <div class="quest-sub text-[11px] font-medium text-[#f3d9a4] hud-text-shadow mt-0.5">
+            <div class="quest-sub text-[10.5px] font-medium text-[#f3d9a4] hud-text-shadow mt-0.5">
               Tap any HUD button to test
             </div>
           </div>
@@ -739,12 +1254,11 @@
       </div>
     </div>
 
-    <!-- 3. TOP-RIGHT ZONE: 6 Navigation Icons + Ping Indicator -->
+    <!-- TOP-RIGHT ZONE: 6 Navigation Icons + Ping Indicator -->
     <div class="fixed top-0 right-0 flex flex-col items-end pointer-events-none"
-         style="padding-top: calc(clamp(10px, 2vmin, 22px) + var(--safe-top)); padding-right: calc(clamp(12px, 2.4vmin, 26px) + var(--safe-right));">
+         style="padding-top: calc(clamp(8px, 1.8vmin, 20px) + var(--safe-top)); padding-right: calc(clamp(10px, 2.2vmin, 24px) + var(--safe-right));">
 
-      <div class="top-right-icons flex items-center gap-1.5 sm:gap-2.5 hud-interactive">
-        <!-- 1. Events -->
+      <div class="top-right-icons flex items-center gap-1.5 sm:gap-2 hud-interactive">
         <button class="hud-icon-btn" data-modal="events" aria-label="Events">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
             <rect x="3" y="4" width="18" height="17" rx="3"/>
@@ -754,7 +1268,6 @@
           <span class="hud-tooltip">Events</span>
         </button>
 
-        <!-- 2. Wishes -->
         <button class="hud-icon-btn" data-modal="wishes" aria-label="Wishes">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12 2c.6 5.2 4.8 9.4 10 10-5.2.6-9.4 4.8-10 10-.6-5.2-4.8-9.4-10-10 5.2-.6 9.4-4.8 10-10z"/>
@@ -762,7 +1275,6 @@
           <span class="hud-tooltip">Wishes</span>
         </button>
 
-        <!-- 3. Handbook -->
         <button class="hud-icon-btn" data-modal="handbook" aria-label="Handbook">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
             <path d="M4 19.5A2.5 2.5 0 016.5 17H20"/>
@@ -772,7 +1284,6 @@
           <span class="hud-tooltip">Handbook</span>
         </button>
 
-        <!-- 4. Inventory -->
         <button class="hud-icon-btn" data-modal="inventory" aria-label="Inventory">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
             <path d="M6 7h12l1.5 13H4.5L6 7z"/>
@@ -782,15 +1293,13 @@
           <span class="hud-tooltip">Inventory</span>
         </button>
 
-        <!-- 5. Characters / Memories -->
-        <button class="hud-icon-btn" data-modal="characters" aria-label="Characters & Memories">
+        <button class="hud-icon-btn" data-modal="characters" aria-label="Characters">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
             <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 000-7.78z"/>
           </svg>
-          <span class="hud-tooltip">Memories</span>
+          <span class="hud-tooltip">Characters</span>
         </button>
 
-        <!-- 6. Settings / Menu -->
         <button class="hud-icon-btn" data-modal="settings" aria-label="Settings">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
             <circle cx="12" cy="12" r="3"/>
@@ -801,78 +1310,72 @@
       </div>
 
       <!-- Ping / Signal Indicator -->
-      <button id="btn-ping" class="hud-interactive mt-1.5 flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-black/30 hover:bg-black/50 transition cursor-pointer">
+      <button id="btn-ping" class="hud-interactive mt-1 flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-black/30 hover:bg-black/50 transition cursor-pointer">
         <span class="flex items-end gap-[2px] h-2.5">
           <span class="w-[2.5px] h-1 bg-[#7be856] rounded-sm"></span>
           <span class="w-[2.5px] h-1.5 bg-[#7be856] rounded-sm"></span>
           <span class="w-[2.5px] h-2.5 bg-[#7be856] rounded-sm"></span>
         </span>
-        <span class="text-[11px] font-medium text-[#9be87b] hud-text-shadow">24 ms</span>
+        <span class="text-[10.5px] font-medium text-[#9be87b] hud-text-shadow">24 ms</span>
       </button>
     </div>
 
-    <!-- 4. MIDDLE-RIGHT ZONE: 4-Slot Party Switcher -->
-    <div class="fixed right-0 top-1/2 -translate-y-1/2 flex flex-col gap-1.5 sm:gap-2 hud-interactive"
-         style="padding-right: calc(clamp(10px, 2vmin, 22px) + var(--safe-right));">
-
-      <!-- Slot 1: Pyro -->
+    <!-- MIDDLE-RIGHT ZONE: 4-Slot Party Switcher -->
+    <div id="party-container" class="hud-interactive">
       <div class="party-slot active" data-slot="0" role="button" tabindex="0">
         <div class="party-meta text-right">
           <div class="party-name text-xs sm:text-[13px] font-semibold text-white hud-text-shadow">Slot 1 • Pyro</div>
-          <div class="w-16 sm:w-20 h-1 bg-black/60 rounded-full overflow-hidden mt-1 ml-auto">
+          <div class="party-hp-bar w-16 sm:w-20 h-1 bg-black/60 rounded-full overflow-hidden mt-1 ml-auto">
             <div class="h-full w-full bg-gradient-to-r from-[#f59e0b] to-[#fde68a]"></div>
           </div>
         </div>
         <div class="party-avatar bg-gradient-to-br from-[#b45309] to-[#7c2d12]">
-          <svg class="w-5 h-5 text-[#fde68a]" viewBox="0 0 24 24" fill="currentColor">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5 text-[#fde68a]" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12 2c1.5 3.5 5 5.8 5 10a5 5 0 01-10 0c0-2.1 1-3.9 2.2-5.4.2 1.4 1 2.2 1.8 2.4-.5-2.3 0-4.7 1-7z"/>
           </svg>
         </div>
         <span class="keybind-badge">1</span>
       </div>
 
-      <!-- Slot 2: Hydro -->
       <div class="party-slot" data-slot="1" role="button" tabindex="0">
         <div class="party-meta text-right">
           <div class="party-name text-xs sm:text-[13px] font-semibold text-white hud-text-shadow">Slot 2 • Hydro</div>
-          <div class="w-16 sm:w-20 h-1 bg-black/60 rounded-full overflow-hidden mt-1 ml-auto">
+          <div class="party-hp-bar w-16 sm:w-20 h-1 bg-black/60 rounded-full overflow-hidden mt-1 ml-auto">
             <div class="h-full w-full bg-gradient-to-r from-[#0ea5e9] to-[#7dd3fc]"></div>
           </div>
         </div>
         <div class="party-avatar bg-gradient-to-br from-[#0369a1] to-[#1e3a8a]">
-          <svg class="w-5 h-5 text-[#bae6fd]" viewBox="0 0 24 24" fill="currentColor">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5 text-[#bae6fd]" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z"/>
           </svg>
         </div>
         <span class="keybind-badge">2</span>
       </div>
 
-      <!-- Slot 3: Electro -->
       <div class="party-slot" data-slot="2" role="button" tabindex="0">
         <div class="party-meta text-right">
           <div class="party-name text-xs sm:text-[13px] font-semibold text-white hud-text-shadow">Slot 3 • Electro</div>
-          <div class="w-16 sm:w-20 h-1 bg-black/60 rounded-full overflow-hidden mt-1 ml-auto">
+          <div class="party-hp-bar w-16 sm:w-20 h-1 bg-black/60 rounded-full overflow-hidden mt-1 ml-auto">
             <div class="h-full w-full bg-gradient-to-r from-[#9333ea] to-[#d8b4fe]"></div>
           </div>
         </div>
         <div class="party-avatar bg-gradient-to-br from-[#6b21a8] to-[#3b0764]">
-          <svg class="w-5 h-5 text-[#e9d5ff]" viewBox="0 0 24 24" fill="currentColor">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5 text-[#e9d5ff]" viewBox="0 0 24 24" fill="currentColor">
             <path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/>
           </svg>
         </div>
         <span class="keybind-badge">3</span>
       </div>
 
-      <!-- Slot 4: Geo -->
       <div class="party-slot" data-slot="3" role="button" tabindex="0">
         <div class="party-meta text-right">
           <div class="party-name text-xs sm:text-[13px] font-semibold text-white hud-text-shadow">Slot 4 • Geo</div>
-          <div class="w-16 sm:w-20 h-1 bg-black/60 rounded-full overflow-hidden mt-1 ml-auto">
+          <div class="party-hp-bar w-16 sm:w-20 h-1 bg-black/60 rounded-full overflow-hidden mt-1 ml-auto">
             <div class="h-full w-full bg-gradient-to-r from-[#d97706] to-[#f3d9a4]"></div>
           </div>
         </div>
         <div class="party-avatar bg-gradient-to-br from-[#92400e] to-[#451a03]">
-          <svg class="w-5 h-5 text-[#f3d9a4]" viewBox="0 0 24 24" fill="currentColor">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5 text-[#f3d9a4]" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12 2L4 7v10l8 5 8-5V7l-8-5zm0 2.5L17.5 8 12 11.5 6.5 8 12 4.5z"/>
           </svg>
         </div>
@@ -880,12 +1383,11 @@
       </div>
     </div>
 
-    <!-- 5. BOTTOM-RIGHT ZONE: Skill Arc + UID Tag -->
+    <!-- BOTTOM-RIGHT ZONE: Skill Arc + UID Tag -->
     <div class="fixed bottom-0 right-0 flex flex-col items-end pointer-events-none"
-         style="padding-bottom: calc(clamp(6px, 1.4vmin, 14px) + var(--safe-bottom)); padding-right: calc(clamp(12px, 2.4vmin, 26px) + var(--safe-right));">
+         style="padding-bottom: calc(clamp(4px, 1.2vmin, 12px) + var(--safe-bottom)); padding-right: calc(clamp(10px, 2.2vmin, 24px) + var(--safe-right));">
 
       <div class="skill-cluster hud-interactive">
-        <!-- Elemental Burst (Top-Left of Arc) -->
         <button id="btn-skill-burst" class="skill-btn skill-btn-burst" aria-label="Elemental Burst">
           <svg class="w-6 h-6 text-[#f3d9a4]" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12 1l2.8 7.2L22 11l-7.2 2.8L12 21l-2.8-7.2L2 11l7.2-2.8L12 1z"/>
@@ -893,7 +1395,6 @@
           <div class="cooldown-overlay"><span class="cd-text"></span></div>
         </button>
 
-        <!-- Elemental Skill (Left of Primary) -->
         <button id="btn-skill-elem" class="skill-btn skill-btn-elem" aria-label="Elemental Skill">
           <svg class="w-5 h-5 text-[#93c5fd]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <circle cx="12" cy="12" r="4"/>
@@ -902,32 +1403,29 @@
           <div class="cooldown-overlay"><span class="cd-text"></span></div>
         </button>
 
-        <!-- Secondary Action (Above Primary) -->
         <button id="btn-skill-dash" class="skill-btn skill-btn-secondary" aria-label="Starlight Dash">
           <svg class="w-4 h-4 text-white/90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M13 5l7 7-7 7M5 5l7 7-7 7"/>
           </svg>
         </button>
 
-        <!-- Primary Action Button -->
         <button id="btn-skill-primary" class="skill-btn skill-btn-primary" aria-label="Cast Stardust">
-          <svg class="w-8 h-8 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3z"/>
             <circle cx="12" cy="12" r="2.5" fill="#f3d9a4" stroke="none"/>
           </svg>
         </button>
       </div>
 
-      <!-- UID Tag -->
-      <button id="btn-uid" class="hud-interactive text-[11px] sm:text-xs font-mono tracking-wider text-white/85 hover:text-[#f3d9a4] hud-text-shadow transition cursor-pointer mt-0.5">
+      <button id="btn-uid" class="hud-interactive text-[10.5px] sm:text-xs font-mono tracking-wider text-white/85 hover:text-[#f3d9a4] hud-text-shadow transition cursor-pointer">
         UID: 06122026
       </button>
     </div>
 
-    <!-- 6. BOTTOM-CENTER ZONE: Level + HP / Progress Bar -->
+    <!-- BOTTOM-CENTER ZONE: Level + HP Bar -->
     <div class="fixed bottom-0 left-1/2 -translate-x-1/2 flex flex-col items-center pointer-events-none"
-         style="padding-bottom: calc(clamp(10px, 2vmin, 20px) + var(--safe-bottom));">
-      <div id="btn-hp-bar" class="hud-interactive flex items-center gap-2.5 cursor-pointer group" role="button" tabindex="0">
+         style="padding-bottom: calc(clamp(8px, 1.8vmin, 18px) + var(--safe-bottom));">
+      <div id="btn-hp-bar" class="hud-interactive flex items-center gap-2 cursor-pointer" role="button" tabindex="0">
         <span class="text-xs sm:text-sm font-bold text-white hud-text-shadow tracking-wide">Lv. 18</span>
         <div class="hp-bar-track">
           <div class="hp-bar-fill"></div>
@@ -938,10 +1436,10 @@
       </div>
     </div>
 
-    <!-- 7. BOTTOM-LEFT ZONE: Chat Button -->
+    <!-- BOTTOM-LEFT ZONE: Chat Button -->
     <div class="fixed bottom-0 left-0 pointer-events-none"
-         style="padding-bottom: calc(clamp(10px, 2vmin, 20px) + var(--safe-bottom)); padding-left: calc(clamp(12px, 2.4vmin, 26px) + var(--safe-left));">
-      <button id="btn-chat" class="hud-interactive flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#121723]/65 hover:bg-[#1e2638]/85 border border-white/20 hover:border-[#d3bc8e] text-white text-xs sm:text-sm font-medium backdrop-blur-md shadow-lg transition cursor-pointer">
+         style="padding-bottom: calc(clamp(8px, 1.8vmin, 18px) + var(--safe-bottom)); padding-left: calc(clamp(10px, 2.2vmin, 24px) + var(--safe-left));">
+      <button id="btn-chat" class="hud-interactive flex items-center gap-2 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full bg-[#121723]/65 hover:bg-[#1e2638]/85 border border-white/20 hover:border-[#d3bc8e] text-white text-xs sm:text-sm font-medium backdrop-blur-md shadow-lg transition cursor-pointer">
         <svg class="w-4 h-4 text-[#f3d9a4]" viewBox="0 0 24 24" fill="currentColor">
           <path d="M20 2H4a2 2 0 00-2 2v18l4-4h14a2 2 0 002-2V4a2 2 0 00-2-2z"/>
         </svg>
@@ -954,7 +1452,7 @@
   <!-- TOAST CONTAINER -->
   <div id="toast-container" aria-live="polite"></div>
 
-  <!-- CHAT DRAWER (Slides from Left) -->
+  <!-- CHAT DRAWER -->
   <aside id="chat-drawer" class="chat-drawer" aria-label="Chat Drawer">
     <div class="flex items-center justify-between px-4 py-3 border-b border-[#d3bc8e]/30 bg-black/25">
       <div class="flex items-center gap-2">
@@ -969,16 +1467,16 @@
     <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3 text-xs sm:text-sm">
       <div class="bg-white/5 border border-white/10 rounded-xl p-3">
         <div class="text-[11px] font-semibold text-[#f3d9a4] mb-1">System • Quest Notice</div>
-        <p class="text-white/85 leading-relaxed">Welcome to the Birthday HUD prototype! Tap any icon or press keys 1–4 on desktop to switch themes.</p>
+        <p class="text-white/85 leading-relaxed">Welcome to the Birthday HUD! Tap any icon or press keys 1–4 on desktop to switch themes.</p>
       </div>
       <div class="bg-[#d3bc8e]/12 border border-[#d3bc8e]/30 rounded-xl p-3">
-        <div class="text-[11px] font-semibold text-[#93c5fd] mb-1">Traveler</div>
-        <p class="text-white/90 leading-relaxed">This chat drawer can hold birthday wishes, inside jokes, or a custom message log.</p>
+        <div class="text-[11px] font-semibold text-[#93c5fd] mb-1">Alex</div>
+        <p class="text-white/90 leading-relaxed">Happy Birthday! This chat drawer is ready for custom messages and inside jokes.</p>
       </div>
     </div>
 
     <form id="chat-form" class="p-3 border-t border-[#d3bc8e]/25 bg-black/25 flex gap-2">
-      <input id="chat-input" type="text" placeholder="Type a test message..." autocomplete="off"
+      <input id="chat-input" type="text" placeholder="Type a message..." autocomplete="off"
              class="flex-1 bg-[#0f1420] border border-white/20 focus:border-[#d3bc8e] rounded-full px-3.5 py-2 text-xs sm:text-sm text-white placeholder-white/40 outline-none" />
       <button type="submit" class="px-4 py-2 rounded-full bg-[#d3bc8e] hover:bg-[#f3d9a4] text-[#151a26] font-semibold text-xs sm:text-sm transition cursor-pointer">
         Send
@@ -1000,100 +1498,302 @@
       </div>
 
       <div id="modal-body" class="py-4 text-sm text-white/85 leading-relaxed space-y-3"></div>
-
       <div id="modal-footer" class="pt-3 border-t border-white/10 flex flex-wrap items-center justify-end gap-2"></div>
-    </div>
-  </div>
-
-  <!-- PHONE PORTRAIT GATE (Option A) -->
-  <div id="portrait-gate" role="alertdialog" aria-modal="true" aria-label="Rotate device prompt">
-    <div class="max-w-xs flex flex-col items-center">
-      <!-- Animated Rotating Phone Icon -->
-      <svg class="rotate-phone-icon mb-5" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6">
-        <rect x="18" y="8" width="28" height="48" rx="5" />
-        <line x1="28" y1="49" x2="36" y2="49" stroke-linecap="round"/>
-        <circle cx="32" cy="14" r="1.5" fill="currentColor" stroke="none"/>
-      </svg>
-
-      <div class="text-[11px] uppercase tracking-[0.22em] text-[#d3bc8e] font-semibold mb-1.5">Landscape Recommended</div>
-      <h2 class="font-genshin text-xl font-bold text-[#f3d9a4] mb-2">Rotate Your Device</h2>
-      <p class="text-sm text-white/80 leading-relaxed mb-7">
-        Rotate your device to landscape for the best experience with the full Genshin HUD layout.
-      </p>
-
-      <button id="btn-continue-portrait"
-              class="px-5 py-2.5 rounded-full border border-[#d3bc8e]/55 text-xs font-medium text-[#f3d9a4] hover:bg-[#d3bc8e]/20 transition cursor-pointer">
-        Continue anyway
-      </button>
     </div>
   </div>
 
   <script>
     /* =========================================================================
-       1. THEME PALETTES (Linked to the 4 Party Slots)
+       1. APP STAGE STATE MACHINE (5-Stage Flow)
+       Stages: 'init' -> 'splash' -> 'celestia' -> 'loading' -> 'hud'
     ========================================================================= */
-    const THEMES = [
-      {
-        name: 'Slot 1 • Pyro',
-        skyTop: [24, 18, 38],
-        skyMid: [76, 38, 52],
-        skyBot: [184, 102, 58],
-        particle: '#ffd27d',
-        accent: '#f59e0b',
-        mtn1: '#1a1226',
-        mtn2: '#27192f',
-        mtn3: '#3a2234'
-      },
-      {
-        name: 'Slot 2 • Hydro',
-        skyTop: [10, 22, 46],
-        skyMid: [22, 62, 102],
-        skyBot: [56, 136, 168],
-        particle: '#93e5ff',
-        accent: '#38bdf8',
-        mtn1: '#0c182c',
-        mtn2: '#132742',
-        mtn3: '#1c3b5c'
-      },
-      {
-        name: 'Slot 3 • Electro',
-        skyTop: [16, 11, 36],
-        skyMid: [49, 24, 84],
-        skyBot: [108, 58, 148],
-        particle: '#e0b3ff',
-        accent: '#c084fc',
-        mtn1: '#120b24',
-        mtn2: '#1f133b',
-        mtn3: '#311d54'
-      },
-      {
-        name: 'Slot 4 • Geo',
-        skyTop: [22, 20, 34],
-        skyMid: [72, 54, 44],
-        skyBot: [176, 132, 74],
-        particle: '#f3d9a4',
-        accent: '#d3bc8e',
-        mtn1: '#191522',
-        mtn2: '#2a222b',
-        mtn3: '#423332'
-      }
-    ];
+    let currentStage = 'init';
+    let portraitDismissed = false;
+    let manualPortraitPreview = false;
+    let splashTimer = null;
+    let introVideoAvailable = false;
+    let celestiaPhase = 'idle'; // 'gate-rise' | 'ready' | 'door-open'
+    let celestiaZoomProgress = 0;
 
-    let activeSlot = 0;
-    let currentSky = {
-      top: [...THEMES[0].skyTop],
-      mid: [...THEMES[0].skyMid],
-      bot: [...THEMES[0].skyBot]
-    };
+    const portraitGate = document.getElementById('portrait-gate');
+    const stageSplash = document.getElementById('stage-splash');
+    const stageCelestia = document.getElementById('stage-celestia');
+    const celestiaUI = document.getElementById('celestia-ui');
+    const stageLoading = document.getElementById('stage-loading');
+    const loadingBarFill = document.getElementById('loading-bar-fill');
+    const loadingPercent = document.getElementById('loading-percent');
+    const loadingEmblems = document.querySelectorAll('#loading-emblems .loading-emblem');
+    const hudLayer = document.getElementById('hud-layer');
+    const introVideo = document.getElementById('introVideo');
+
+    // Detect if intro.mp4 is present and playable
+    introVideo.addEventListener('loadedmetadata', () => {
+      introVideoAvailable = true;
+      introVideo.classList.add('loaded');
+    });
+    introVideo.addEventListener('error', () => {
+      introVideoAvailable = false;
+      introVideo.classList.remove('loaded');
+    });
+
+    // Exact choreography for intro.mp4:
+    // Gate rise: 4.8s -> 6.5s (pause cleanly on glowing gate, show ENTER)
+    // Door open: 9.7s -> 11.3s (cut right before 12s white flash -> Stage 4 black loading)
+    introVideo.addEventListener('timeupdate', () => {
+      if (currentStage !== 'celestia') return;
+      if (celestiaPhase === 'gate-rise' && introVideo.currentTime >= 6.5) {
+        introVideo.pause();
+        celestiaPhase = 'ready';
+        celestiaUI.classList.add('ready');
+      } else if (celestiaPhase === 'door-open' && introVideo.currentTime >= 11.3) {
+        introVideo.pause();
+        startStage4Loading();
+      }
+    });
+
+    function isNarrowPortrait() {
+      return window.innerWidth <= 900 && window.innerHeight > window.innerWidth;
+    }
+
+    function startStage2Splash() {
+      if (currentStage === 'splash') return;
+      currentStage = 'splash';
+      clearTimeout(splashTimer);
+
+      stageCelestia.classList.remove('active');
+      celestiaUI.classList.remove('ready');
+      stageLoading.classList.remove('active');
+      hudLayer.classList.remove('visible');
+      stageSplash.classList.add('active');
+
+      requestAnimationFrame(() => {
+        setTimeout(() => stageSplash.classList.add('reveal'), 60);
+      });
+
+      // Hold ~2.8s then crossfade into Stage 3
+      splashTimer = setTimeout(() => {
+        startStage3Celestia();
+      }, 2800);
+    }
+
+    function startStage3Celestia() {
+      if (currentStage === 'celestia') return;
+      currentStage = 'celestia';
+      clearTimeout(splashTimer);
+      celestiaZoomProgress = 0;
+
+      stageSplash.classList.remove('active', 'reveal');
+      stageCelestia.classList.add('active');
+      celestiaUI.classList.remove('ready');
+
+      if (introVideoAvailable) {
+        celestiaPhase = 'gate-rise';
+        try {
+          introVideo.currentTime = 4.8;
+          const p = introVideo.play();
+          if (p !== undefined) {
+            p.catch(() => {
+              // If autoplay is blocked, show ENTER immediately
+              celestiaPhase = 'ready';
+              celestiaUI.classList.add('ready');
+            });
+          }
+        } catch (e) {
+          celestiaPhase = 'ready';
+          celestiaUI.classList.add('ready');
+        }
+      } else {
+        // Fallback canvas: reveal ENTER smoothly after brief moment
+        celestiaPhase = 'ready';
+        setTimeout(() => {
+          if (currentStage === 'celestia') celestiaUI.classList.add('ready');
+        }, 450);
+      }
+    }
+
+    function handleEnterClick() {
+      if (currentStage !== 'celestia' || celestiaPhase === 'door-open') return;
+      celestiaPhase = 'door-open';
+
+      // 1. Request Fullscreen (with vendor fallbacks & silent catch for iOS)
+      try {
+        const el = document.documentElement;
+        if (!document.fullscreenElement && el.requestFullscreen) {
+          el.requestFullscreen().catch(() => {});
+        } else if (el.webkitRequestFullscreen) {
+          el.webkitRequestFullscreen();
+        }
+      } catch (e) {}
+
+      // 2. Start Background Music (music.mp3) with smooth fade-in
+      startBackgroundMusic();
+      playChime(784, 0.25, 'triangle');
+
+      // 3. Hide ENTER button & server pill
+      celestiaUI.classList.remove('ready');
+
+      // 4. Play door-opening zoom before fading to Stage 4 black loading screen
+      if (introVideoAvailable) {
+        try {
+          introVideo.currentTime = 9.7;
+          const p = introVideo.play();
+          if (p !== undefined) {
+            p.catch(() => startStage4Loading());
+          }
+          // Safety fallback in case timeupdate lags
+          setTimeout(() => {
+            if (currentStage === 'celestia') startStage4Loading();
+          }, 1900);
+        } catch (e) {
+          startStage4Loading();
+        }
+      } else {
+        // Fallback canvas: ~0.9s camera zoom into the glowing gate
+        const zoomStart = performance.now();
+        function runFallbackZoom(now) {
+          if (currentStage !== 'celestia') return;
+          celestiaZoomProgress = Math.min(1, (now - zoomStart) / 900);
+          if (celestiaZoomProgress < 1) {
+            requestAnimationFrame(runFallbackZoom);
+          } else {
+            startStage4Loading();
+          }
+        }
+        requestAnimationFrame(runFallbackZoom);
+      }
+    }
+
+    function startStage4Loading() {
+      if (currentStage === 'loading') return;
+      currentStage = 'loading';
+      introVideo.pause();
+
+      // Reset loading UI
+      loadingBarFill.style.width = '0%';
+      loadingPercent.textContent = '0%';
+      loadingEmblems.forEach((em) => em.classList.remove('lit'));
+
+      // Fade into pure black loading screen
+      stageLoading.classList.add('active');
+      setTimeout(() => {
+        stageCelestia.classList.remove('active');
+      }, 450);
+
+      // Animate 0% -> 100% over ~2.2 seconds
+      const duration = 2200;
+      const startTime = performance.now();
+
+      function tickLoading(now) {
+        if (currentStage !== 'loading') return;
+        const raw = Math.min(1, (now - startTime) / duration);
+        // Smooth ease-in-out curve
+        const progress = raw < 0.5 ? 2 * raw * raw : 1 - Math.pow(-2 * raw + 2, 2) / 2;
+        const pct = Math.round(progress * 100);
+
+        loadingBarFill.style.width = `${pct}%`;
+        loadingPercent.textContent = `${pct}%`;
+
+        // Light up the 7 golden emblems sequentially
+        const litCount = Math.floor(progress * loadingEmblems.length + 0.15);
+        loadingEmblems.forEach((em, idx) => {
+          em.classList.toggle('lit', idx < litCount);
+        });
+
+        if (raw < 1) {
+          requestAnimationFrame(tickLoading);
+        } else {
+          setTimeout(() => {
+            enterStage5HUD();
+          }, 220);
+        }
+      }
+      requestAnimationFrame(tickLoading);
+    }
+
+    function enterStage5HUD() {
+      if (currentStage === 'hud') return;
+      currentStage = 'hud';
+      hudLayer.classList.add('visible');
+      stageLoading.classList.remove('active');
+      spawnBurst(W * 0.5, H * 0.45, 36, 1.5);
+    }
+
+    // Allow skipping Stage 2 splash on tap/click
+    stageSplash.addEventListener('click', () => {
+      if (currentStage === 'splash') startStage3Celestia();
+    });
+
+    document.getElementById('btn-enter').addEventListener('click', handleEnterClick);
+
+    function checkOrientation() {
+      if (manualPortraitPreview) return;
+      if (isNarrowPortrait()) {
+        if (!portraitDismissed) {
+          portraitGate.classList.add('active');
+        } else {
+          document.body.classList.add('portrait-fallback');
+          if (currentStage === 'init') startStage2Splash();
+        }
+      } else {
+        portraitGate.classList.remove('active');
+        document.body.classList.remove('portrait-fallback');
+        if (currentStage === 'init') {
+          startStage2Splash();
+        }
+      }
+    }
+
+    document.getElementById('btn-continue-portrait').addEventListener('click', () => {
+      portraitGate.classList.remove('active');
+      if (manualPortraitPreview) {
+        manualPortraitPreview = false;
+        showToast('Portrait Gate preview closed');
+      } else {
+        portraitDismissed = true;
+        document.body.classList.add('portrait-fallback');
+        if (currentStage === 'init') startStage2Splash();
+      }
+    });
 
     /* =========================================================================
-       2. LIGHTWEIGHT WEB AUDIO UI CHIMES (No external audio files)
+       2. BACKGROUND MUSIC (music.mp3) + UI CHIMES
     ========================================================================= */
-    let soundEnabled = false;
+    const bgMusic = document.getElementById('bgMusic');
+    let musicMuted = false;
+    let musicStarted = false;
     let audioCtx = null;
 
+    function updateAudioIcons() {
+      document.getElementById('icon-audio-on').classList.toggle('hidden', musicMuted);
+      document.getElementById('icon-audio-off').classList.toggle('hidden', !musicMuted);
+    }
+
+    function startBackgroundMusic() {
+      if (musicStarted) {
+        if (!musicMuted && bgMusic.paused) bgMusic.play().catch(() => {});
+        return;
+      }
+      musicStarted = true;
+      bgMusic.volume = 0;
+      const playPromise = bgMusic.play();
+      if (playPromise !== undefined) {
+        playPromise.then(() => {
+          let vol = 0;
+          const fade = setInterval(() => {
+            if (musicMuted) {
+              clearInterval(fade);
+              return;
+            }
+            vol = Math.min(0.55, vol + 0.03);
+            bgMusic.volume = vol;
+            if (vol >= 0.55) clearInterval(fade);
+          }, 80);
+        }).catch(() => {});
+      }
+    }
+
     function playChime(freq = 660, duration = 0.16, type = 'sine') {
-      if (!soundEnabled) return;
+      if (musicMuted) return;
       try {
         if (!audioCtx) {
           audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -1104,70 +1804,262 @@
         osc.type = type;
         osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
         osc.frequency.exponentialRampToValueAtTime(freq * 1.18, audioCtx.currentTime + duration);
-        gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.055, audioCtx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
         osc.connect(gain);
         gain.connect(audioCtx.destination);
         osc.start();
         osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    document.getElementById('btn-audio').addEventListener('click', () => {
+      musicMuted = !musicMuted;
+      updateAudioIcons();
+      if (musicMuted) {
+        bgMusic.pause();
+        showToast('Music: Muted');
+      } else {
+        if (!musicStarted) {
+          startBackgroundMusic();
+        } else {
+          bgMusic.volume = 0.55;
+          bgMusic.play().catch(() => {});
+        }
+        playChime(740, 0.16);
+        showToast('Music: On');
+      }
+    });
+
+    document.getElementById('btn-fullscreen').addEventListener('click', () => {
+      try {
+        if (!document.fullscreenElement) {
+          const el = document.documentElement;
+          if (el.requestFullscreen) {
+            el.requestFullscreen().catch(() => showToast('Fullscreen not supported here'));
+          } else if (el.webkitRequestFullscreen) {
+            el.webkitRequestFullscreen();
+          }
+        } else if (document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
       } catch (e) {
-        // Ignore audio errors if blocked by browser policy
+        showToast('Fullscreen not supported here');
+      }
+    });
+
+    /* =========================================================================
+       3. STAGE 1 & STAGE 4 GOLDEN DUST CANVASES (Splash + Black Loading)
+    ========================================================================= */
+    const splashCanvas = document.getElementById('splash-canvas');
+    const sCtx = splashCanvas.getContext('2d');
+    const loadingCanvas = document.getElementById('loading-canvas');
+    const lCtx = loadingCanvas.getContext('2d');
+
+    const splashDust = Array.from({ length: 48 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      r: Math.random() * 1.8 + 0.5,
+      vy: -Math.random() * 0.00055 - 0.00018,
+      vx: (Math.random() - 0.5) * 0.00025,
+      phase: Math.random() * Math.PI * 2
+    }));
+
+    function drawGoldenDust(targetCtx) {
+      targetCtx.clearRect(0, 0, W, H);
+      for (const d of splashDust) {
+        d.phase += 0.025;
+        d.y += d.vy;
+        d.x += d.vx + Math.sin(d.phase) * 0.00012;
+        if (d.y < -0.02) { d.y = 1.02; d.x = Math.random(); }
+        if (d.x < -0.02) d.x = 1.02;
+        if (d.x > 1.02) d.x = -0.02;
+        const alpha = 0.22 + (Math.sin(d.phase) + 1) * 0.28;
+        targetCtx.fillStyle = `rgba(243, 217, 164, ${alpha.toFixed(3)})`;
+        targetCtx.beginPath();
+        targetCtx.arc(d.x * W, d.y * H, d.r, 0, Math.PI * 2);
+        targetCtx.fill();
       }
     }
 
+    function drawSplashCanvas() {
+      if (currentStage === 'splash') drawGoldenDust(sCtx);
+      if (currentStage === 'loading') drawGoldenDust(lCtx);
+    }
+
     /* =========================================================================
-       3. FULL-SCREEN INTERACTIVE CANVAS (Liyue Twilight + Stardust)
+       4. STAGE 2 CELESTIA BRIDGE CANVAS (Cinematic Fallback)
     ========================================================================= */
+    const celestiaCanvas = document.getElementById('celestia-canvas');
+    const cCtx = celestiaCanvas.getContext('2d');
+    const celClouds = Array.from({ length: 14 }, (_, i) => ({
+      x: (i / 14) * 1.3 - 0.15,
+      y: 0.45 + (i % 4) * 0.11 + Math.random() * 0.05,
+      w: 0.22 + Math.random() * 0.24,
+      h: 0.06 + Math.random() * 0.06,
+      speed: 0.00012 + Math.random() * 0.00018,
+      alpha: 0.16 + Math.random() * 0.18
+    }));
+    const celMotes = Array.from({ length: 42 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      r: Math.random() * 2.2 + 0.8,
+      vy: -Math.random() * 0.0012 - 0.0004,
+      phase: Math.random() * Math.PI * 2
+    }));
+
+    function drawCelestiaCanvas(time) {
+      if (currentStage !== 'celestia') return;
+      cCtx.save();
+      if (celestiaZoomProgress > 0) {
+        const z = 1 + celestiaZoomProgress * 0.45;
+        cCtx.translate(W * 0.5, H * 0.42);
+        cCtx.scale(z, z);
+        cCtx.translate(-W * 0.5, -H * 0.42);
+      }
+      // Golden-violet Celestia twilight sky
+      const sky = cCtx.createLinearGradient(0, 0, 0, H);
+      sky.addColorStop(0, '#2a2252');
+      sky.addColorStop(0.38, '#6a4c7d');
+      sky.addColorStop(0.72, '#d89a78');
+      sky.addColorStop(1, '#f8dcb2');
+      cCtx.fillStyle = sky;
+      cCtx.fillRect(0, 0, W, H);
+
+      // Radiant distant gate sun-glow
+      const gx = W * 0.5;
+      const gy = H * 0.42;
+      const pulse = 1 + Math.sin(time * 0.002) * 0.06;
+      const glow = cCtx.createRadialGradient(gx, gy, 8, gx, gy, Math.max(W, H) * 0.42 * pulse);
+      glow.addColorStop(0, 'rgba(255, 250, 232, 0.92)');
+      glow.addColorStop(0.28, 'rgba(248, 214, 152, 0.45)');
+      glow.addColorStop(1, 'rgba(248, 214, 152, 0)');
+      cCtx.fillStyle = glow;
+      cCtx.fillRect(0, 0, W, H);
+
+      // Drifting luminous clouds
+      for (const cl of celClouds) {
+        cl.x += cl.speed;
+        if (cl.x > 1.25) cl.x = -0.35;
+        const cx = cl.x * W;
+        const cy = cl.y * H;
+        const cg = cCtx.createRadialGradient(cx, cy, 4, cx, cy, cl.w * W * 0.55);
+        cg.addColorStop(0, `rgba(255, 240, 220, ${cl.alpha})`);
+        cg.addColorStop(1, 'rgba(255, 240, 220, 0)');
+        cCtx.fillStyle = cg;
+        cCtx.beginPath();
+        cCtx.ellipse(cx, cy, cl.w * W * 0.55, cl.h * H, 0, 0, Math.PI * 2);
+        cCtx.fill();
+      }
+
+      // Silhouetted Classical Temple Pillars (Left & Right)
+      const pillars = [
+        { x: 0.08, w: 0.055, h: 0.72 },
+        { x: 0.17, w: 0.038, h: 0.58 },
+        { x: 0.25, w: 0.026, h: 0.46 },
+        { x: 0.75, w: 0.026, h: 0.46 },
+        { x: 0.83, w: 0.038, h: 0.58 },
+        { x: 0.92, w: 0.055, h: 0.72 }
+      ];
+      cCtx.fillStyle = 'rgba(42, 30, 56, 0.65)';
+      for (const p of pillars) {
+        const px = p.x * W - (p.w * W) / 2;
+        const pw = p.w * W;
+        const ph = p.h * H;
+        const py = H - ph;
+        cCtx.fillRect(px, py, pw, ph);
+        // Pillar capital
+        cCtx.fillRect(px - pw * 0.2, py, pw * 1.4, Math.max(6, H * 0.015));
+      }
+
+      // Glowing Stone Bridge / Stairway leading to distant gate
+      const bridgeGrad = cCtx.createLinearGradient(0, gy + 12, 0, H);
+      bridgeGrad.addColorStop(0, 'rgba(255, 245, 220, 0.85)');
+      bridgeGrad.addColorStop(0.5, 'rgba(220, 195, 165, 0.72)');
+      bridgeGrad.addColorStop(1, 'rgba(72, 56, 78, 0.88)');
+      cCtx.fillStyle = bridgeGrad;
+      cCtx.beginPath();
+      cCtx.moveTo(gx - W * 0.022, gy + 16);
+      cCtx.lineTo(gx + W * 0.022, gy + 16);
+      cCtx.lineTo(gx + W * 0.24, H);
+      cCtx.lineTo(gx - W * 0.24, H);
+      cCtx.closePath();
+      cCtx.fill();
+
+      // Subtle stair lines on bridge
+      cCtx.strokeStyle = 'rgba(255, 250, 235, 0.35)';
+      cCtx.lineWidth = 1;
+      for (let i = 1; i <= 10; i++) {
+        const t = Math.pow(i / 10, 1.7);
+        const sy = gy + 16 + t * (H - (gy + 16));
+        const halfW = W * (0.022 + t * 0.218);
+        cCtx.beginPath();
+        cCtx.moveTo(gx - halfW, sy);
+        cCtx.lineTo(gx + halfW, sy);
+        cCtx.stroke();
+      }
+
+      // Distant glowing Celestia Gate Arch
+      cCtx.strokeStyle = 'rgba(255, 250, 235, 0.9)';
+      cCtx.lineWidth = 2.5;
+      cCtx.beginPath();
+      cCtx.arc(gx, gy + 6, Math.min(W, H) * 0.045, Math.PI, 0);
+      cCtx.stroke();
+
+      // Rising golden light motes
+      for (const m of celMotes) {
+        m.phase += 0.03;
+        m.y += m.vy;
+        if (m.y < -0.02) { m.y = 1.02; m.x = Math.random(); }
+        cCtx.fillStyle = `rgba(255, 244, 204, ${0.4 + Math.sin(m.phase) * 0.4})`;
+        cCtx.beginPath();
+        cCtx.arc(m.x * W + Math.sin(m.phase) * 6, m.y * H, m.r, 0, Math.PI * 2);
+        cCtx.fill();
+      }
+      cCtx.restore();
+    }
+
+    /* =========================================================================
+       5. STAGE 3 OVERWORLD HUD CANVAS (Twilight Mountains + Themes)
+    ========================================================================= */
+    const THEMES = [
+      { name: 'Slot 1 • Pyro',    skyTop: [24, 18, 38], skyMid: [76, 38, 52],  skyBot: [184, 102, 58], particle: '#ffd27d', mtn1: '#1a1226', mtn2: '#27192f', mtn3: '#3a2234' },
+      { name: 'Slot 2 • Hydro',   skyTop: [10, 22, 46], skyMid: [22, 62, 102], skyBot: [56, 136, 168], particle: '#93e5ff', mtn1: '#0c182c', mtn2: '#132742', mtn3: '#1c3b5c' },
+      { name: 'Slot 3 • Electro', skyTop: [16, 11, 36], skyMid: [49, 24, 84],  skyBot: [108, 58, 148], particle: '#e0b3ff', mtn1: '#120b24', mtn2: '#1f133b', mtn3: '#311d54' },
+      { name: 'Slot 4 • Geo',     skyTop: [22, 20, 34], skyMid: [72, 54, 44],  skyBot: [176, 132, 74], particle: '#f3d9a4', mtn1: '#191522', mtn2: '#2a222b', mtn3: '#423332' }
+    ];
+
+    let activeSlot = 0;
+    let currentSky = { top: [...THEMES[0].skyTop], mid: [...THEMES[0].skyMid], bot: [...THEMES[0].skyBot] };
+
     const canvas = document.getElementById('scene-canvas');
     const ctx = canvas.getContext('2d');
     let W = window.innerWidth;
     let H = window.innerHeight;
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    // Parallax state
-    let pointerX = 0.5;
-    let pointerY = 0.5;
-    let smoothX = 0.5;
-    let smoothY = 0.5;
+    let pointerX = 0.5, pointerY = 0.5, smoothX = 0.5, smoothY = 0.5;
+    const stars = [], fireflies = [], burstParticles = [], shootingStars = [];
 
-    // Visual entities
-    const stars = [];
-    const fireflies = [];
-    const burstParticles = [];
-    const shootingStars = [];
-
-    function resizeCanvas() {
+    function resizeAllCanvases() {
       W = window.innerWidth;
       H = window.innerHeight;
       dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.floor(W * dpr);
-      canvas.height = Math.floor(H * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      [canvas, splashCanvas, celestiaCanvas, loadingCanvas].forEach((c) => {
+        c.width = Math.floor(W * dpr);
+        c.height = Math.floor(H * dpr);
+        c.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+      });
     }
 
     function initSceneEntities() {
       stars.length = 0;
-      for (let i = 0; i < 110; i++) {
-        stars.push({
-          x: Math.random(),
-          y: Math.random() * 0.68,
-          r: Math.random() * 1.5 + 0.4,
-          phase: Math.random() * Math.PI * 2,
-          speed: Math.random() * 0.02 + 0.008
-        });
+      for (let i = 0; i < 100; i++) {
+        stars.push({ x: Math.random(), y: Math.random() * 0.68, r: Math.random() * 1.5 + 0.4, phase: Math.random() * Math.PI * 2, speed: Math.random() * 0.02 + 0.008 });
       }
-
       fireflies.length = 0;
-      for (let i = 0; i < 36; i++) {
-        fireflies.push({
-          x: Math.random() * W,
-          y: Math.random() * H,
-          vx: (Math.random() - 0.5) * 0.35,
-          vy: -Math.random() * 0.4 - 0.15,
-          r: Math.random() * 2.2 + 1,
-          alpha: Math.random() * 0.6 + 0.3,
-          phase: Math.random() * Math.PI * 2
-        });
+      for (let i = 0; i < 32; i++) {
+        fireflies.push({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - 0.5) * 0.35, vy: -Math.random() * 0.4 - 0.15, r: Math.random() * 2 + 1, alpha: Math.random() * 0.6 + 0.3, phase: Math.random() * Math.PI * 2 });
       }
     }
 
@@ -1176,27 +2068,12 @@
       for (let i = 0; i < count; i++) {
         const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
         const speed = (Math.random() * 3.2 + 1.2) * radiusBoost;
-        burstParticles.push({
-          x,
-          y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 0.6,
-          r: Math.random() * 2.6 + 1.2,
-          life: 1,
-          decay: Math.random() * 0.018 + 0.012,
-          color
-        });
+        burstParticles.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 0.6, r: Math.random() * 2.5 + 1.1, life: 1, decay: Math.random() * 0.018 + 0.012, color });
       }
     }
 
     function spawnShootingStar() {
-      shootingStars.push({
-        x: Math.random() * W * 0.8 + W * 0.1,
-        y: Math.random() * H * 0.3,
-        vx: -8 - Math.random() * 4,
-        vy: 3 + Math.random() * 2,
-        life: 1
-      });
+      shootingStars.push({ x: Math.random() * W * 0.8 + W * 0.1, y: Math.random() * H * 0.3, vx: -8 - Math.random() * 4, vy: 3 + Math.random() * 2, life: 1 });
     }
 
     function lerpColor(cur, target, t) {
@@ -1205,16 +2082,17 @@
       cur[2] += (target[2] - cur[2]) * t;
     }
 
+    const mtnBack  = [[0,0.12],[0.1,0.24],[0.18,0.16],[0.28,0.32],[0.36,0.19],[0.48,0.28],[0.58,0.14],[0.7,0.35],[0.8,0.21],[0.91,0.29],[1,0.15]];
+    const mtnMid   = [[0,0.08],[0.14,0.22],[0.22,0.11],[0.34,0.18],[0.46,0.09],[0.6,0.23],[0.72,0.12],[0.85,0.20],[1,0.10]];
+    const mtnFront = [[0,0.05],[0.18,0.11],[0.35,0.04],[0.52,0.09],[0.74,0.03],[0.9,0.10],[1,0.05]];
+
     function drawMountainLayer(baseY, peaks, color, parallaxFactor) {
       const offsetX = (smoothX - 0.5) * parallaxFactor;
       const offsetY = (smoothY - 0.5) * (parallaxFactor * 0.35);
-
       ctx.beginPath();
       ctx.moveTo(-60, H + 40);
       for (let i = 0; i < peaks.length; i++) {
-        const px = peaks[i][0] * (W + 120) - 60 - offsetX;
-        const py = H * baseY - peaks[i][1] * H + offsetY;
-        ctx.lineTo(px, py);
+        ctx.lineTo(peaks[i][0] * (W + 120) - 60 - offsetX, H * baseY - peaks[i][1] * H + offsetY);
       }
       ctx.lineTo(W + 60, H + 40);
       ctx.closePath();
@@ -1222,174 +2100,116 @@
       ctx.fill();
     }
 
-    // Liyue-inspired dramatic karst silhouette coordinates
-    const mtnBack = [
-      [0, 0.12], [0.1, 0.24], [0.18, 0.16], [0.28, 0.32], [0.36, 0.19],
-      [0.48, 0.28], [0.58, 0.14], [0.7, 0.35], [0.8, 0.21], [0.91, 0.29], [1, 0.15]
-    ];
-    const mtnMid = [
-      [0, 0.08], [0.14, 0.22], [0.22, 0.11], [0.34, 0.18], [0.46, 0.09],
-      [0.6, 0.23], [0.72, 0.12], [0.85, 0.20], [1, 0.10]
-    ];
-    const mtnFront = [
-      [0, 0.05], [0.18, 0.11], [0.35, 0.04], [0.52, 0.09], [0.74, 0.03], [0.9, 0.10], [1, 0.05]
-    ];
-
     let frameCount = 0;
-    function animate() {
+    function animate(time) {
       frameCount++;
+      drawSplashCanvas();
+      drawCelestiaCanvas(time || 0);
 
-      // Smooth parallax interpolation
-      smoothX += (pointerX - smoothX) * 0.06;
-      smoothY += (pointerY - smoothY) * 0.06;
+      if (currentStage === 'hud') {
+        smoothX += (pointerX - smoothX) * 0.06;
+        smoothY += (pointerY - smoothY) * 0.06;
 
-      // Smooth sky color interpolation
-      const targetTheme = THEMES[activeSlot];
-      lerpColor(currentSky.top, targetTheme.skyTop, 0.04);
-      lerpColor(currentSky.mid, targetTheme.skyMid, 0.04);
-      lerpColor(currentSky.bot, targetTheme.skyBot, 0.04);
+        const targetTheme = THEMES[activeSlot];
+        lerpColor(currentSky.top, targetTheme.skyTop, 0.04);
+        lerpColor(currentSky.mid, targetTheme.skyMid, 0.04);
+        lerpColor(currentSky.bot, targetTheme.skyBot, 0.04);
 
-      const grad = ctx.createLinearGradient(0, 0, 0, H);
-      grad.addColorStop(0, `rgb(${currentSky.top.map(Math.round).join(',')})`);
-      grad.addColorStop(0.55, `rgb(${currentSky.mid.map(Math.round).join(',')})`);
-      grad.addColorStop(1, `rgb(${currentSky.bot.map(Math.round).join(',')})`);
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, W, H);
+        const grad = ctx.createLinearGradient(0, 0, 0, H);
+        grad.addColorStop(0, `rgb(${currentSky.top.map(Math.round).join(',')})`);
+        grad.addColorStop(0.55, `rgb(${currentSky.mid.map(Math.round).join(',')})`);
+        grad.addColorStop(1, `rgb(${currentSky.bot.map(Math.round).join(',')})`);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
 
-      // Subtle celestial glow in the upper sky
-      const moonX = W * 0.52 - (smoothX - 0.5) * 18;
-      const moonY = H * 0.32 - (smoothY - 0.5) * 12;
-      const glow = ctx.createRadialGradient(moonX, moonY, 4, moonX, moonY, Math.max(W, H) * 0.28);
-      glow.addColorStop(0, 'rgba(243, 217, 164, 0.22)');
-      glow.addColorStop(1, 'rgba(243, 217, 164, 0)');
-      ctx.fillStyle = glow;
-      ctx.fillRect(0, 0, W, H);
-
-      // Stars
-      for (const s of stars) {
-        s.phase += s.speed;
-        const alpha = 0.35 + Math.sin(s.phase) * 0.45;
-        const sx = s.x * W - (smoothX - 0.5) * 14;
-        const sy = s.y * H - (smoothY - 0.5) * 8;
-        ctx.fillStyle = `rgba(255, 250, 235, ${Math.max(0.08, alpha)})`;
-        ctx.beginPath();
-        ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // Occasional shooting stars
-      if (frameCount % 210 === 0 && Math.random() < 0.75) {
-        spawnShootingStar();
-      }
-      for (let i = shootingStars.length - 1; i >= 0; i--) {
-        const st = shootingStars[i];
-        st.x += st.vx;
-        st.y += st.vy;
-        st.life -= 0.025;
-        if (st.life <= 0) {
-          shootingStars.splice(i, 1);
-          continue;
-        }
-        ctx.strokeStyle = `rgba(243, 217, 164, ${st.life})`;
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.moveTo(st.x, st.y);
-        ctx.lineTo(st.x - st.vx * 4, st.y - st.vy * 4);
-        ctx.stroke();
-      }
-
-      // Layered Liyue Mountains
-      drawMountainLayer(0.84, mtnBack, targetTheme.mtn3, 18);
-      drawMountainLayer(0.90, mtnMid, targetTheme.mtn2, 34);
-      drawMountainLayer(0.97, mtnFront, targetTheme.mtn1, 52);
-
-      // Drifting Celestial Fireflies
-      for (const f of fireflies) {
-        f.phase += 0.03;
-        f.x += f.vx + Math.sin(f.phase) * 0.25;
-        f.y += f.vy;
-        if (f.y < -10) {
-          f.y = H + 10;
-          f.x = Math.random() * W;
-        }
-        if (f.x < -10) f.x = W + 10;
-        if (f.x > W + 10) f.x = -10;
-
-        ctx.fillStyle = targetTheme.particle;
-        ctx.globalAlpha = f.alpha * (0.65 + Math.sin(f.phase) * 0.35);
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-
-      // Interactive Stardust Burst Particles + Constellation Lines
-      for (let i = burstParticles.length - 1; i >= 0; i--) {
-        const p = burstParticles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vx *= 0.97;
-        p.vy *= 0.97;
-        p.life -= p.decay;
-
-        if (p.life <= 0) {
-          burstParticles.splice(i, 1);
-          continue;
+        for (const s of stars) {
+          s.phase += s.speed;
+          const alpha = 0.35 + Math.sin(s.phase) * 0.45;
+          ctx.fillStyle = `rgba(255, 250, 235, ${Math.max(0.08, alpha)})`;
+          ctx.beginPath();
+          ctx.arc(s.x * W - (smoothX - 0.5) * 14, s.y * H - (smoothY - 0.5) * 8, s.r, 0, Math.PI * 2);
+          ctx.fill();
         }
 
-        // Subtle constellation link to nearby burst particles
-        for (let j = i - 1; j >= Math.max(0, i - 6); j--) {
-          const other = burstParticles[j];
-          const dx = p.x - other.x;
-          const dy = p.y - other.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist < 62) {
-            ctx.strokeStyle = p.color;
-            ctx.globalAlpha = p.life * 0.28;
-            ctx.lineWidth = 0.8;
-            ctx.beginPath();
-            ctx.moveTo(p.x, p.y);
-            ctx.lineTo(other.x, other.y);
-            ctx.stroke();
+        if (frameCount % 210 === 0 && Math.random() < 0.75) spawnShootingStar();
+        for (let i = shootingStars.length - 1; i >= 0; i--) {
+          const st = shootingStars[i];
+          st.x += st.vx; st.y += st.vy; st.life -= 0.025;
+          if (st.life <= 0) { shootingStars.splice(i, 1); continue; }
+          ctx.strokeStyle = `rgba(243, 217, 164, ${st.life})`;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(st.x, st.y);
+          ctx.lineTo(st.x - st.vx * 4, st.y - st.vy * 4);
+          ctx.stroke();
+        }
+
+        drawMountainLayer(0.84, mtnBack, targetTheme.mtn3, 18);
+        drawMountainLayer(0.90, mtnMid, targetTheme.mtn2, 34);
+        drawMountainLayer(0.97, mtnFront, targetTheme.mtn1, 52);
+
+        for (const f of fireflies) {
+          f.phase += 0.03;
+          f.x += f.vx + Math.sin(f.phase) * 0.25;
+          f.y += f.vy;
+          if (f.y < -10) { f.y = H + 10; f.x = Math.random() * W; }
+          if (f.x < -10) f.x = W + 10;
+          if (f.x > W + 10) f.x = -10;
+          ctx.fillStyle = targetTheme.particle;
+          ctx.globalAlpha = f.alpha * (0.65 + Math.sin(f.phase) * 0.35);
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        for (let i = burstParticles.length - 1; i >= 0; i--) {
+          const p = burstParticles[i];
+          p.x += p.vx; p.y += p.vy; p.vx *= 0.97; p.vy *= 0.97; p.life -= p.decay;
+          if (p.life <= 0) { burstParticles.splice(i, 1); continue; }
+          for (let j = i - 1; j >= Math.max(0, i - 6); j--) {
+            const other = burstParticles[j];
+            if (Math.hypot(p.x - other.x, p.y - other.y) < 62) {
+              ctx.strokeStyle = p.color;
+              ctx.globalAlpha = p.life * 0.28;
+              ctx.lineWidth = 0.8;
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(other.x, other.y);
+              ctx.stroke();
+            }
           }
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = p.life;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
         }
-
-        ctx.fillStyle = p.color;
-        ctx.globalAlpha = p.life;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.globalAlpha = 1;
       }
-      ctx.globalAlpha = 1;
 
       requestAnimationFrame(animate);
     }
 
     /* =========================================================================
-       4. POINTER / TOUCH INTERACTION ON CANVAS + MINIMAP ARROW
+       6. HUD INTERACTIONS (Minimap, Party, Skills, Modals, Chat)
     ========================================================================= */
     const minimapArrow = document.getElementById('minimap-arrow');
-
     function updatePointer(clientX, clientY) {
       pointerX = clientX / W;
       pointerY = clientY / H;
       const angle = Math.atan2(clientY - H / 2, clientX - W / 2) * (180 / Math.PI) + 90;
       minimapArrow.style.transform = `rotate(${angle}deg)`;
     }
-
     window.addEventListener('mousemove', (e) => updatePointer(e.clientX, e.clientY));
     window.addEventListener('touchmove', (e) => {
       if (e.touches[0]) updatePointer(e.touches[0].clientX, e.touches[0].clientY);
     }, { passive: true });
-
     canvas.addEventListener('click', (e) => {
       spawnBurst(e.clientX, e.clientY, 18, 1);
       playChime(740, 0.12);
     });
 
-    /* =========================================================================
-       5. TOAST NOTIFICATIONS
-    ========================================================================= */
     const toastContainer = document.getElementById('toast-container');
     function showToast(msg) {
       const el = document.createElement('div');
@@ -1399,38 +2219,23 @@
       setTimeout(() => el.remove(), 2650);
     }
 
-    /* =========================================================================
-       6. PARTY SWITCHER LOGIC (Click + Keyboard 1–4)
-    ========================================================================= */
     const partySlots = document.querySelectorAll('.party-slot');
-
     function selectPartySlot(index) {
       if (index < 0 || index >= THEMES.length) return;
       activeSlot = index;
-      partySlots.forEach((slot, i) => {
-        slot.classList.toggle('active', i === index);
-      });
-      spawnBurst(W * 0.5, H * 0.45, 28, 1.35);
+      partySlots.forEach((slot, i) => slot.classList.toggle('active', i === index));
+      spawnBurst(W * 0.5, H * 0.45, 26, 1.3);
       playChime(520 + index * 90, 0.18);
       showToast(`Switched to ${THEMES[index].name}`);
     }
+    partySlots.forEach((slot) => slot.addEventListener('click', () => selectPartySlot(Number(slot.dataset.slot))));
 
-    partySlots.forEach((slot) => {
-      slot.addEventListener('click', () => {
-        selectPartySlot(Number(slot.dataset.slot));
-      });
-    });
-
-    /* =========================================================================
-       7. BOTTOM-RIGHT SKILL BUTTONS + RADIAL COOLDOWN
-    ========================================================================= */
     function triggerCooldown(btn, seconds) {
       if (btn.classList.contains('on-cooldown')) return false;
       btn.classList.add('on-cooldown');
       const cdText = btn.querySelector('.cd-text');
       let remaining = seconds;
       if (cdText) cdText.textContent = remaining.toFixed(1);
-
       const interval = setInterval(() => {
         remaining -= 0.1;
         if (remaining <= 0) {
@@ -1445,52 +2250,44 @@
     }
 
     document.getElementById('btn-skill-primary').addEventListener('click', () => {
-      spawnBurst(W * 0.5, H * 0.5, 26, 1.25);
+      spawnBurst(W * 0.5, H * 0.5, 24, 1.2);
       playChime(660, 0.14);
     });
-
     document.getElementById('btn-skill-elem').addEventListener('click', function () {
       if (!triggerCooldown(this, 3.0)) return;
-      spawnBurst(W * 0.4, H * 0.48, 32, 1.4);
-      spawnBurst(W * 0.6, H * 0.48, 32, 1.4);
+      spawnBurst(W * 0.4, H * 0.48, 30, 1.35);
+      spawnBurst(W * 0.6, H * 0.48, 30, 1.35);
       playChime(880, 0.2);
       showToast('Elemental Skill activated!');
     });
-
     document.getElementById('btn-skill-burst').addEventListener('click', function () {
       if (!triggerCooldown(this, 5.0)) return;
       for (let i = 0; i < 4; i++) {
         setTimeout(() => {
-          spawnBurst(W * (0.25 + i * 0.16), H * (0.35 + (i % 2) * 0.15), 34, 1.6);
+          spawnBurst(W * (0.25 + i * 0.16), H * (0.35 + (i % 2) * 0.15), 32, 1.5);
           spawnShootingStar();
         }, i * 120);
       }
       playChime(988, 0.28, 'triangle');
       showToast('✦ Constellation Burst unleashed! ✦');
     });
-
     document.getElementById('btn-skill-dash').addEventListener('click', () => {
       spawnShootingStar();
       spawnBurst(W * 0.5, H * 0.62, 16, 1.1);
       playChime(587, 0.1);
     });
 
-    /* =========================================================================
-       8. UID COPY, HP BAR PULSE, PING & AUDIO TOGGLE
-    ========================================================================= */
     document.getElementById('btn-uid').addEventListener('click', () => {
       const uid = '06122026';
       try {
-        const tempInput = document.createElement('input');
-        tempInput.value = uid;
-        document.body.appendChild(tempInput);
-        tempInput.select();
+        const temp = document.createElement('input');
+        temp.value = uid;
+        document.body.appendChild(temp);
+        temp.select();
         document.execCommand('copy');
-        document.body.removeChild(tempInput);
+        document.body.removeChild(temp);
         showToast(`Copied UID: ${uid}`);
-      } catch (e) {
-        showToast(`UID: ${uid}`);
-      }
+      } catch (e) { showToast(`UID: ${uid}`); }
       playChime(784, 0.12);
     });
 
@@ -1498,101 +2295,55 @@
       this.classList.remove('hp-pulse');
       void this.offsetWidth;
       this.classList.add('hp-pulse');
-      spawnBurst(W * 0.5, H * 0.78, 30, 1.3);
+      spawnBurst(W * 0.5, H * 0.78, 28, 1.25);
       playChime(880, 0.18);
       showToast('Level Up! Happy Birthday Energy: 100%');
     });
 
     document.getElementById('btn-ping').addEventListener('click', () => {
       playChime(620, 0.1);
-      showToast('Connection: 24 ms • All systems smooth');
+      showToast('Connection: 24 ms • Smooth');
     });
 
-    document.getElementById('btn-audio').addEventListener('click', () => {
-      soundEnabled = !soundEnabled;
-      document.getElementById('icon-audio-on').classList.toggle('hidden', !soundEnabled);
-      document.getElementById('icon-audio-off').classList.toggle('hidden', soundEnabled);
-      if (soundEnabled) {
-        playChime(740, 0.18);
-        showToast('UI Chimes: ON');
-      } else {
-        showToast('UI Chimes: OFF');
-      }
-    });
-
-    /* =========================================================================
-       9. MODAL SYSTEM (Zero Dead Buttons)
-    ========================================================================= */
+    /* Modal System */
     const modalBackdrop = document.getElementById('modal-backdrop');
     const modalTag = document.getElementById('modal-tag');
     const modalTitle = document.getElementById('modal-title');
     const modalBody = document.getElementById('modal-body');
     const modalFooter = document.getElementById('modal-footer');
-    const hudLayer = document.getElementById('hud-layer');
 
     const MODAL_CONTENT = {
-      events: {
-        tag: 'Top-Right • Slot 1',
-        title: 'Events & Countdown',
-        body: `<p>This is the <strong>Events</strong> modal. Great for a live birthday countdown, a "Birthday Pre-Order" joke banner, or a timeline of the day.</p>`
-      },
-      wishes: {
-        tag: 'Top-Right • Slot 2',
-        title: 'Birthday Wishes (Gacha)',
-        body: `<p>This is the <strong>Wishes</strong> modal. You can turn this into a 1-pull / 10-pull Wish simulator that drops 5-star compliments, inside jokes, or reasons you love her.</p>`
-      },
-      handbook: {
-        tag: 'Top-Right • Slot 3',
-        title: 'Adventurer Handbook',
-        body: `<p>This is the <strong>Handbook</strong> modal. Perfect for a birthday checklist, mini-quests, or a heartfelt letter styled like parchment pages.</p>`
-      },
-      inventory: {
-        tag: 'Top-Right • Slot 4',
-        title: 'Inventory & Gifts',
-        body: `<p>This is the <strong>Inventory</strong> modal. Ideal for collectible "items" like favorite snacks, virtual birthday cake, coupons, or song links.</p>`
-      },
-      characters: {
-        tag: 'Top-Right • Slot 5',
-        title: 'Character Profile & Memories',
-        body: `<p>This is the <strong>Characters / Memories</strong> modal. Showcase her "Character Stats", constellations, or a gallery of favorite moments.</p>`
-      },
+      events:     { tag: 'Top-Right • Slot 1', title: 'Events & Countdown', body: '<p>Ready for a birthday countdown, timeline, or special event banner.</p>' },
+      wishes:     { tag: 'Top-Right • Slot 2', title: 'Birthday Wishes', body: '<p>Ready for a 1-pull / 10-pull Wish simulator dropping 5-star compliments and memories.</p>' },
+      handbook:   { tag: 'Top-Right • Slot 3', title: 'Adventurer Handbook', body: '<p>Ready for a birthday checklist, mini-quests, or a heartfelt letter.</p>' },
+      inventory:  { tag: 'Top-Right • Slot 4', title: 'Inventory & Gifts', body: '<p>Ready for collectible virtual gifts, cake, coupons, or song links.</p>' },
+      characters: { tag: 'Top-Right • Slot 5', title: 'Characters & Memories', body: '<p>Ready for her custom character stats, constellations, and photo memories.</p>' },
+      paimon:     { tag: 'Top-Left • Profile', title: 'Main Menu', body: '<p>Quick overview and credits for <strong>Just For You</strong>.</p>' },
+      minimap:    { tag: 'Top-Left • Minimap', title: 'World Map', body: '<p>Ready for custom waypoints and special locations.</p>' },
+      quest:      { tag: 'Top-Left • Quest', title: 'Birthday Quest Log', body: '<p><strong>Active Objective:</strong> Explore every zone of the HUD.</p>' },
       settings: {
-        tag: 'Top-Right • Slot 6',
-        title: 'Settings & Responsive Tester',
-        body: `<p>This is the <strong>Settings</strong> modal. Use the button below to preview how the <strong>Phone Portrait Gate (Option A)</strong> looks even while testing on a Chromebook or desktop.</p>`,
-        extraAction: {
-          label: 'Preview Phone Portrait Gate',
-          onClick: () => {
-            closeModal();
-            openPortraitGate(true);
+        tag: 'Top-Right • Settings',
+        title: 'Settings & Preview Tools',
+        body: '<p>Test the opening sequence or mobile portrait gate anytime from here.</p>',
+        actions: [
+          {
+            label: 'Replay Intro',
+            primary: true,
+            onClick: () => {
+              closeModal();
+              startStage2Splash();
+            }
+          },
+          {
+            label: 'Preview Phone Portrait Gate',
+            primary: false,
+            onClick: () => {
+              closeModal();
+              manualPortraitPreview = true;
+              portraitGate.classList.add('active');
+            }
           }
-        }
-      },
-      paimon: {
-        tag: 'Top-Left • Main Menu',
-        title: 'Main Menu',
-        body: `<p>This is the <strong>Main Menu</strong> badge tucked on the minimap edge. Great for a quick overview, credits, or an "About this site" note.</p>`
-      },
-      minimap: {
-        tag: 'Top-Left • Minimap',
-        title: 'World Map',
-        body: `<p>This is the <strong>Minimap</strong>. You can turn this into an interactive map of special places—like Dublin & Calgary—or teleport waypoints to different birthday sections.</p>`
-      },
-      guide: {
-        tag: 'Top-Left • Utility',
-        title: 'HUD Controls Guide',
-        body: `<ul class="list-disc pl-5 space-y-1.5">
-          <li><strong>Tap/Click Canvas:</strong> Spawn stardust constellations.</li>
-          <li><strong>Party Slots (or keys 1–4):</strong> Switch ambient twilight themes.</li>
-          <li><strong>Bottom-Right Skills:</strong> Trigger bursts & radial cooldowns.</li>
-          <li><strong>Press Esc:</strong> Close any open panel.</li>
-        </ul>`
-      },
-      quest: {
-        tag: 'Top-Left • Quest Tracker',
-        title: 'Birthday Quest Log',
-        body: `<p><strong>Active Objective:</strong> Explore every zone of the HUD on Chromebook, tablet, and phone.</p>
-               <p class="text-[#f3d9a4]">Next step: Decide what custom birthday content goes into each panel!</p>`
+        ]
       }
     };
 
@@ -1604,16 +2355,20 @@
       modalBody.innerHTML = data.body;
       modalFooter.innerHTML = '';
 
-      if (data.extraAction) {
-        const extraBtn = document.createElement('button');
-        extraBtn.className = 'px-4 py-2 rounded-full bg-[#d3bc8e] hover:bg-[#f3d9a4] text-[#151a26] font-semibold text-xs sm:text-sm transition cursor-pointer';
-        extraBtn.textContent = data.extraAction.label;
-        extraBtn.addEventListener('click', data.extraAction.onClick);
-        modalFooter.appendChild(extraBtn);
+      if (data.actions) {
+        data.actions.forEach((act) => {
+          const btn = document.createElement('button');
+          btn.className = act.primary
+            ? 'px-4 py-2 rounded-full bg-[#d3bc8e] hover:bg-[#f3d9a4] text-[#151a26] font-semibold text-xs sm:text-sm transition cursor-pointer'
+            : 'px-4 py-2 rounded-full border border-[#d3bc8e]/50 text-[#f3d9a4] hover:bg-[#d3bc8e]/15 text-xs sm:text-sm font-medium transition cursor-pointer';
+          btn.textContent = act.label;
+          btn.addEventListener('click', act.onClick);
+          modalFooter.appendChild(btn);
+        });
       }
 
       const closeBtn = document.createElement('button');
-      closeBtn.className = 'px-4 py-2 rounded-full border border-[#d3bc8e]/50 text-[#f3d9a4] hover:bg-[#d3bc8e]/15 text-xs sm:text-sm font-medium transition cursor-pointer';
+      closeBtn.className = 'px-4 py-2 rounded-full border border-white/25 text-white/80 hover:bg-white/10 text-xs sm:text-sm font-medium transition cursor-pointer';
       closeBtn.textContent = 'Close';
       closeBtn.addEventListener('click', closeModal);
       modalFooter.appendChild(closeBtn);
@@ -1628,21 +2383,14 @@
       hudLayer.classList.remove('dimmed');
     }
 
-    document.querySelectorAll('[data-modal]').forEach((btn) => {
-      btn.addEventListener('click', () => openModal(btn.dataset.modal));
-    });
+    document.querySelectorAll('[data-modal]').forEach((btn) => btn.addEventListener('click', () => openModal(btn.dataset.modal)));
     document.getElementById('btn-paimon').addEventListener('click', () => openModal('paimon'));
     document.getElementById('btn-minimap').addEventListener('click', () => openModal('minimap'));
-    document.getElementById('btn-guide').addEventListener('click', () => openModal('guide'));
     document.getElementById('btn-quest').addEventListener('click', () => openModal('quest'));
     document.getElementById('modal-close').addEventListener('click', closeModal);
-    modalBackdrop.addEventListener('click', (e) => {
-      if (e.target === modalBackdrop) closeModal();
-    });
+    modalBackdrop.addEventListener('click', (e) => { if (e.target === modalBackdrop) closeModal(); });
 
-    /* =========================================================================
-       10. CHAT DRAWER (Bottom-Left)
-    ========================================================================= */
+    /* Chat Drawer */
     const chatDrawer = document.getElementById('chat-drawer');
     const chatMessages = document.getElementById('chat-messages');
     const chatForm = document.getElementById('chat-form');
@@ -1652,11 +2400,7 @@
       chatDrawer.classList.add('open');
       playChime(640, 0.12);
     });
-
-    document.getElementById('close-chat').addEventListener('click', () => {
-      chatDrawer.classList.remove('open');
-    });
-
+    document.getElementById('close-chat').addEventListener('click', () => chatDrawer.classList.remove('open'));
     chatForm.addEventListener('submit', (e) => {
       e.preventDefault();
       const text = chatInput.value.trim();
@@ -1671,48 +2415,7 @@
       playChime(780, 0.1);
     });
 
-    /* =========================================================================
-       11. OPTION A: PHONE PORTRAIT GATE & FALLBACK
-    ========================================================================= */
-    const portraitGate = document.getElementById('portrait-gate');
-    let portraitDismissed = false;
-    let manualPreview = false;
-
-    function openPortraitGate(isPreview = false) {
-      manualPreview = isPreview;
-      portraitGate.classList.add('active');
-    }
-
-    function checkOrientation() {
-      if (manualPreview) return;
-      const isNarrowPortrait = window.innerWidth <= 768 && window.innerHeight > window.innerWidth;
-      if (isNarrowPortrait) {
-        if (!portraitDismissed) {
-          portraitGate.classList.add('active');
-        } else {
-          document.body.classList.add('portrait-fallback');
-        }
-      } else {
-        portraitGate.classList.remove('active');
-        document.body.classList.remove('portrait-fallback');
-      }
-    }
-
-    document.getElementById('btn-continue-portrait').addEventListener('click', () => {
-      portraitGate.classList.remove('active');
-      if (manualPreview) {
-        manualPreview = false;
-        showToast('Portrait Gate preview closed');
-      } else {
-        portraitDismissed = true;
-        document.body.classList.add('portrait-fallback');
-        showToast('Compact portrait layout enabled');
-      }
-    });
-
-    /* =========================================================================
-       12. KEYBOARD SHORTCUTS (Desktop / Chromebook)
-    ========================================================================= */
+    /* Keyboard Shortcuts */
     window.addEventListener('keydown', (e) => {
       if (document.activeElement === chatInput) {
         if (e.key === 'Escape') chatDrawer.classList.remove('open');
@@ -1721,29 +2424,27 @@
       if (e.key === 'Escape') {
         closeModal();
         chatDrawer.classList.remove('open');
-        if (manualPreview) {
-          manualPreview = false;
+        if (manualPortraitPreview) {
+          manualPortraitPreview = false;
           portraitGate.classList.remove('active');
         }
-      } else if (['1', '2', '3', '4'].includes(e.key)) {
+      } else if (currentStage === 'hud' && ['1', '2', '3', '4'].includes(e.key)) {
         selectPartySlot(Number(e.key) - 1);
       }
     });
 
-    /* =========================================================================
-       13. INIT
-    ========================================================================= */
+    /* Init */
     window.addEventListener('resize', () => {
-      resizeCanvas();
+      resizeAllCanvases();
       checkOrientation();
     });
     window.addEventListener('orientationchange', checkOrientation);
 
     window.onload = () => {
-      resizeCanvas();
+      resizeAllCanvases();
       initSceneEntities();
       checkOrientation();
-      animate();
+      animate(0);
     };
   </script>
 </body>
