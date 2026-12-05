@@ -1077,6 +1077,184 @@
       0%, 100% { height: 4px; }
       50% { height: 14px; }
     }
+
+    /* =========================================================================
+       STAGE CURTAIN FINALE ("End the Performance")
+    ========================================================================= */
+    #curtain-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 250;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    #curtain-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .curtain-panel {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 51%;
+      z-index: 2;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          #4c0b16 0px,
+          #7a1222 18px,
+          #3d0811 36px,
+          #660e1c 54px
+        );
+      box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.78), 0 0 36px rgba(0, 0, 0, 0.9);
+      transition: transform 1.85s cubic-bezier(0.65, 0, 0.35, 1);
+    }
+
+    .curtain-left {
+      left: 0;
+      transform: translateX(-105%);
+      border-right: 3px solid rgba(211, 188, 142, 0.7);
+    }
+
+    .curtain-right {
+      right: 0;
+      transform: translateX(105%);
+      border-left: 3px solid rgba(211, 188, 142, 0.7);
+    }
+
+    #curtain-overlay.closed .curtain-left {
+      transform: translateX(0%);
+    }
+
+    #curtain-overlay.closed .curtain-right {
+      transform: translateX(0%);
+    }
+
+    .curtain-valance {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 22px;
+      background: linear-gradient(180deg, #2b060c 0%, #5c0d1b 70%, #d3bc8e 100%);
+      z-index: 5;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.8);
+    }
+
+    .curtain-message {
+      position: absolute;
+      inset: 0;
+      z-index: 12;
+      background: radial-gradient(circle at 50% 50%, rgba(16, 4, 8, 0.72) 0%, rgba(16, 4, 8, 0.25) 55%, rgba(0, 0, 0, 0) 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 1.1s ease, transform 1.1s ease;
+      pointer-events: none;
+    }
+
+    #curtain-overlay.show-text .curtain-message {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .curtain-left {
+      left: 0;
+      transform: translateX(-105%);
+      border-right: 4px solid var(--gold);
+    }
+
+    .curtain-right {
+      right: 0;
+      transform: translateX(105%);
+      border-left: 4px solid var(--gold);
+    }
+
+    #curtain-overlay.closed .curtain-left {
+      transform: translateX(0%);
+    }
+
+    #curtain-overlay.closed .curtain-right {
+      transform: translateX(0%);
+    }
+
+    .curtain-valance {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 22px;
+      background: linear-gradient(180deg, #2b060c 0%, #5c0d1b 70%, #d3bc8e 100%);
+      z-index: 3;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.8);
+    }
+
+    .curtain-message {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 1.1s ease, transform 1.1s ease;
+      pointer-events: none;
+    }
+
+    #curtain-overlay.show-text .curtain-message {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    /* Boss Selector Cards inside Wishes Modal */
+    .boss-card {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(211, 188, 142, 0.24);
+      text-align: left;
+      transition: all 0.18s ease;
+    }
+
+    .boss-card:not(.locked) {
+      cursor: pointer;
+    }
+
+    .boss-card:not(.locked):hover {
+      background: rgba(211, 188, 142, 0.14);
+      border-color: var(--gold-bright);
+      transform: translateX(2px);
+    }
+
+    .boss-card.active-boss {
+      background: linear-gradient(90deg, rgba(211, 188, 142, 0.22), rgba(211, 188, 142, 0.06));
+      border-color: var(--gold-bright);
+      box-shadow: 0 0 18px rgba(211, 188, 142, 0.2);
+    }
+
+    .boss-card.locked {
+      opacity: 0.52;
+      cursor: not-allowed;
+      filter: grayscale(0.4);
+    }
   </style>
 </head>
 <body>
@@ -1201,7 +1379,7 @@
     <!-- TOP-CENTER: GIANT BIRTHDAY CAKE BOSS BAR -->
     <div id="boss-bar-wrap">
       <div class="w-full flex items-center justify-between px-1">
-        <span class="font-genshin text-xs sm:text-sm font-bold text-[#f3d9a4] hud-text-shadow tracking-wider">
+        <span id="boss-name-text" class="font-genshin text-xs sm:text-sm font-bold text-[#f3d9a4] hud-text-shadow tracking-wider">
           Giant Birthday Cake
         </span>
         <span id="boss-hp-text" class="text-[11px] sm:text-xs font-mono font-bold text-white/95 hud-text-shadow">
@@ -1238,14 +1416,18 @@
               <path d="M15,42 Q40,28 65,44 T108,35" fill="none" stroke="rgba(211,188,142,0.28)" stroke-width="1.2"/>
               <path d="M10,74 Q45,58 75,78 T112,68" fill="none" stroke="rgba(211,188,142,0.22)" stroke-width="1.2"/>
               <circle cx="60" cy="60" r="36" fill="none" stroke="rgba(255,255,255,0.12)" stroke-dasharray="3 4"/>
-              <circle cx="38" cy="40" r="3" fill="#4fc3f7"/>
-              <circle cx="84" cy="72" r="3" fill="#f3d9a4"/>
+              <circle cx="60" cy="60" r="18" fill="none" stroke="rgba(255,255,255,0.10)"/>
+              <!-- Dynamic Live Radar Dots (Red = Enemy Boss, Green = +500 HP Restore) -->
+              <g id="minimap-radar-dots">
+                <circle id="minimap-enemy-dot" cx="60" cy="60" r="4.5" fill="#ef4444" stroke="#ffffff" stroke-width="1.2" opacity="0"/>
+                <circle id="minimap-heal-dot" cx="60" cy="60" r="4.2" fill="#4ade80" stroke="#ffffff" stroke-width="1.2" opacity="0"/>
+              </g>
               <text x="60" y="13" text-anchor="middle" fill="#d3bc8e" font-size="8" font-weight="700">N</text>
               <text x="110" y="63" text-anchor="middle" fill="rgba(255,255,255,0.5)" font-size="7">E</text>
               <text x="60" y="114" text-anchor="middle" fill="rgba(255,255,255,0.5)" font-size="7">S</text>
               <text x="10" y="63" text-anchor="middle" fill="rgba(255,255,255,0.5)" font-size="7">W</text>
             </svg>
-            <div id="minimap-arrow" class="absolute inset-0 flex items-center justify-center pointer-events-none transition-transform duration-150">
+            <div id="minimap-arrow" class="absolute inset-0 flex items-center justify-center pointer-events-none transition-transform duration-150 z-[4]">
               <svg class="w-4 h-4 sm:w-5 sm:h-5 drop-shadow" viewBox="0 0 24 24" fill="#f3d9a4">
                 <path d="M12 3L19 20L12 16.5L5 20L12 3Z" stroke="#182030" stroke-width="1.2"/>
               </svg>
@@ -1485,8 +1667,8 @@
       <div id="btn-hp-bar" class="hud-interactive flex items-center gap-2 cursor-pointer" role="button" tabindex="0">
         <span class="text-xs sm:text-sm font-bold text-white hud-text-shadow tracking-wide">Lv. 18</span>
         <div class="hp-bar-track">
-          <div class="hp-bar-fill"></div>
-          <div class="absolute inset-0 flex items-center justify-center text-[10px] sm:text-[11px] font-bold text-[#0f172a] tracking-wide">
+          <div id="player-hp-fill" class="hp-bar-fill"></div>
+          <div id="player-hp-text" class="absolute inset-0 flex items-center justify-center text-[10px] sm:text-[11px] font-bold text-[#0f172a] tracking-wide">
             2026 / 2026
           </div>
         </div>
@@ -1505,6 +1687,23 @@
     </div>
 
   </div><!-- /#hud-layer -->
+
+  <!-- STAGE CURTAIN FINALE ("End the Performance") -->
+  <div id="curtain-overlay" aria-label="Performance Finale">
+    <div class="curtain-valance"></div>
+    <div class="curtain-panel curtain-left"></div>
+    <div class="curtain-panel curtain-right"></div>
+    <div class="curtain-message">
+      <div class="text-[11px] uppercase tracking-[0.34em] text-[#d3bc8e] mb-3">Fin</div>
+      <div class="w-20 h-[1px] bg-gradient-to-r from-transparent via-[#f3d9a4] to-transparent mb-5"></div>
+      <h2 class="font-genshin text-4xl sm:text-6xl font-bold tracking-[0.22em] gold-gradient-text mb-4">
+        Thank You
+      </h2>
+      <p class="font-genshin italic text-sm sm:text-base tracking-[0.22em] text-[#f3d9a4]/85">
+        Happy Birthday ~ Alex
+      </p>
+    </div>
+  </div>
 
   <!-- TOAST CONTAINER -->
   <div id="toast-container" aria-live="polite"></div>
@@ -2182,19 +2381,113 @@
 
     // Boss & Combat UI Elements
     const bossBarWrap = document.getElementById('boss-bar-wrap');
+    const bossNameText = document.getElementById('boss-name-text');
     const bossHpFill = document.getElementById('boss-hp-fill');
     const bossHpText = document.getElementById('boss-hp-text');
     const bossStatusRow = document.getElementById('boss-status-row');
     const shieldBadge = document.getElementById('shield-badge');
     const questSubText = document.getElementById('quest-sub-text');
+    const playerHpFill = document.getElementById('player-hp-fill');
+    const playerHpText = document.getElementById('player-hp-text');
+    const minimapEnemyDot = document.getElementById('minimap-enemy-dot');
+    const minimapHealDot = document.getElementById('minimap-heal-dot');
+
+    // 5 Cake Boss Definitions (Cake 0 = 1.5x original, Cakes 1-4 = 2x Cake 0 with unique styles & 200-dmg specials)
+    const CAKE_BOSSES = [
+      {
+        id: 0,
+        name: 'Cake 0 • Classic Birthday Cake',
+        shortName: 'Giant Birthday Cake',
+        subtitle: 'Starter Boss • Playful Bouncer',
+        maxHp: 5000,
+        scale: 1.5,
+        barGrad: 'linear-gradient(90deg, #b91c1c 0%, #ef4444 60%, #fca5a5 100%)',
+        accent: '#f472b6',
+        canAttack: false,
+        specialName: 'None',
+        specialInterval: 999
+      },
+      {
+        id: 1,
+        name: 'Cake 1 • Velvet Berry Gateau',
+        shortName: 'Velvet Berry Gateau',
+        subtitle: '2× Giant • Special: Berry Mortar (200 dmg)',
+        maxHp: 7500,
+        scale: 2.35,
+        barGrad: 'linear-gradient(90deg, #7f1d1d 0%, #dc2626 55%, #fda4af 100%)',
+        accent: '#fb7185',
+        canAttack: true,
+        regDmg: 40,
+        regInterval: 2.6,
+        specialName: 'Berry Mortar',
+        specialType: 'mortars',
+        specialInterval: 6.2
+      },
+      {
+        id: 2,
+        name: 'Cake 2 • Matcha Mochi Tower',
+        shortName: 'Matcha Mochi Tower',
+        subtitle: '2× Giant • Special: Matcha Shockwave (200 dmg)',
+        maxHp: 9000,
+        scale: 2.4,
+        barGrad: 'linear-gradient(90deg, #14532d 0%, #22c55e 55%, #bbf7d0 100%)',
+        accent: '#4ade80',
+        canAttack: true,
+        regDmg: 45,
+        regInterval: 2.4,
+        specialName: 'Matcha Shockwave',
+        specialType: 'shockwave',
+        specialInterval: 6.0
+      },
+      {
+        id: 3,
+        name: 'Cake 3 • Starlight Tiramisu',
+        shortName: 'Starlight Tiramisu',
+        subtitle: '2× Giant • Special: Celestial Cross-Beam (200 dmg)',
+        maxHp: 11000,
+        scale: 2.45,
+        barGrad: 'linear-gradient(90deg, #3b0764 0%, #9333ea 55%, #e9d5ff 100%)',
+        accent: '#c084fc',
+        canAttack: true,
+        regDmg: 50,
+        regInterval: 2.1,
+        specialName: 'Celestial Cross-Beam',
+        specialType: 'crossbeam',
+        specialInterval: 5.8
+      },
+      {
+        id: 4,
+        name: 'Cake 4 • Celestial Sovereign',
+        shortName: 'Celestial Sovereign (Hard)',
+        subtitle: 'Hard Boss • Special: Royal Cataclysm (200 dmg)',
+        maxHp: 16000,
+        scale: 2.6,
+        barGrad: 'linear-gradient(90deg, #78350f 0%, #d97706 50%, #fef08a 100%)',
+        accent: '#facc15',
+        canAttack: true,
+        regDmg: 65,
+        regInterval: 1.65,
+        specialName: 'Royal Cataclysm',
+        specialType: 'cataclysm',
+        specialInterval: 4.8
+      }
+    ];
+
+    let cake0Beaten = false;
+    let selectedBossIndex = 0;
+    let screenShake = 0;
 
     // Combat World Entities
     const player = {
       x: 0, y: 0, vx: 0, vy: 0,
       z: 0, vz: 0, // vertical jump altitude
       faceX: 1, faceY: 0,
+      dir: 'down', // 'down' | 'up' | 'left' | 'right'
+      walkCycle: 0,
       radius: 22,
-      speed: 260,
+      speed: 265,
+      hp: 2026,
+      maxHp: 2026,
       dashCharges: 2,
       dashCdEnd: 0,
       dashTimer: 0,
@@ -2205,15 +2498,18 @@
       chargeStart: 0,
       shield: 0,
       shieldColor: '#f3d9a4',
-      invulnUntil: 0
+      invulnUntil: 0,
+      hurtFlash: 0
     };
 
     const cake = {
+      bossIndex: 0,
       active: false,
       dropping: false,
       defeated: false,
       x: 0, y: 0, vx: 0, vy: 0,
-      radius: 54,
+      scale: 1.5,
+      radius: 78,
       hp: 5000,
       maxHp: 5000,
       aura: null, // 'pyro' | 'hydro' | 'electro' | null (geo never applies aura)
@@ -2222,111 +2518,219 @@
       squashX: 1,
       squashY: 1,
       hitFlash: 0,
-      hopTimer: 2.2
+      hopTimer: 2.2,
+      regAttackTimer: 2.5,
+      specialTimer: 5.5
+    };
+
+    // Green HP Restore Bar Pickup (spawns every 25s, restores 500 HP)
+    const healPickup = {
+      active: false,
+      x: 0,
+      y: 0,
+      nextSpawnAt: 0,
+      bob: 0
     };
 
     const activeOrbs = [];      // E-skill flying orbs
     const activeBeams = [];     // Lightning beams (E-skill & Charged Heavy)
-    const activeHammers = [];   // Q-burst giant falling hammer
+    const activeHammers = [];   // Q-burst giant falling hammer (3x bigger!)
     const activeSlashes = [];   // Basic 5-hit combo arcs
     const activeExplosions = [];// Overloaded / Hammer impact rings
     const crystalShards = [];   // Crystallize pickup shards
+    const bossProjectiles = []; // Regular attacks from Cakes 1–4
+    const bossHazards = [];     // Telegraphed 200-dmg Special Attacks
     const floatingTexts = [];   // Damage numbers & Reaction callouts
 
     let cakeDropTimer = null;
-    let switchCdUntil = 0;
-    let lastFrameTime = performance.now();
+    let performanceEnded = false;
+    let lastSwitchTime = 0;
 
-    // Movement Input State (WASD + Joystick)
-    const keysDown = { w: false, a: false, s: false, d: false };
-    const joystickZone = document.getElementById('joystick-zone');
-    const joystickKnob = document.getElementById('joystick-knob');
-    let joyPointerId = null;
-    let joyX = 0, joyY = 0; // -1..1
+    // Input State (WASD / Arrows + Virtual Joystick)
+    const keysPressed = { w: false, a: false, s: false, d: false };
+    const joyState = { active: false, pointerId: null, dx: 0, dy: 0 };
+    const joyZone = document.getElementById('joystick-zone');
+    const joyKnob = document.getElementById('joystick-knob');
 
-    function updateJoystickVisual(nx, ny) {
-      const maxOffset = (joystickZone.offsetWidth || 96) * 0.3;
-      joystickKnob.style.transform = `translate(${(nx * maxOffset).toFixed(1)}px, ${(ny * maxOffset).toFixed(1)}px)`;
-    }
+    function resizeCanvas() {
+      W = window.innerWidth;
+      H = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    function getMoveVector() {
-      let kx = (keysDown.d ? 1 : 0) - (keysDown.a ? 1 : 0);
-      let ky = (keysDown.s ? 1 : 0) - (keysDown.w ? 1 : 0);
-      if (kx !== 0 || ky !== 0) {
-        const len = Math.hypot(kx, ky);
-        const nx = kx / len;
-        const ny = ky / len;
-        // Auto-move the virtual joystick knob when using WASD on Chromebook
-        if (joyPointerId === null) updateJoystickVisual(nx, ny);
-        return { x: nx, y: ny };
+      for (const c of [canvas, splashCanvas, loadingCanvas, celestiaCanvas]) {
+        c.width = Math.floor(W * dpr);
+        c.height = Math.floor(H * dpr);
       }
-      if (joyPointerId === null) updateJoystickVisual(0, 0);
-      return { x: joyX, y: joyY };
-    }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      sCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      lCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    joystickZone.addEventListener('pointerdown', (e) => {
-      e.stopPropagation();
-      joyPointerId = e.pointerId;
-      joystickZone.setPointerCapture(e.pointerId);
-      handleJoystickMove(e);
-    });
-    joystickZone.addEventListener('pointermove', (e) => {
-      if (e.pointerId !== joyPointerId) return;
-      handleJoystickMove(e);
-    });
-    function releaseJoystick(e) {
-      if (e.pointerId !== joyPointerId) return;
-      joyPointerId = null;
-      joyX = 0;
-      joyY = 0;
-      updateJoystickVisual(0, 0);
-    }
-    joystickZone.addEventListener('pointerup', releaseJoystick);
-    joystickZone.addEventListener('pointercancel', releaseJoystick);
-
-    function handleJoystickMove(e) {
-      const rect = joystickZone.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
-      const maxR = rect.width * 0.35;
-      let dx = e.clientX - cx;
-      let dy = e.clientY - cy;
-      const dist = Math.hypot(dx, dy);
-      if (dist > maxR) {
-        dx = (dx / dist) * maxR;
-        dy = (dy / dist) * maxR;
+      if (player.x === 0 && player.y === 0) {
+        player.x = W * 0.28;
+        player.y = H * 0.62;
+      } else {
+        player.x = Math.max(40, Math.min(W - 40, player.x));
+        player.y = Math.max(80, Math.min(H - 60, player.y));
       }
-      joyX = dx / maxR;
-      joyY = dy / maxR;
-      updateJoystickVisual(joyX, joyY);
+    }
+
+    function initSceneEntities() {
+      stars.length = 0;
+      for (let i = 0; i < 95; i++) {
+        stars.push({
+          x: Math.random(),
+          y: Math.random() * 0.66,
+          r: Math.random() * 1.4 + 0.4,
+          phase: Math.random() * Math.PI * 2,
+          speed: Math.random() * 0.02 + 0.008
+        });
+      }
+      fireflies.length = 0;
+      for (let i = 0; i < 30; i++) {
+        fireflies.push({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          vx: (Math.random() - 0.5) * 0.35,
+          vy: -Math.random() * 0.38 - 0.14,
+          r: Math.random() * 2 + 0.9,
+          alpha: Math.random() * 0.55 + 0.28,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    function spawnBurst(x, y, count = 20, radiusBoost = 1, customColor = null) {
+      const color = customColor || THEMES[activeSlot].particle;
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+        const speed = (Math.random() * 3.4 + 1.1) * radiusBoost;
+        burstParticles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 0.5,
+          r: Math.random() * 2.5 + 1.1,
+          life: 1,
+          decay: Math.random() * 0.022 + 0.015,
+          color
+        });
+      }
+    }
+
+    function spawnShootingStar() {
+      shootingStars.push({
+        x: Math.random() * W * 0.8 + W * 0.1,
+        y: Math.random() * H * 0.28,
+        vx: -8 - Math.random() * 4,
+        vy: 3 + Math.random() * 2,
+        life: 1
+      });
+    }
+
+    function spawnFloatText(x, y, text, color = '#ffffff', size = 18, bold = true) {
+      floatingTexts.push({
+        x: x + (Math.random() - 0.5) * 26,
+        y: y + (Math.random() - 0.5) * 14,
+        vy: -1.45,
+        text,
+        color,
+        size,
+        bold,
+        life: 1
+      });
+    }
+
+    function updatePlayerHpUI() {
+      const pct = Math.max(0, Math.min(100, (player.hp / player.maxHp) * 100));
+      playerHpFill.style.width = `${pct}%`;
+      playerHpText.textContent = `${Math.ceil(player.hp)} / ${player.maxHp}`;
+    }
+
+    function updateShieldUI() {
+      if (player.shield > 0) {
+        shieldBadge.classList.remove('hidden');
+        shieldBadge.textContent = `Shield: ${Math.ceil(player.shield)}`;
+        shieldBadge.style.borderColor = player.shieldColor;
+      } else {
+        shieldBadge.classList.add('hidden');
+      }
+    }
+
+    function updateBossUI() {
+      const def = CAKE_BOSSES[cake.bossIndex];
+      bossNameText.textContent = def.shortName;
+      bossHpFill.style.background = def.barGrad;
+      const pct = Math.max(0, Math.min(100, (cake.hp / cake.maxHp) * 100));
+      bossHpFill.style.width = `${pct}%`;
+      bossHpText.textContent = `${Math.max(0, Math.ceil(cake.hp))} / ${cake.maxHp}`;
+
+      const badges = [];
+      if (cake.aura) {
+        const colors = { pyro: '#fb923c', hydro: '#38bdf8', electro: '#c084fc' };
+        badges.push(`<span class="boss-aura-pill" style="color:${colors[cake.aura]};border-color:${colors[cake.aura]}">${cake.aura.toUpperCase()} AURA</span>`);
+      }
+      if (performance.now() < cake.tasedUntil) {
+        badges.push(`<span class="boss-aura-pill" style="color:#e0b3ff;border-color:#c084fc">⚡ TASED</span>`);
+      }
+      bossStatusRow.innerHTML = badges.join('');
+    }
+
+    function updateMinimapRadar() {
+      const cx = 60, cy = 60, maxR = 44;
+      const scaleX = maxR / (W * 0.55);
+      const scaleY = maxR / (H * 0.55);
+
+      // Red Enemy Boss Dot (relative to player)
+      if (cake.active && !cake.defeated) {
+        let rx = (cake.x - player.x) * scaleX;
+        let ry = (cake.y - player.y) * scaleY;
+        const dist = Math.hypot(rx, ry);
+        if (dist > maxR) { rx = (rx / dist) * maxR; ry = (ry / dist) * maxR; }
+        minimapEnemyDot.setAttribute('cx', (cx + rx).toFixed(1));
+        minimapEnemyDot.setAttribute('cy', (cy + ry).toFixed(1));
+        minimapEnemyDot.setAttribute('opacity', '1');
+      } else {
+        minimapEnemyDot.setAttribute('opacity', '0');
+      }
+
+      // Green +500 HP Restore Dot (relative to player)
+      if (healPickup.active) {
+        let rx = (healPickup.x - player.x) * scaleX;
+        let ry = (healPickup.y - player.y) * scaleY;
+        const dist = Math.hypot(rx, ry);
+        if (dist > maxR) { rx = (rx / dist) * maxR; ry = (ry / dist) * maxR; }
+        minimapHealDot.setAttribute('cx', (cx + rx).toFixed(1));
+        minimapHealDot.setAttribute('cy', (cy + ry).toFixed(1));
+        minimapHealDot.setAttribute('opacity', '1');
+      } else {
+        minimapHealDot.setAttribute('opacity', '0');
+      }
+
+      // Player facing arrow on minimap
+      const ang = Math.atan2(player.faceY, player.faceX) * (180 / Math.PI) + 90;
+      document.getElementById('minimap-arrow').style.transform = `rotate(${ang}deg)`;
     }
 
     function resetCombatWorld() {
       clearTimeout(cakeDropTimer);
-      player.x = W * 0.28;
-      player.y = H * 0.68;
+      player.x = W * 0.25;
+      player.y = H * 0.62;
       player.vx = 0; player.vy = 0;
       player.z = 0; player.vz = 0;
-      player.faceX = 1; player.faceY = 0;
+      player.hp = player.maxHp;
+      player.shield = 0;
       player.dashCharges = 2;
       player.dashCdEnd = 0;
       player.dashTimer = 0;
-      player.afterimages.length = 0;
       player.isCharging = false;
-      player.shield = 0;
-      updateShieldUI();
+      player.afterimages.length = 0;
 
       cake.active = false;
       cake.dropping = false;
       cake.defeated = false;
-      cake.hp = cake.maxHp;
       cake.aura = null;
       cake.tasedUntil = 0;
       cake.ecTicks.length = 0;
-      cake.vx = 0; cake.vy = 0;
-      cake.squashX = 1; cake.squashY = 1;
-      bossBarWrap.classList.remove('active');
-      questSubText.textContent = 'Giant Birthday Cake incoming...';
 
       activeOrbs.length = 0;
       activeBeams.length = 0;
@@ -2334,423 +2738,990 @@
       activeSlashes.length = 0;
       activeExplosions.length = 0;
       crystalShards.length = 0;
+      bossProjectiles.length = 0;
+      bossHazards.length = 0;
       floatingTexts.length = 0;
+
+      healPickup.active = false;
+      healPickup.nextSpawnAt = performance.now() + 25000;
+
+      bossBarWrap.classList.remove('active');
+      updatePlayerHpUI();
+      updateShieldUI();
+      updateMinimapRadar();
+    }
+
+    function spawnCakeBoss(bossIdx = 0) {
+      selectedBossIndex = bossIdx;
+      const def = CAKE_BOSSES[bossIdx];
+      cake.bossIndex = bossIdx;
+      cake.maxHp = def.maxHp;
+      cake.hp = def.maxHp;
+      cake.scale = def.scale;
+      cake.radius = 52 * def.scale;
+      cake.x = W * 0.68;
+      cake.y = -cake.radius * 2.2;
+      cake.vx = 0;
+      cake.vy = 0;
+      cake.active = true;
+      cake.dropping = true;
+      cake.defeated = false;
+      cake.aura = null;
+      cake.tasedUntil = 0;
+      cake.ecTicks.length = 0;
+      cake.squashX = 1;
+      cake.squashY = 1;
+      cake.hopTimer = 2.0;
+      cake.regAttackTimer = def.regInterval || 3.0;
+      cake.specialTimer = def.specialInterval || 6.0;
+
+      bossProjectiles.length = 0;
+      bossHazards.length = 0;
+      crystalShards.length = 0;
+
+      questSubText.textContent = `Defeat ${def.shortName} (${def.maxHp.toLocaleString()} HP)`;
+      bossBarWrap.classList.add('active');
+      updateBossUI();
+      playChime(440, 0.22, 'triangle');
     }
 
     function scheduleCakeDrop() {
       clearTimeout(cakeDropTimer);
       cakeDropTimer = setTimeout(() => {
-        if (currentStage !== 'hud') return;
-        cake.active = true;
-        cake.dropping = true;
-        cake.defeated = false;
-        cake.hp = cake.maxHp;
-        cake.x = W * 0.62;
-        cake.y = -110;
-        cake.vx = 0;
-        cake.vy = 0;
-        cake.aura = null;
-        cake.tasedUntil = 0;
-        cake.ecTicks.length = 0;
-        updateBossUI();
-        bossBarWrap.classList.add('active');
-        questSubText.textContent = 'Defeat the Giant Birthday Cake (5,000 HP)';
-        playChime(320, 0.3, 'triangle');
+        if (currentStage === 'hud' && !performanceEnded) {
+          spawnCakeBoss(selectedBossIndex);
+        }
       }, 2000);
     }
 
-    function updateBossUI() {
-      const pct = Math.max(0, (cake.hp / cake.maxHp) * 100);
-      bossHpFill.style.width = `${pct}%`;
-      bossHpText.textContent = `${Math.max(0, Math.round(cake.hp))} / ${cake.maxHp}`;
+    /* =========================================================================
+       6. ELEMENTAL REACTIONS & DAMAGE ENGINE
+    ========================================================================= */
+    function applyDamageToPlayer(rawDmg) {
+      if (performanceEnded || player.hp <= 0) return;
+      const now = performance.now();
+      if (now < player.invulnUntil || player.dashTimer > 0) {
+        spawnFloatText(player.x, player.y - 44, 'DODGED!', '#a7f3d0', 14);
+        return;
+      }
 
-      const badges = [];
-      if (cake.aura) {
-        const t = THEMES.find((x) => x.id === cake.aura);
-        if (t) {
-          badges.push(`<span class="boss-aura-pill" style="color:${t.auraColor}; border-color:${t.auraColor}80;">● ${t.label} Aura</span>`);
+      let dmg = rawDmg;
+      if (player.shield > 0) {
+        const absorbed = Math.min(player.shield, dmg);
+        player.shield -= absorbed;
+        dmg -= absorbed;
+        updateShieldUI();
+        if (dmg <= 0) {
+          spawnFloatText(player.x, player.y - 42, 'ABSORBED', player.shieldColor, 14);
+          playChime(520, 0.08);
+          return;
         }
       }
-      if (performance.now() < cake.tasedUntil) {
-        badges.push(`<span class="boss-aura-pill" style="color:#d8b4fe; border-color:#c084fc;">⚡ Tased</span>`);
-      }
-      bossStatusRow.innerHTML = badges.join('');
+
+      player.hp = Math.max(1, player.hp - dmg);
+      player.hurtFlash = 0.35;
+      player.invulnUntil = now + 450;
+      screenShake = Math.max(screenShake, rawDmg >= 150 ? 11 : 5);
+      updatePlayerHpUI();
+      spawnFloatText(player.x, player.y - 42, `-${Math.round(dmg)}`, '#f87171', rawDmg >= 150 ? 22 : 16);
+      playChime(210, 0.14, 'sawtooth');
     }
 
-    function updateShieldUI() {
-      if (player.shield > 0) {
-        shieldBadge.textContent = `Shield: ${Math.round(player.shield)}`;
-        shieldBadge.classList.remove('hidden');
-      } else {
-        shieldBadge.classList.add('hidden');
-      }
-    }
+    function dealDamageToCake(baseDmg, element, appliesAura = false, knockPower = 180) {
+      if (!cake.active || cake.defeated || cake.dropping || performanceEnded) return;
 
-    function spawnFloatingText(x, y, text, color = '#ffffff', size = 18, bold = true) {
-      floatingTexts.push({
-        x: x + (Math.random() - 0.5) * 28,
-        y: y - 10 + (Math.random() - 0.5) * 14,
-        vy: -1.35,
-        text: String(text),
-        color,
-        size,
-        bold,
-        life: 1,
-        decay: 0.017
-      });
-    }
-
-    function getActiveElement() {
-      return THEMES[activeSlot];
-    }
-
-    /* -------------------------------------------------------------------------
-       ELEMENTAL REACTION ENGINE
-       - applyAura = true for Ult (Q), Skill (E), Heavy Beam; false for Basic 5-hit
-       - Pyro + Hydro -> 2x Vaporize (1 hit)
-       - Hydro + Pyro -> 1.5x Vaporize (1 hit)
-       - Pyro <-> Electro -> Overloaded (+200 dmg, explosion)
-       - Hydro <-> Electro -> Electro-Charged (40 dmg / 0.5s for 2s + tased)
-       - Geo has NO aura (Geo + any = nothing)
-       - Any aura + Geo -> Crystallize (drops 100 HP shield shard)
-    ------------------------------------------------------------------------- */
-    function damageCake(baseDmg, elemId, applyAura, knockbackPower = 1) {
-      if (!cake.active || cake.defeated) return;
-      const now = performance.now();
       let finalDmg = baseDmg;
-      let reactionLabel = null;
-      let reactionColor = '#ffffff';
+      let hitColor = '#ffffff';
+      const elemColors = { pyro: '#fb923c', hydro: '#38bdf8', electro: '#c084fc', geo: '#f3d9a4', physical: '#f8fafc' };
+      hitColor = elemColors[element] || '#ffffff';
 
-      if (applyAura && elemId) {
+      if (appliesAura) {
         const existing = cake.aura;
-
-        if (!existing) {
-          // Geo has no aura to be applied
-          if (elemId !== 'geo') {
-            cake.aura = elemId;
-          }
-        } else if (existing === elemId) {
-          // Refresh same aura
-          cake.aura = elemId;
-        } else {
-          // Trigger elemental reaction in exact order of application!
-          if (existing === 'pyro' && elemId === 'hydro') {
-            // Pyro + Hydro -> 2x Vaporize (1 hit)
-            finalDmg = Math.round(baseDmg * 2);
-            reactionLabel = 'Vaporize 2×!';
-            reactionColor = '#7dd3fc';
+        // Geo never applies an aura, and Geo + anything does nothing
+        if (element === 'geo') {
+          if (existing) {
+            // Any element + Geo -> Crystallize (drops a 100-dmg shield shard)
             cake.aura = null;
-          } else if (existing === 'hydro' && elemId === 'pyro') {
+            spawnFloatText(cake.x, cake.y - cake.radius - 26, 'CRYSTALLIZE!', '#f3d9a4', 18);
+            const ang = Math.random() * Math.PI * 2;
+            const dist = cake.radius + 46 + Math.random() * 44;
+            crystalShards.push({
+              x: Math.max(50, Math.min(W - 50, cake.x + Math.cos(ang) * dist)),
+              y: Math.max(100, Math.min(H - 80, cake.y + Math.sin(ang) * dist)),
+              color: elemColors[existing] || '#f3d9a4',
+              life: 16
+            });
+            playChime(880, 0.14, 'triangle');
+          }
+        } else {
+          // Pyro, Hydro, or Electro
+          if (!existing) {
+            cake.aura = element;
+          } else if (existing === element) {
+            cake.aura = element;
+          } else if (existing === 'pyro' && element === 'hydro') {
+            // Pyro + Hydro -> 2x Vaporize (1 hit)
+            finalDmg = Math.round(baseDmg * 2.0);
+            cake.aura = null;
+            spawnFloatText(cake.x, cake.y - cake.radius - 28, 'VAPORIZE ×2!', '#38bdf8', 22);
+            spawnBurst(cake.x, cake.y, 26, 1.4, '#38bdf8');
+          } else if (existing === 'hydro' && element === 'pyro') {
             // Hydro + Pyro -> 1.5x Vaporize (1 hit)
             finalDmg = Math.round(baseDmg * 1.5);
-            reactionLabel = 'Vaporize 1.5×!';
-            reactionColor = '#fdba74';
             cake.aura = null;
-          } else if ((existing === 'pyro' && elemId === 'electro') || (existing === 'electro' && elemId === 'pyro')) {
-            // Overloaded -> +200 bonus dmg + explosion
-            reactionLabel = 'Overloaded!';
-            reactionColor = '#f472b6';
+            spawnFloatText(cake.x, cake.y - cake.radius - 28, 'VAPORIZE ×1.5!', '#fb923c', 21);
+            spawnBurst(cake.x, cake.y, 24, 1.35, '#fb923c');
+          } else if ((existing === 'pyro' && element === 'electro') || (existing === 'electro' && element === 'pyro')) {
+            // Overloaded -> +200 dmg explosion
             cake.aura = null;
-            activeExplosions.push({ x: cake.x, y: cake.y, r: 16, maxR: 135, color: '#f472b6', life: 1 });
-            spawnBurst(cake.x, cake.y, 26, 1.5);
-            playChime(210, 0.28, 'sawtooth');
-            // Apply bonus 200 overloaded dmg
-            cake.hp = Math.max(0, cake.hp - 200);
-            spawnFloatingText(cake.x, cake.y - 34, '200', '#f472b6', 22, true);
-            knockbackPower *= 1.8;
-          } else if ((existing === 'hydro' && elemId === 'electro') || (existing === 'electro' && elemId === 'hydro')) {
-            // Electro-Charged -> 40 dmg every 0.5s for 2s (4 ticks) + tased
-            reactionLabel = 'Electro-Charged!';
-            reactionColor = '#d8b4fe';
+            finalDmg += 200;
+            knockPower += 260;
+            screenShake = Math.max(screenShake, 10);
+            activeExplosions.push({ x: cake.x, y: cake.y, r: 16, maxR: cake.radius * 1.85, color: '#fb7185', life: 1 });
+            spawnFloatText(cake.x, cake.y - cake.radius - 30, 'OVERLOADED +200!', '#fb7185', 22);
+            spawnBurst(cake.x, cake.y, 32, 1.6, '#fb7185');
+            playChime(180, 0.24, 'sawtooth');
+          } else if ((existing === 'hydro' && element === 'electro') || (existing === 'electro' && element === 'hydro')) {
+            // Electro-Charged -> 40 dmg every 0.5s for 2s + Tased (cannot move/attack properly)
             cake.aura = null;
+            const now = performance.now();
             cake.tasedUntil = now + 2000;
             cake.ecTicks = [now + 500, now + 1000, now + 1500, now + 2000];
-            playChime(920, 0.2, 'square');
-          } else if (elemId === 'geo' && (existing === 'pyro' || existing === 'hydro' || existing === 'electro')) {
-            // Any element + Geo -> Crystallize shard (absorbs 100 dmg)
-            const shardTheme = THEMES.find((t) => t.id === existing) || THEMES[3];
-            reactionLabel = 'Crystallize!';
-            reactionColor = shardTheme.auraColor;
-            cake.aura = null;
-            const ang = Math.random() * Math.PI * 2;
-            const dist = 85 + Math.random() * 55;
-            crystalShards.push({
-              x: Math.max(80, Math.min(W - 80, cake.x + Math.cos(ang) * dist)),
-              y: Math.max(120, Math.min(H - 110, cake.y + Math.sin(ang) * dist)),
-              color: shardTheme.auraColor,
-              label: shardTheme.label,
-              life: 15, // lasts 15s on ground
-              bob: Math.random() * Math.PI * 2
-            });
-            playChime(680, 0.22, 'triangle');
+            spawnFloatText(cake.x, cake.y - cake.radius - 28, 'ELECTRO-CHARGED!', '#c084fc', 20);
+            spawnBurst(cake.x, cake.y, 22, 1.3, '#c084fc');
+            playChime(760, 0.16, 'square');
           }
         }
       }
 
       cake.hp = Math.max(0, cake.hp - finalDmg);
-      cake.hitFlash = 1;
-      cake.squashX = 1.24;
-      cake.squashY = 0.78;
+      cake.hitFlash = 0.18;
+      cake.squashX = 1.18;
+      cake.squashY = 0.84;
 
-      // Bounce cake away from player when struck (unless tased)
-      if (now >= cake.tasedUntil) {
-        let dx = cake.x - player.x;
-        let dy = cake.y - player.y;
-        const d = Math.hypot(dx, dy) || 1;
-        const impulse = (180 + Math.min(260, finalDmg * 0.55)) * knockbackPower;
-        cake.vx += (dx / d) * impulse;
-        cake.vy += (dy / d) * impulse - 130 * knockbackPower;
-      }
+      // Knockback bounce across the screen
+      const dx = cake.x - player.x;
+      const dy = cake.y - player.y;
+      const dist = Math.hypot(dx, dy) || 1;
+      const tasedMult = performance.now() < cake.tasedUntil ? 0.25 : 1;
+      cake.vx += (dx / dist) * knockPower * tasedMult;
+      cake.vy += (dy / dist) * knockPower * tasedMult;
 
-      const dmgColor = applyAura && elemId ? (THEMES.find((t) => t.id === elemId)?.auraColor || '#ffffff') : '#ffffff';
-      spawnFloatingText(cake.x, cake.y - 16, finalDmg, dmgColor, finalDmg >= 200 ? 26 : 19, true);
-      if (reactionLabel) {
-        spawnFloatingText(cake.x, cake.y - 52, reactionLabel, reactionColor, 15, true);
-      }
-
+      spawnFloatText(cake.x, cake.y - cake.radius * 0.45, `${finalDmg}`, hitColor, finalDmg >= 200 ? 24 : 17);
       updateBossUI();
 
-      // Check Cake Defeat
-      if (cake.hp <= 0 && !cake.defeated) {
-        cake.defeated = true;
-        cake.aura = null;
-        cake.ecTicks.length = 0;
-        activeExplosions.push({ x: cake.x, y: cake.y, r: 20, maxR: 220, color: '#f3d9a4', life: 1 });
-        for (let i = 0; i < 4; i++) {
-          setTimeout(() => {
-            spawnBurst(cake.x + (Math.random() - 0.5) * 140, cake.y + (Math.random() - 0.5) * 90, 34, 1.7);
-            spawnShootingStar();
-          }, i * 130);
-        }
-        playChime(880, 0.4, 'triangle');
-        questSubText.textContent = 'Cake Defeated! Happy Birthday!';
-        showToast('🎂 Giant Birthday Cake Defeated! Tap HP Bar to respawn.');
-        setTimeout(() => {
-          bossBarWrap.classList.remove('active');
-        }, 2500);
+      if (cake.hp <= 0) {
+        onCakeDefeated();
       }
     }
 
-    /* -------------------------------------------------------------------------
-       COMBAT ACTIONS (Basic 5-Hit, 1s Heavy Beam, 4s Dual-Orb Skill, 15s Hammer)
-    ------------------------------------------------------------------------- */
+    function onCakeDefeated() {
+      cake.defeated = true;
+      cake.active = false;
+      bossProjectiles.length = 0;
+      bossHazards.length = 0;
+      screenShake = 14;
+      spawnBurst(cake.x, cake.y, 55, 2.2, '#f3d9a4');
+      spawnBurst(cake.x, cake.y, 35, 1.6, CAKE_BOSSES[cake.bossIndex].accent);
+      playChime(880, 0.35, 'triangle');
+
+      if (cake.bossIndex === 0 && !cake0Beaten) {
+        cake0Beaten = true;
+        showToast('✦ Cake 0 Defeated! 4 Giant Boss Cakes unlocked in Wishes (✦)!');
+        questSubText.textContent = 'Open Wishes (✦) to challenge 4 Boss Cakes!';
+      } else {
+        showToast(`✦ ${CAKE_BOSSES[cake.bossIndex].shortName} Defeated! ✦`);
+        questSubText.textContent = 'Victory! Pick another boss in Wishes (✦)';
+      }
+
+      setTimeout(() => {
+        if (cake.defeated) bossBarWrap.classList.remove('active');
+      }, 1400);
+    }
+
+    /* =========================================================================
+       7. COMBAT ACTIONS (5-Hit Combo, 1s Heavy Beam, 4s Dual Orbs, 15s Giant Hammer,
+          Double-Dash Dodge, Unlimited Jump, 1s Party Switch)
+    ========================================================================= */
     function performBasicAttack() {
-      if (currentStage !== 'hud' || player.isCharging) return;
+      if (performanceEnded || currentStage !== 'hud') return;
       const now = performance.now();
       if (now > player.comboResetAt) player.comboIndex = 0;
-
       const hitNum = player.comboIndex;
-      const dmg = hitNum === 4 ? 25 : 15; // 5-hit string: 15, 15, 15, 15, 25
+      const dmg = hitNum === 4 ? 25 : 15;
       player.comboIndex = (player.comboIndex + 1) % 5;
-      player.comboResetAt = now + 1300;
+      player.comboResetAt = now + 950;
 
-      // Aim toward cake if active, otherwise facing direction
-      let angle = Math.atan2(player.faceY, player.faceX);
+      const theme = THEMES[activeSlot];
+      let ang = Math.atan2(player.faceY, player.faceX);
       if (cake.active && !cake.defeated) {
-        const dx = cake.x - player.x;
-        const dy = cake.y - player.y;
-        angle = Math.atan2(dy, dx);
-        player.faceX = Math.cos(angle);
-        player.faceY = Math.sin(angle);
+        const dCake = Math.hypot(cake.x - player.x, cake.y - player.y);
+        if (dCake < cake.radius + 170) {
+          ang = Math.atan2(cake.y - player.y, cake.x - player.x);
+          player.faceX = Math.cos(ang);
+          player.faceY = Math.sin(ang);
+        }
       }
 
-      const elem = getActiveElement();
       activeSlashes.push({
-        x: player.x + Math.cos(angle) * 28,
-        y: player.y - player.z + Math.sin(angle) * 28,
-        angle,
-        radius: hitNum === 4 ? 64 : 46,
-        color: hitNum === 4 ? elem.auraColor : '#fff4d6',
+        x: player.x + Math.cos(ang) * 32,
+        y: player.y - player.z + Math.sin(ang) * 32,
+        angle: ang,
+        radius: hitNum === 4 ? 58 : 42,
+        color: hitNum === 4 ? theme.auraColor : '#fff4d6',
         life: 1
       });
+      playChime(hitNum === 4 ? 760 : 540 + hitNum * 40, 0.09);
 
-      playChime(520 + hitNum * 55, 0.09, 'sine');
-
-      // Hit check against cake (generous range so combat feels snappy on mobile)
       if (cake.active && !cake.defeated) {
-        const dist = Math.hypot(cake.x - player.x, cake.y - (player.y - player.z));
-        if (dist <= cake.radius + 145) {
-          damageCake(dmg, elem.id, false, hitNum === 4 ? 1.25 : 0.7);
-          spawnBurst(cake.x, cake.y, hitNum === 4 ? 16 : 8, 0.9);
+        const dist = Math.hypot(cake.x - player.x, cake.y - player.y);
+        if (dist <= cake.radius + 135) {
+          dealDamageToCake(dmg, 'physical', false, hitNum === 4 ? 240 : 120);
         }
       }
     }
 
-    function beginHeavyCharge() {
-      if (currentStage !== 'hud' || player.isCharging) return;
-      player.isCharging = true;
-      player.chargeStart = performance.now();
-      playChime(440, 0.14, 'sine');
-    }
-
-    function cancelHeavyCharge() {
-      player.isCharging = false;
-    }
-
-    function unleashHeavyBeam() {
-      player.isCharging = false;
-      const elem = getActiveElement();
-      const targetX = (cake.active && !cake.defeated) ? cake.x : player.x + player.faceX * 320;
-      const targetY = (cake.active && !cake.defeated) ? cake.y : player.y + player.faceY * 320;
-
+    function releaseChargedBeam() {
+      if (performanceEnded || currentStage !== 'hud') return;
+      const theme = THEMES[activeSlot];
+      let tx = player.x + player.faceX * 420;
+      let ty = player.y + player.faceY * 420;
       if (cake.active && !cake.defeated) {
-        const ang = Math.atan2(targetY - player.y, targetX - player.x);
+        tx = cake.x;
+        ty = cake.y;
+        const ang = Math.atan2(ty - player.y, tx - player.x);
         player.faceX = Math.cos(ang);
         player.faceY = Math.sin(ang);
       }
-
       activeBeams.push({
         x1: player.x,
-        y1: player.y - player.z,
-        x2: targetX,
-        y2: targetY,
-        color: elem.auraColor,
+        y1: player.y - player.z - 12,
+        x2: tx,
+        y2: ty,
+        color: theme.auraColor,
         life: 1
       });
-      playChime(920, 0.24, 'sawtooth');
-
+      playChime(820, 0.2, 'sawtooth');
       if (cake.active && !cake.defeated) {
-        damageCake(50, elem.id, true, 1.25);
-        spawnBurst(cake.x, cake.y, 20, 1.2);
+        dealDamageToCake(50, theme.id, true, 220);
       }
     }
 
-    function performElementalSkill(btn) {
-      if (currentStage !== 'hud' || player.isCharging) return;
-      if (!triggerCooldown(btn, 4.0)) return; // 4-second CD
+    function triggerCooldown(btn, seconds) {
+      if (btn.classList.contains('on-cooldown')) return false;
+      btn.classList.add('on-cooldown');
+      const cdText = btn.querySelector('.cd-text');
+      let remaining = seconds;
+      if (cdText) cdText.textContent = remaining.toFixed(1);
 
-      const elem = getActiveElement();
-      playChime(820, 0.18, 'triangle');
+      const interval = setInterval(() => {
+        remaining -= 0.1;
+        if (remaining <= 0) {
+          clearInterval(interval);
+          btn.classList.remove('on-cooldown');
+          if (cdText) cdText.textContent = '';
+        } else if (cdText) {
+          cdText.textContent = remaining.toFixed(1);
+        }
+      }, 100);
+      return true;
+    }
 
-      // Summon 2 small flying orbs that strike the cake with lightning VFX (50 dmg each = 100 total)
-      for (let i = 0; i < 2; i++) {
-        const side = i === 0 ? -1 : 1;
+    // Elemental Skill (E): 4s CD, 2 flying orbs striking with lightning VFX for 50 dmg each (100 total)
+    const btnElem = document.getElementById('btn-skill-elem');
+    function castElemSkill() {
+      if (performanceEnded || currentStage !== 'hud') return;
+      if (!triggerCooldown(btnElem, 4.0)) return;
+      const theme = THEMES[activeSlot];
+      playChime(860, 0.18);
+
+      [-1, 1].forEach((side, idx) => {
         activeOrbs.push({
-          x: player.x + side * 34,
-          y: player.y - player.z - 32,
-          color: elem.auraColor,
-          elemId: elem.id,
-          strikeAt: performance.now() + 260 + i * 220,
+          x: player.x + side * 46,
+          y: player.y - player.z - 38,
+          side,
+          element: theme.id,
+          color: theme.auraColor,
+          strikeAt: performance.now() + 260 + idx * 240,
           struck: false,
-          life: 1.15
+          life: 1.0
         });
-      }
+      });
     }
 
-    function performElementalBurst(btn) {
-      if (currentStage !== 'hud' || player.isCharging) return;
-      if (!triggerCooldown(btn, 15.0)) return; // 15-second CD
-
-      const elem = getActiveElement();
+    // Elemental Burst (Q): 15s CD, 3x BIGGER Giant Ornate Hammer dealing 400 dmg + aura
+    const btnBurst = document.getElementById('btn-skill-burst');
+    function castBurst() {
+      if (performanceEnded || currentStage !== 'hud') return;
+      if (!triggerCooldown(btnBurst, 15.0)) return;
+      const theme = THEMES[activeSlot];
       const tx = (cake.active && !cake.defeated) ? cake.x : player.x + player.faceX * 140;
-      const ty = (cake.active && !cake.defeated) ? cake.y : player.y;
+      const ty = (cake.active && !cake.defeated) ? cake.y : player.y + player.faceY * 140;
 
       activeHammers.push({
         x: tx,
-        y: -140,
+        y: -260,
         targetY: ty,
-        vy: 0,
-        color: elem.auraColor,
-        elemId: elem.id,
+        vy: 1650,
+        element: theme.id,
+        color: theme.auraColor,
         impacted: false,
         life: 1.0
       });
-      playChime(310, 0.35, 'triangle');
+      playChime(988, 0.28, 'triangle');
     }
 
-    function performDodgeDash(btn) {
-      if (currentStage !== 'hud' || player.isCharging) return;
+    // Dodge Dash (Shift / >>): Double dash then 2s CD, pure dodge (no dmg)
+    const btnDash = document.getElementById('btn-skill-dash');
+    function performDash() {
+      if (performanceEnded || currentStage !== 'hud') return;
       const now = performance.now();
       if (now < player.dashCdEnd) return;
-      if (player.dashCharges <= 0) return;
 
       player.dashCharges--;
-      player.dashTimer = 0.16;
-      player.invulnUntil = now + 260;
+      player.dashTimer = 0.2;
+      player.isCharging = false;
+      const dirX = player.faceX || 1;
+      const dirY = player.faceY || 0;
+      const len = Math.hypot(dirX, dirY) || 1;
+      player.vx = (dirX / len) * 680;
+      player.vy = (dirY / len) * 680;
+      playChime(580, 0.08);
 
-      const mv = getMoveVector();
-      const dx = (mv.x !== 0 || mv.y !== 0) ? mv.x : player.faceX;
-      const dy = (mv.x !== 0 || mv.y !== 0) ? mv.y : player.faceY;
-      const len = Math.hypot(dx, dy) || 1;
-      player.faceX = dx / len;
-      player.faceY = dy / len;
-      player.vx = player.faceX * 760;
-      player.vy = player.faceY * 760;
-
-      playChime(587, 0.1, 'sine');
-
-      if (player.dashCharges === 0) {
-        player.dashCdEnd = now + 2000; // 2s cooldown after double dash
-        triggerCooldown(btn, 2.0, () => {
-          player.dashCharges = 2;
-        });
+      if (player.dashCharges <= 0) {
+        player.dashCdEnd = now + 2000;
+        triggerCooldown(btnDash, 2.0);
+        setTimeout(() => { player.dashCharges = 2; }, 2000);
       }
     }
 
+    // Unlimited Directional Jump (Space / Jump button)
     function performJump() {
-      if (currentStage !== 'hud' || player.isCharging) return;
-      // Unlimited jump in the direction she is pointing!
-      player.vz = 420;
-      const mv = getMoveVector();
-      const dx = (mv.x !== 0 || mv.y !== 0) ? mv.x : player.faceX;
-      const dy = (mv.x !== 0 || mv.y !== 0) ? mv.y : player.faceY;
-      const len = Math.hypot(dx, dy) || 1;
-      player.vx += (dx / len) * 210;
-      player.vy += (dy / len) * 140;
-      playChime(660, 0.08, 'sine');
+      if (performanceEnded || currentStage !== 'hud') return;
+      player.isCharging = false;
+      player.vz = 390;
+      const len = Math.hypot(player.faceX, player.faceY) || 1;
+      player.vx += (player.faceX / len) * 145;
+      player.vy += (player.faceY / len) * 145;
+      spawnBurst(player.x, player.y + 8, 8, 0.7, '#a7f3d0');
+      playChime(690, 0.08);
     }
 
-    /* -------------------------------------------------------------------------
-       ARENA PHYSICS & RENDERING LOOP
-    ------------------------------------------------------------------------- */
-    function resizeAllCanvases() {
-      W = window.innerWidth;
-      H = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      [canvas, splashCanvas, celestiaCanvas, loadingCanvas].forEach((c) => {
-        c.width = Math.floor(W * dpr);
-        c.height = Math.floor(H * dpr);
-        c.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+    // Party Switch (1s CD)
+    const partySlots = document.querySelectorAll('.party-slot');
+    function selectPartySlot(index) {
+      if (performanceEnded || index < 0 || index >= THEMES.length || index === activeSlot) return;
+      const now = performance.now();
+      if (now - lastSwitchTime < 1000) return;
+      lastSwitchTime = now;
+      activeSlot = index;
+      partySlots.forEach((slot, i) => {
+        slot.classList.toggle('active', i === index);
+        slot.classList.add('switch-cd');
       });
-      if (player.x === 0) {
-        player.x = W * 0.28;
-        player.y = H * 0.68;
+      setTimeout(() => partySlots.forEach((s) => s.classList.remove('switch-cd')), 1000);
+      spawnBurst(player.x, player.y - player.z, 18, 1.1, THEMES[index].auraColor);
+      playChime(520 + index * 90, 0.15);
+    }
+
+    partySlots.forEach((slot) => {
+      slot.addEventListener('click', () => selectPartySlot(Number(slot.dataset.slot)));
+    });
+
+    btnElem.addEventListener('click', castElemSkill);
+    btnBurst.addEventListener('click', castBurst);
+    btnDash.addEventListener('click', performDash);
+    document.getElementById('btn-skill-jump').addEventListener('click', performJump);
+
+    // Primary Attack Button & Canvas Left-Click (Tap = 5-hit combo, Hold 1s = Heavy Beam)
+    let holdTimer = null;
+    function startAttackHold() {
+      if (performanceEnded || currentStage !== 'hud') return;
+      if (player.isCharging) return;
+      player.isCharging = true;
+      player.chargeStart = performance.now();
+      clearTimeout(holdTimer);
+      holdTimer = setTimeout(() => {
+        if (player.isCharging && !performanceEnded) {
+          player.isCharging = false;
+          releaseChargedBeam();
+        }
+      }, 1000);
+    }
+
+    function endAttackHold() {
+      clearTimeout(holdTimer);
+      if (player.isCharging) {
+        const heldMs = performance.now() - player.chargeStart;
+        player.isCharging = false;
+        if (heldMs < 950) {
+          performBasicAttack();
+        }
       }
     }
 
-    function initSceneEntities() {
-      stars.length = 0;
-      for (let i = 0; i < 100; i++) {
-        stars.push({ x: Math.random(), y: Math.random() * 0.68, r: Math.random() * 1.5 + 0.4, phase: Math.random() * Math.PI * 2, speed: Math.random() * 0.02 + 0.008 });
-      }
-      fireflies.length = 0;
-      for (let i = 0; i < 32; i++) {
-        fireflies.push({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - 0.5) * 0.35, vy: -Math.random() * 0.4 - 0.15, r: Math.random() * 2 + 1, alpha: Math.random() * 0.6 + 0.3, phase: Math.random() * Math.PI * 2 });
-      }
+    const btnPrimary = document.getElementById('btn-skill-primary');
+    btnPrimary.addEventListener('pointerdown', (e) => { e.preventDefault(); startAttackHold(); });
+    btnPrimary.addEventListener('pointerup', (e) => { e.preventDefault(); endAttackHold(); });
+    btnPrimary.addEventListener('pointercancel', endAttackHold);
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || currentStage !== 'hud' || performanceEnded) return;
+      startAttackHold();
+    });
+    window.addEventListener('pointerup', () => {
+      if (player.isCharging) endAttackHold();
+    });
+
+    /* =========================================================================
+       8. VIRTUAL JOYSTICK (Touch + Mouse + Auto-Synced with WASD)
+    ========================================================================= */
+    function updateJoystickVisual(nx, ny) {
+      const maxOffset = joyZone.clientWidth * 0.3;
+      joyKnob.style.transform = `translate(${(nx * maxOffset).toFixed(1)}px, ${(ny * maxOffset).toFixed(1)}px)`;
     }
 
-    function spawnBurst(x, y, count = 24, radiusBoost = 1) {
-      const color = THEMES[activeSlot].particle;
-      for (let i = 0; i < count; i++) {
-        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
-        const speed = (Math.random() * 3.2 + 1.2) * radiusBoost;
-        burstParticles.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 0.6, r: Math.random() * 2.5 + 1.1, life: 1, decay: Math.random() * 0.018 + 0.012, color });
-      }
+    joyZone.addEventListener('pointerdown', (e) => {
+      if (performanceEnded) return;
+      e.preventDefault();
+      joyState.active = true;
+      joyState.pointerId = e.pointerId;
+      joyZone.setPointerCapture(e.pointerId);
+      handleJoyMove(e.clientX, e.clientY);
+    });
+
+    joyZone.addEventListener('pointermove', (e) => {
+      if (!joyState.active || e.pointerId !== joyState.pointerId) return;
+      handleJoyMove(e.clientX, e.clientY);
+    });
+
+    function releaseJoy(e) {
+      if (e.pointerId !== joyState.pointerId) return;
+      joyState.active = false;
+      joyState.pointerId = null;
+      joyState.dx = 0;
+      joyState.dy = 0;
+      updateJoystickVisual(0, 0);
+    }
+    joyZone.addEventListener('pointerup', releaseJoy);
+    joyZone.addEventListener('pointercancel', releaseJoy);
+
+    function handleJoyMove(clientX, clientY) {
+      const rect = joyZone.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const maxR = rect.width * 0.42;
+      let dx = (clientX - cx) / maxR;
+      let dy = (clientY - cy) / maxR;
+      const mag = Math.hypot(dx, dy);
+      if (mag > 1) { dx /= mag; dy /= mag; }
+      joyState.dx = dx;
+      joyState.dy = dy;
+      updateJoystickVisual(dx, dy);
     }
 
-    function spawnShootingStar() {
-      shootingStars.push({ x: Math.random() * W * 0.8 + W * 0.1, y: Math.random() * H * 0.3, vx: -8 - Math.random() * 4, vy: 3 + Math.random() * 2, life: 1 });
+    /* =========================================================================
+       9. DRAWING: FEMALE ASIAN CHIBI SPRITE, 5 CAKE BOSSES & 3X GIANT HAMMER
+    ========================================================================= */
+    function drawPlayer(time) {
+      const px = player.x;
+      const py = player.y - player.z;
+      const theme = THEMES[activeSlot];
+
+      // Dash afterimages
+      for (const ai of player.afterimages) {
+        ctx.save();
+        ctx.globalAlpha = ai.alpha * 0.4;
+        ctx.fillStyle = theme.auraColor;
+        ctx.beginPath();
+        ctx.ellipse(ai.x, ai.y - 18, 13, 18, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Ground shadow
+      const shadowScale = Math.max(0.45, 1 - player.z / 220);
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
+      ctx.beginPath();
+      ctx.ellipse(px, player.y + 10, 16 * shadowScale, 6.5 * shadowScale, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Crystallize Shield Bubble
+      if (player.shield > 0) {
+        ctx.save();
+        ctx.strokeStyle = player.shieldColor;
+        ctx.lineWidth = 2.5;
+        ctx.fillStyle = `${player.shieldColor}22`;
+        ctx.beginPath();
+        ctx.arc(px, py - 14, 30 + Math.sin(time * 0.008) * 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Heavy Beam Charge Ring
+      if (player.isCharging) {
+        const pct = Math.min(1, (performance.now() - player.chargeStart) / 1000);
+        ctx.save();
+        ctx.strokeStyle = theme.auraColor;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(px, py - 14, 34 - pct * 10, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * pct);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Cute Female Asian Chibi Adventurer Sprite (clean rounded chibi, long jet-black hair, NO beard!)
+      ctx.save();
+      ctx.translate(px, py);
+      if (player.hurtFlash > 0) ctx.filter = 'brightness(1.7) saturate(1.4)';
+
+      const isMoving = Math.hypot(player.vx, player.vy) > 15;
+      const step = isMoving ? Math.sin(player.walkCycle * 11) : 0;
+      const bob = isMoving ? Math.abs(Math.sin(player.walkCycle * 11)) * -2.5 : Math.sin(time * 0.004) * 1.1;
+      const hairSway = isMoving ? -Math.sign(player.vx || player.faceX) * 3.5 + Math.sin(player.walkCycle * 11) * 1.5 : Math.sin(time * 0.003) * 1.2;
+
+      ctx.translate(0, bob);
+
+      const facingUp = player.dir === 'up';
+      const facingSide = player.dir === 'left' || player.dir === 'right';
+      const flipX = player.dir === 'left' ? -1 : 1;
+      if (facingSide) ctx.scale(flipX, 1);
+
+      // 1. Long Flowing Jet-Black Back Hair (drawn BEHIND torso & face)
+      ctx.fillStyle = '#18141e';
+      ctx.beginPath();
+      ctx.moveTo(-13, -34);
+      ctx.quadraticCurveTo(-17 + hairSway * 0.4, -18, -14 + hairSway, -3);
+      ctx.quadraticCurveTo(0 + hairSway * 0.6, 1, 14 + hairSway, -3);
+      ctx.quadraticCurveTo(17 + hairSway * 0.4, -18, 13, -34);
+      ctx.closePath();
+      ctx.fill();
+
+      // 2. Cute Brown Backpack (visible on side)
+      if (facingSide) {
+        ctx.fillStyle = '#8b5a2b';
+        ctx.beginPath();
+        ctx.roundRect(-13, -18, 7, 13, 3);
+        ctx.fill();
+        ctx.fillStyle = '#d3bc8e';
+        ctx.fillRect(-12, -13, 5, 2);
+      }
+
+      // 3. Animated Legs (Yellow Socks + Red Sneakers)
+      const leftLegY = step * 3.2;
+      const rightLegY = -step * 3.2;
+      // Left leg
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(-7, -1 + leftLegY, 5, 6);
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath();
+      ctx.roundRect(-8, 4 + leftLegY, 7, 4.5, 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(-8, 7.2 + leftLegY, 7, 1.3);
+      // Right leg
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(2, -1 + rightLegY, 5, 6);
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath();
+      ctx.roundRect(1, 4 + rightLegY, 7, 4.5, 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(1, 7.2 + rightLegY, 7, 1.3);
+
+      // 4. Denim Shorts
+      ctx.fillStyle = '#2563eb';
+      ctx.beginPath();
+      ctx.roundRect(-9, -6, 18, 6.5, 2);
+      ctx.fill();
+
+      // 5. Torso: Purple Striped Shirt + Teal Open Jacket with Warm Orange Trim
+      ctx.fillStyle = '#a855f7';
+      ctx.fillRect(-5, -19, 10, 13);
+      ctx.fillStyle = '#e9d5ff';
+      ctx.fillRect(-5, -16, 10, 2);
+      ctx.fillRect(-5, -11, 10, 2);
+
+      // Teal jacket panels & sleeves
+      ctx.fillStyle = '#14b8a6';
+      ctx.beginPath();
+      ctx.roundRect(-12, -19, 7.5, 13.5, 3);
+      ctx.roundRect(4.5, -19, 7.5, 13.5, 3);
+      ctx.fill();
+      // Orange jacket collar trim
+      ctx.fillStyle = '#fb923c';
+      ctx.fillRect(-6, -19.5, 2.2, 6);
+      ctx.fillRect(3.8, -19.5, 2.2, 6);
+
+      // Little hands
+      ctx.fillStyle = '#fde4cf';
+      ctx.beginPath();
+      ctx.arc(-10.5, -5.5 - step * 2, 2.6, 0, Math.PI * 2);
+      ctx.arc(10.5, -5.5 + step * 2, 2.6, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Backpack if facing UP
+      if (facingUp) {
+        ctx.fillStyle = '#8b5a2b';
+        ctx.beginPath();
+        ctx.roundRect(-7.5, -18, 15, 13, 3.5);
+        ctx.fill();
+        ctx.fillStyle = '#6b421f';
+        ctx.fillRect(-6.5, -12, 13, 2);
+        ctx.fillStyle = '#f3d9a4';
+        ctx.fillRect(-1.5, -13, 3, 3);
+      }
+
+      // 6. Cute Chibi Head (warm fair skin, NO beard!)
+      ctx.fillStyle = '#fde4cf';
+      ctx.beginPath();
+      ctx.arc(0, -30, 12.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (!facingUp) {
+        // Soft rosy cheeks
+        ctx.fillStyle = 'rgba(244, 143, 165, 0.55)';
+        if (facingSide) {
+          ctx.beginPath();
+          ctx.ellipse(5.5, -26.5, 2.8, 1.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.ellipse(-6.5, -26.5, 2.6, 1.4, 0, 0, Math.PI * 2);
+          ctx.ellipse(6.5, -26.5, 2.6, 1.4, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Expressive Dark Almond Eyes + White Sparkle Highlights
+        ctx.fillStyle = '#1a1523';
+        if (facingSide) {
+          ctx.beginPath();
+          ctx.ellipse(5.2, -29.5, 2.1, 2.7, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(5.8, -30.5, 0.9, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          // Left eye
+          ctx.beginPath();
+          ctx.ellipse(-4.6, -29.5, 2.1, 2.6, -0.08, 0, Math.PI * 2);
+          ctx.fill();
+          // Right eye
+          ctx.beginPath();
+          ctx.ellipse(4.6, -29.5, 2.1, 2.6, 0.08, 0, Math.PI * 2);
+          ctx.fill();
+          // Eye sparkles
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(-4.0, -30.5, 0.85, 0, Math.PI * 2);
+          ctx.arc(5.2, -30.5, 0.85, 0, Math.PI * 2);
+          ctx.fill();
+          // Cute tiny smile
+          ctx.strokeStyle = '#c07a6e';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.arc(0, -25.8, 2.1, 0.15 * Math.PI, 0.85 * Math.PI);
+          ctx.stroke();
+        }
+      }
+
+      // 7. Hair Top Cap, Glossy Highlight & Side-Swept Bangs
+      ctx.fillStyle = '#18141e';
+      ctx.beginPath();
+      ctx.arc(0, -31.5, 13.0, Math.PI, 0);
+      ctx.lineTo(13, -24);
+      ctx.quadraticCurveTo(10, -31, 6, -33.5);
+      ctx.quadraticCurveTo(1, -30.5, -2, -34);
+      ctx.quadraticCurveTo(-7, -31, -10.5, -29);
+      ctx.lineTo(-13, -24);
+      ctx.closePath();
+      ctx.fill();
+
+      // Side framing hair locks (gracefully beside cheeks, never under chin)
+      if (!facingUp) {
+        ctx.beginPath();
+        ctx.moveTo(-12.5, -31);
+        ctx.quadraticCurveTo(-14, -22, -10.5, -17);
+        ctx.lineTo(-9, -25);
+        ctx.closePath();
+        ctx.fill();
+
+        if (!facingSide) {
+          ctx.beginPath();
+          ctx.moveTo(12.5, -31);
+          ctx.quadraticCurveTo(14, -22, 10.5, -17);
+          ctx.lineTo(9, -25);
+          ctx.closePath();
+          ctx.fill();
+        }
+      } else {
+        // Full back of head hair when facing away
+        ctx.beginPath();
+        ctx.arc(0, -30, 13.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Soft Hair Shine Highlight
+      ctx.strokeStyle = 'rgba(130, 115, 165, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, -33, 9.5, Math.PI * 1.18, Math.PI * 1.82);
+      ctx.stroke();
+
+      ctx.restore();
+
+      // Orbiting Elemental Vision Wisp
+      const wispX = px + Math.cos(time * 0.004) * 26;
+      const wispY = py - 24 + Math.sin(time * 0.006) * 6;
+      ctx.save();
+      ctx.shadowColor = theme.auraColor;
+      ctx.shadowBlur = 12;
+      ctx.fillStyle = theme.auraColor;
+      ctx.beginPath();
+      ctx.arc(wispX, wispY, 5.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
     }
+
+    function drawCakeBoss(time) {
+      if (!cake.active) return;
+      ctx.save();
+      ctx.translate(cake.x, cake.y);
+
+      const isTased = performance.now() < cake.tasedUntil;
+      if (isTased) {
+        ctx.translate((Math.random() - 0.5) * 6, (Math.random() - 0.5) * 6);
+      }
+      ctx.scale(cake.scale * cake.squashX, cake.scale * cake.squashY);
+
+      if (cake.hitFlash > 0) ctx.filter = 'brightness(1.75)';
+
+      // Style Palettes for the 5 Unique Cake Bosses
+      const styles = [
+        { plate: '#d3bc8e', tier1: '#fde6c4', band: '#f472b6', frosting: '#ffffff', tier2: '#ffedd5', berry: '#ef4444', candle: '#60a5fa' }, // Cake 0 Classic
+        { plate: '#fca5a5', tier1: '#7f1d1d', band: '#fecdd3', frosting: '#fff1f2', tier2: '#991b1b', berry: '#e11d48', candle: '#fb7185' }, // Cake 1 Velvet Berry
+        { plate: '#bbf7d0', tier1: '#15803d', band: '#fef08a', frosting: '#f0fdf4', tier2: '#22c55e', berry: '#f472b6', candle: '#fde047' }, // Cake 2 Matcha Mochi
+        { plate: '#c084fc', tier1: '#312e81', band: '#f3d9a4', frosting: '#ede9fe', tier2: '#4c1d95', berry: '#38bdf8', candle: '#f3d9a4' }, // Cake 3 Starlight Tiramisu
+        { plate: '#facc15', tier1: '#1e1b2e', band: '#f59e0b', frosting: '#fef3c7', tier2: '#31234a', berry: '#facc15', candle: '#fb923c' }  // Cake 4 Celestial Sovereign
+      ];
+      const st = styles[cake.bossIndex] || styles[0];
+
+      // Shadow & Platter
+      ctx.fillStyle = 'rgba(0,0,0,0.38)';
+      ctx.beginPath();
+      ctx.ellipse(0, 38, 56, 15, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = st.plate;
+      ctx.beginPath();
+      ctx.ellipse(0, 33, 52, 13, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Bottom Tier
+      ctx.fillStyle = st.tier1;
+      ctx.beginPath();
+      ctx.roundRect(-42, 0, 84, 34, 6);
+      ctx.fill();
+      ctx.fillStyle = st.band;
+      ctx.fillRect(-42, 14, 84, 7);
+
+      // Bottom Frosting Scallops
+      ctx.fillStyle = st.frosting;
+      ctx.beginPath();
+      ctx.roundRect(-44, -4, 88, 11, 5);
+      ctx.fill();
+      for (let i = -36; i <= 36; i += 14.4) {
+        ctx.beginPath();
+        ctx.arc(i, 7, 7, 0, Math.PI);
+        ctx.fill();
+      }
+
+      // Top Tier
+      ctx.fillStyle = st.tier2;
+      ctx.beginPath();
+      ctx.roundRect(-30, -30, 60, 28, 5);
+      ctx.fill();
+
+      ctx.fillStyle = st.frosting;
+      ctx.beginPath();
+      ctx.roundRect(-32, -34, 64, 9, 5);
+      ctx.fill();
+
+      // Cute/Boss Eyes on Top Tier
+      ctx.fillStyle = cake.bossIndex === 4 ? '#facc15' : '#1e1b2e';
+      ctx.beginPath();
+      ctx.arc(-10, -15, 3.6, 0, Math.PI * 2);
+      ctx.arc(10, -15, 3.6, 0, Math.PI * 2);
+      ctx.fill();
+      if (cake.bossIndex >= 1) {
+        // Boss eyebrows
+        ctx.strokeStyle = cake.bossIndex === 4 ? '#facc15' : '#1e1b2e';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(-16, -21); ctx.lineTo(-6, -18);
+        ctx.moveTo(16, -21); ctx.lineTo(6, -18);
+        ctx.stroke();
+      }
+
+      // Berries / Crown & Candles
+      for (const bx of [-22, 0, 22]) {
+        ctx.fillStyle = st.berry;
+        ctx.beginPath();
+        ctx.arc(bx, -36, 5.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (cake.bossIndex === 4) {
+        // Golden Sovereign Crown
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.moveTo(-18, -37);
+        ctx.lineTo(-22, -55);
+        ctx.lineTo(-8, -46);
+        ctx.lineTo(0, -60);
+        ctx.lineTo(8, -46);
+        ctx.lineTo(22, -55);
+        ctx.lineTo(18, -37);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        for (const cx of [-13, 0, 13]) {
+          ctx.fillStyle = cx === 0 ? '#facc15' : st.candle;
+          ctx.fillRect(cx - 2.5, -52, 5, 16);
+          const flk = Math.sin(time * 0.015 + cx) * 1.5;
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath();
+          ctx.ellipse(cx, -57 + flk * 0.4, 3.5, 6.2, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Electro-Charged Tased Sparks
+      if (isTased) {
+        ctx.strokeStyle = '#e0b3ff';
+        ctx.lineWidth = 2;
+        for (let i = 0; i < 3; i++) {
+          ctx.beginPath();
+          const sx = (Math.random() - 0.5) * 70;
+          const sy = (Math.random() - 0.5) * 60;
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(sx + (Math.random() - 0.5) * 26, sy + (Math.random() - 0.5) * 26);
+          ctx.stroke();
+        }
+      }
+
+      ctx.restore();
+    }
+
+    function drawGiantHammer(h) {
+      ctx.save();
+      ctx.translate(h.x, h.y);
+      ctx.globalAlpha = h.life;
+      ctx.shadowColor = h.color;
+      ctx.shadowBlur = 34;
+
+      // 3x Bigger Impressive Celestial Warhammer
+      // Falling energy speed trails
+      if (!h.impacted) {
+        const trailGrad = ctx.createLinearGradient(0, -240, 0, 0);
+        trailGrad.addColorStop(0, 'rgba(255,255,255,0)');
+        trailGrad.addColorStop(1, h.color);
+        ctx.fillStyle = trailGrad;
+        ctx.globalAlpha = 0.45 * h.life;
+        ctx.fillRect(-95, -240, 190, 240);
+        ctx.globalAlpha = h.life;
+      }
+
+      // Massive Ornate Handle
+      ctx.fillStyle = '#475569';
+      ctx.strokeStyle = '#f3d9a4';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(-14, -210, 28, 175, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      // Pommel Gem
+      ctx.fillStyle = h.color;
+      ctx.beginPath();
+      ctx.arc(0, -216, 18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Colossal Hammer Head
+      const headGrad = ctx.createLinearGradient(-115, -45, 115, 55);
+      headGrad.addColorStop(0, '#1e293b');
+      headGrad.addColorStop(0.5, h.color);
+      headGrad.addColorStop(1, '#1e293b');
+      ctx.fillStyle = headGrad;
+      ctx.beginPath();
+      ctx.roundRect(-115, -48, 230, 96, 18);
+      ctx.fill();
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = '#fff4d6';
+      ctx.stroke();
+
+      // Golden End Caps
+      ctx.fillStyle = '#f3d9a4';
+      ctx.fillRect(-122, -42, 16, 84);
+      ctx.fillRect(106, -42, 16, 84);
+
+      // Glowing 4-Point Genshin Star Emblem in Center
+      ctx.fillStyle = '#fff9e6';
+      ctx.beginPath();
+      ctx.moveTo(0, -28);
+      ctx.lineTo(8, -8);
+      ctx.lineTo(28, 0);
+      ctx.lineTo(8, 8);
+      ctx.lineTo(0, 28);
+      ctx.lineTo(-8, 8);
+      ctx.lineTo(-28, 0);
+      ctx.lineTo(-8, -8);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawLightningBolt(x1, y1, x2, y2, color, alpha) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = color;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 16;
+      ctx.lineWidth = 4.5;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      const segs = 7;
+      for (let i = 1; i < segs; i++) {
+        const t = i / segs;
+        const jx = (Math.random() - 0.5) * 26;
+        const jy = (Math.random() - 0.5) * 26;
+        ctx.lineTo(x1 + (x2 - x1) * t + jx, y1 + (y2 - y1) * t + jy);
+      }
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    /* =========================================================================
+       10. MAIN SIMULATION & RENDER LOOP
+    ========================================================================= */
+    const mtnBack = [[0,0.12],[0.1,0.24],[0.18,0.16],[0.28,0.32],[0.36,0.19],[0.48,0.28],[0.58,0.14],[0.7,0.35],[0.8,0.21],[0.91,0.29],[1,0.15]];
+    const mtnMid  = [[0,0.08],[0.14,0.22],[0.22,0.11],[0.34,0.18],[0.46,0.09],[0.6,0.23],[0.72,0.12],[0.85,0.20],[1,0.10]];
+    const mtnFront= [[0,0.05],[0.18,0.11],[0.35,0.04],[0.52,0.09],[0.74,0.03],[0.9,0.10],[1,0.05]];
 
     function lerpColor(cur, target, t) {
       cur[0] += (target[0] - cur[0]) * t;
       cur[1] += (target[1] - cur[1]) * t;
       cur[2] += (target[2] - cur[2]) * t;
     }
-
-    const mtnBack  = [[0,0.12],[0.1,0.24],[0.18,0.16],[0.28,0.32],[0.36,0.19],[0.48,0.28],[0.58,0.14],[0.7,0.35],[0.8,0.21],[0.91,0.29],[1,0.15]];
-    const mtnMid   = [[0,0.08],[0.14,0.22],[0.22,0.11],[0.34,0.18],[0.46,0.09],[0.6,0.23],[0.72,0.12],[0.85,0.20],[1,0.10]];
-    const mtnFront = [[0,0.05],[0.18,0.11],[0.35,0.04],[0.52,0.09],[0.74,0.03],[0.9,0.10],[1,0.05]];
 
     function drawMountainLayer(baseY, peaks, color, parallaxFactor) {
       const offsetX = (smoothX - 0.5) * parallaxFactor;
@@ -2766,238 +3737,287 @@
       ctx.fill();
     }
 
-    function drawLightningBolt(x1, y1, x2, y2, color, alpha) {
-      ctx.save();
-      ctx.globalAlpha = alpha;
-      ctx.strokeStyle = color;
-      ctx.shadowColor = color;
-      ctx.shadowBlur = 16;
-      ctx.lineWidth = 5;
-      ctx.beginPath();
-      ctx.moveTo(x1, y1);
-      const segs = 7;
-      for (let i = 1; i < segs; i++) {
-        const t = i / segs;
-        const jx = (Math.random() - 0.5) * 22;
-        const jy = (Math.random() - 0.5) * 22;
-        ctx.lineTo(x1 + (x2 - x1) * t + jx, y1 + (y2 - y1) * t + jy);
-      }
-      ctx.lineTo(x2, y2);
-      ctx.stroke();
-
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      ctx.restore();
-    }
+    let lastFrameTime = performance.now();
+    let frameCount = 0;
 
     function updateCombat(dt, now) {
-      const minX = 48, maxX = W - 48;
-      const minY = Math.max(96, H * 0.24), maxY = H - 72;
+      if (currentStage !== 'hud' || performanceEnded) return;
 
-      // 1. Player Heavy Charge Lock (1 second)
-      if (player.isCharging) {
-        player.vx *= 0.8;
-        player.vy *= 0.8;
-        if (now - player.chargeStart >= 1000) {
-          unleashHeavyBeam();
-        }
-      } else if (player.dashTimer > 0) {
-        // Active Dash movement + afterimages
-        player.dashTimer -= dt;
-        player.afterimages.push({ x: player.x, y: player.y - player.z, color: getActiveElement().auraColor, life: 0.7 });
+      // 1. Movement Input (WASD + Virtual Joystick Sync)
+      let ix = 0, iy = 0;
+      if (joyState.active) {
+        ix = joyState.dx;
+        iy = joyState.dy;
       } else {
-        const mv = getMoveVector();
-        if (mv.x !== 0 || mv.y !== 0) {
-          player.vx += (mv.x * player.speed - player.vx) * Math.min(1, dt * 14);
-          player.vy += (mv.y * player.speed - player.vy) * Math.min(1, dt * 14);
-          player.faceX = mv.x;
-          player.faceY = mv.y;
-        } else {
-          player.vx *= Math.pow(0.001, dt);
-          player.vy *= Math.pow(0.001, dt);
-        }
+        if (keysPressed.w) iy -= 1;
+        if (keysPressed.s) iy += 1;
+        if (keysPressed.a) ix -= 1;
+        if (keysPressed.d) ix += 1;
+        const mag = Math.hypot(ix, iy);
+        if (mag > 1) { ix /= mag; iy /= mag; }
+        updateJoystickVisual(ix, iy);
       }
 
-      player.x = Math.max(minX, Math.min(maxX, player.x + player.vx * dt));
-      player.y = Math.max(minY, Math.min(maxY, player.y + player.vy * dt));
+      if (player.isCharging) {
+        // Locked in place during 1s heavy beam charge
+        player.vx *= 0.8;
+        player.vy *= 0.8;
+      } else if (player.dashTimer > 0) {
+        player.dashTimer -= dt;
+        player.afterimages.push({ x: player.x, y: player.y - player.z, alpha: 0.9 });
+      } else {
+        player.vx += (ix * player.speed - player.vx) * Math.min(1, dt * 14);
+        player.vy += (iy * player.speed - player.vy) * Math.min(1, dt * 14);
+      }
+
+      if (Math.hypot(ix, iy) > 0.1) {
+        const len = Math.hypot(ix, iy);
+        player.faceX = ix / len;
+        player.faceY = iy / len;
+        if (Math.abs(ix) > Math.abs(iy)) {
+          player.dir = ix < 0 ? 'left' : 'right';
+        } else {
+          player.dir = iy < 0 ? 'up' : 'down';
+        }
+        player.walkCycle += dt;
+      }
+
+      player.x = Math.max(36, Math.min(W - 36, player.x + player.vx * dt));
+      player.y = Math.max(85, Math.min(H - 55, player.y + player.vy * dt));
 
       // Jump gravity
-      if (player.z > 0 || player.vz > 0) {
+      if (player.z > 0 || player.vz !== 0) {
         player.z += player.vz * dt;
-        player.vz -= 1200 * dt;
+        player.vz -= 1150 * dt;
         if (player.z <= 0) {
           player.z = 0;
           player.vz = 0;
         }
       }
 
-      // Update minimap arrow to match facing direction
-      const faceDeg = Math.atan2(player.faceY, player.faceX) * (180 / Math.PI) + 90;
-      minimapArrow.style.transform = `rotate(${faceDeg}deg)`;
-
-      // Afterimages decay
+      if (player.hurtFlash > 0) player.hurtFlash -= dt;
       for (let i = player.afterimages.length - 1; i >= 0; i--) {
-        player.afterimages[i].life -= dt * 3.2;
-        if (player.afterimages[i].life <= 0) player.afterimages.splice(i, 1);
+        player.afterimages[i].alpha -= dt * 4.5;
+        if (player.afterimages[i].alpha <= 0) player.afterimages.splice(i, 1);
       }
 
-      // 2. Giant Birthday Cake Boss Physics & Electro-Charged Ticks
-      if (cake.active && !cake.defeated) {
-        // Process Electro-Charged 40 dmg ticks every 0.5s
-        for (let i = cake.ecTicks.length - 1; i >= 0; i--) {
-          if (now >= cake.ecTicks[i]) {
-            cake.ecTicks.splice(i, 1);
-            cake.hp = Math.max(0, cake.hp - 40);
-            cake.hitFlash = 0.8;
-            spawnFloatingText(cake.x, cake.y - 22, '40', '#d8b4fe', 18, true);
-            drawLightningBolt(cake.x - 28, cake.y - 36, cake.x + 28, cake.y + 24, '#c084fc', 0.9);
-            updateBossUI();
-            if (cake.hp <= 0) {
-              damageCake(0, null, false, 0); // triggers defeat
-            }
-          }
+      // 2. Green +500 HP Restore Pickup (Spawns every 25s)
+      if (!healPickup.active && now >= healPickup.nextSpawnAt) {
+        healPickup.active = true;
+        healPickup.x = Math.max(90, Math.min(W - 90, W * (0.2 + Math.random() * 0.6)));
+        healPickup.y = Math.max(130, Math.min(H - 110, H * (0.28 + Math.random() * 0.45)));
+        spawnBurst(healPickup.x, healPickup.y, 16, 1.0, '#4ade80');
+      }
+      if (healPickup.active) {
+        healPickup.bob += dt * 4;
+        if (Math.hypot(player.x - healPickup.x, player.y - healPickup.y) < 38) {
+          healPickup.active = false;
+          healPickup.nextSpawnAt = now + 25000;
+          player.hp = Math.min(player.maxHp, player.hp + 500);
+          updatePlayerHpUI();
+          spawnFloatText(player.x, player.y - 45, '+500 HP', '#4ade80', 20);
+          spawnBurst(player.x, player.y, 20, 1.1, '#4ade80');
+          playChime(920, 0.2, 'triangle');
         }
+      }
 
+      // 3. Crystallize Shards Pickup
+      for (let i = crystalShards.length - 1; i >= 0; i--) {
+        const s = crystalShards[i];
+        s.life -= dt;
+        if (s.life <= 0) { crystalShards.splice(i, 1); continue; }
+        if (Math.hypot(player.x - s.x, player.y - s.y) < 36) {
+          player.shield = 100;
+          player.shieldColor = s.color;
+          updateShieldUI();
+          spawnFloatText(player.x, player.y - 46, 'SHIELD +100', s.color, 16);
+          playChime(780, 0.14);
+          crystalShards.splice(i, 1);
+        }
+      }
+
+      // 4. Cake Boss Physics, Electro-Charged Ticks & Boss Attacks
+      if (cake.active && !cake.defeated) {
         if (cake.dropping) {
-          cake.vy += 1550 * dt;
+          cake.vy += 1750 * dt;
           cake.y += cake.vy * dt;
-          const landY = H * 0.62;
-          if (cake.y >= landY) {
-            cake.y = landY;
-            cake.vy = -cake.vy * 0.42;
+          if (cake.y >= H * 0.52) {
+            cake.y = H * 0.52;
+            cake.vy = -210;
+            cake.dropping = false;
             cake.squashX = 1.32;
             cake.squashY = 0.72;
-            activeExplosions.push({ x: cake.x, y: cake.y + 30, r: 15, maxR: 120, color: '#f3d9a4', life: 0.9 });
-            playChime(180, 0.25, 'triangle');
-            if (Math.abs(cake.vy) < 120) {
-              cake.vy = 0;
-              cake.dropping = false;
-            }
+            screenShake = 11;
+            spawnBurst(cake.x, cake.y + cake.radius * 0.6, 30, 1.5, '#f3d9a4');
+            playChime(280, 0.25, 'triangle');
           }
         } else {
           const isTased = now < cake.tasedUntil;
-          if (isTased) {
-            // Cannot move or attack properly while tased
-            cake.vx *= 0.82;
-            cake.vy *= 0.82;
-            updateBossUI();
-          } else {
-            // Gentle playful bounce hop every ~2.6s when idle
-            cake.hopTimer -= dt;
-            if (cake.hopTimer <= 0) {
-              cake.hopTimer = 2.4 + Math.random() * 1.4;
-              const dx = player.x - cake.x;
-              const dy = player.y - cake.y;
-              const d = Math.hypot(dx, dy) || 1;
-              cake.vx += (dx / d) * 140;
-              cake.vy += (dy / d) * 110;
-              cake.squashX = 0.86;
-              cake.squashY = 1.18;
-            }
 
+          // Electro-Charged DoT ticks (40 dmg every 0.5s for 2s)
+          for (let i = cake.ecTicks.length - 1; i >= 0; i--) {
+            if (now >= cake.ecTicks[i]) {
+              cake.ecTicks.splice(i, 1);
+              cake.hp = Math.max(0, cake.hp - 40);
+              cake.hitFlash = 0.12;
+              spawnFloatText(cake.x, cake.y - cake.radius * 0.4, '40 ⚡', '#c084fc', 17);
+              updateBossUI();
+              if (cake.hp <= 0) { onCakeDefeated(); break; }
+            }
+          }
+
+          if (!cake.defeated) {
+            // Bounce movement across the screen
             cake.x += cake.vx * dt;
             cake.y += cake.vy * dt;
             cake.vx *= Math.pow(0.28, dt);
             cake.vy *= Math.pow(0.28, dt);
 
-            // Bounce cleanly off arena walls
-            const padX = cake.radius + 24;
-            const padTop = Math.max(110, H * 0.22);
-            const padBot = H - 86;
-            if (cake.x < padX) { cake.x = padX; cake.vx = Math.abs(cake.vx) * 0.88; cake.squashX = 0.78; cake.squashY = 1.2; }
-            if (cake.x > W - padX) { cake.x = W - padX; cake.vx = -Math.abs(cake.vx) * 0.88; cake.squashX = 0.78; cake.squashY = 1.2; }
-            if (cake.y < padTop) { cake.y = padTop; cake.vy = Math.abs(cake.vy) * 0.88; cake.squashX = 1.2; cake.squashY = 0.78; }
-            if (cake.y > padBot) { cake.y = padBot; cake.vy = -Math.abs(cake.vy) * 0.88; cake.squashX = 1.2; cake.squashY = 0.78; }
-          }
+            // Screen wall bounces
+            const padX = cake.radius + 16;
+            const padTop = Math.max(100, cake.radius + 20);
+            const padBot = cake.radius + 54;
+            if (cake.x < padX) { cake.x = padX; cake.vx = Math.abs(cake.vx) * 0.85 + 90; cake.squashX = 0.82; cake.squashY = 1.18; }
+            if (cake.x > W - padX) { cake.x = W - padX; cake.vx = -Math.abs(cake.vx) * 0.85 - 90; cake.squashX = 0.82; cake.squashY = 1.18; }
+            if (cake.y < padTop) { cake.y = padTop; cake.vy = Math.abs(cake.vy) * 0.85 + 80; cake.squashX = 1.18; cake.squashY = 0.82; }
+            if (cake.y > H - padBot) { cake.y = H - padBot; cake.vy = -Math.abs(cake.vy) * 0.85 - 80; cake.squashX = 1.18; cake.squashY = 0.82; }
 
-          // Cake collision against player (tests Crystallize 100-dmg shield!)
-          if (now >= player.invulnUntil && !isTased && player.z < 26) {
-            const distP = Math.hypot(cake.x - player.x, cake.y - player.y);
-            if (distP < cake.radius + player.radius - 6) {
-              player.invulnUntil = now + 900;
-              const ang = Math.atan2(player.y - cake.y, player.x - cake.x);
-              player.vx += Math.cos(ang) * 320;
-              player.vy += Math.sin(ang) * 240;
-              if (player.shield > 0) {
-                const absorbed = Math.min(player.shield, 35);
-                player.shield = Math.max(0, player.shield - absorbed);
-                updateShieldUI();
-                spawnFloatingText(player.x, player.y - 34, `Shield -${absorbed}`, '#f3d9a4', 13, true);
-              } else {
-                spawnFloatingText(player.x, player.y - 34, 'Bonk!', '#fca5a5', 14, true);
+            // Playful hop + Boss Attack AI (pauses while Tased)
+            if (!isTased) {
+              cake.hopTimer -= dt;
+              if (cake.hopTimer <= 0) {
+                cake.hopTimer = 1.9 + Math.random() * 1.4;
+                const ang = Math.atan2(player.y - cake.y, player.x - cake.x) + (Math.random() - 0.5) * 1.1;
+                cake.vx += Math.cos(ang) * 210;
+                cake.vy += Math.sin(ang) * 210;
+                cake.squashX = 0.88;
+                cake.squashY = 1.16;
+              }
+
+              const def = CAKE_BOSSES[cake.bossIndex];
+              if (def.canAttack) {
+                // Regular Light Attacks
+                cake.regAttackTimer -= dt;
+                if (cake.regAttackTimer <= 0) {
+                  cake.regAttackTimer = def.regInterval;
+                  const baseAng = Math.atan2(player.y - cake.y, player.x - cake.x);
+                  const spread = cake.bossIndex === 4 ? [-0.28, 0, 0.28] : [0];
+                  for (const off of spread) {
+                    bossProjectiles.push({
+                      x: cake.x, y: cake.y,
+                      vx: Math.cos(baseAng + off) * (cake.bossIndex === 4 ? 330 : 265),
+                      vy: Math.sin(baseAng + off) * (cake.bossIndex === 4 ? 330 : 265),
+                      r: 11, dmg: def.regDmg, color: def.accent, life: 4.5
+                    });
+                  }
+                }
+
+                // Telegraphed 200-dmg Special Attacks
+                cake.specialTimer -= dt;
+                if (cake.specialTimer <= 0) {
+                  cake.specialTimer = def.specialInterval;
+                  spawnBossSpecial(def);
+                }
               }
             }
           }
         }
 
-        cake.squashX += (1 - cake.squashX) * Math.min(1, dt * 10);
-        cake.squashY += (1 - cake.squashY) * Math.min(1, dt * 10);
-        cake.hitFlash = Math.max(0, cake.hitFlash - dt * 5);
+        cake.squashX += (1 - cake.squashX) * Math.min(1, dt * 9);
+        cake.squashY += (1 - cake.squashY) * Math.min(1, dt * 9);
+        if (cake.hitFlash > 0) cake.hitFlash -= dt;
+        updateBossUI();
       }
 
-      // 3. Crystallize Shards (Pick up by moving over them)
-      for (let i = crystalShards.length - 1; i >= 0; i--) {
-        const sh = crystalShards[i];
-        sh.bob += dt * 4;
-        sh.life -= dt;
-        const d = Math.hypot(player.x - sh.x, player.y - sh.y);
-        if (d < player.radius + 26) {
-          player.shield = 100;
-          player.shieldColor = sh.color;
-          updateShieldUI();
-          spawnFloatingText(player.x, player.y - 40, 'Shield +100', sh.color, 15, true);
-          spawnBurst(player.x, player.y, 14, 1);
-          playChime(880, 0.16, 'triangle');
-          crystalShards.splice(i, 1);
+      // 5. Boss Regular Projectiles
+      for (let i = bossProjectiles.length - 1; i >= 0; i--) {
+        const bp = bossProjectiles[i];
+        bp.x += bp.vx * dt;
+        bp.y += bp.vy * dt;
+        bp.life -= dt;
+        if (bp.life <= 0 || bp.x < -30 || bp.x > W + 30 || bp.y < -30 || bp.y > H + 30) {
+          bossProjectiles.splice(i, 1);
           continue;
         }
-        if (sh.life <= 0) crystalShards.splice(i, 1);
+        if (player.z < 28 && Math.hypot(bp.x - player.x, bp.y - player.y) < bp.r + player.radius * 0.75) {
+          applyDamageToPlayer(bp.dmg);
+          spawnBurst(bp.x, bp.y, 10, 0.8, bp.color);
+          bossProjectiles.splice(i, 1);
+        }
       }
 
-      // 4. Flying Orbs (E-Skill)
-      for (let i = activeOrbs.length - 1; i >= 0; i--) {
-        const orb = activeOrbs[i];
-        orb.life -= dt;
-        if (!orb.struck && now >= orb.strikeAt) {
-          orb.struck = true;
-          const tx = (cake.active && !cake.defeated) ? cake.x : player.x + player.faceX * 220;
-          const ty = (cake.active && !cake.defeated) ? cake.y : player.y;
-          activeBeams.push({ x1: orb.x, y1: orb.y, x2: tx, y2: ty, color: orb.color, life: 1 });
-          playChime(960, 0.14, 'square');
-          if (cake.active && !cake.defeated) {
-            damageCake(50, orb.elemId, true, 0.85);
-            spawnBurst(cake.x, cake.y, 12, 1);
+      // 6. Boss Telegraphed 200-dmg Special Hazards (Dodgeable via Dash, Jump, or Running)
+      for (let i = bossHazards.length - 1; i >= 0; i--) {
+        const hz = bossHazards[i];
+        hz.elapsed += dt;
+        if (!hz.triggered && hz.elapsed >= hz.warnTime) {
+          hz.triggered = true;
+          screenShake = Math.max(screenShake, 8);
+          playChime(240, 0.22, 'sawtooth');
+          if (hz.kind === 'circle') {
+            spawnBurst(hz.x, hz.y, 24, 1.4, hz.color);
+            if (player.z < 36 && Math.hypot(player.x - hz.x, player.y - hz.y) <= hz.r) {
+              applyDamageToPlayer(200);
+            }
+          } else if (hz.kind === 'ring') {
+            if (player.z < 34) {
+              const d = Math.hypot(player.x - hz.x, player.y - hz.y);
+              if (d <= hz.r && d >= hz.innerR) applyDamageToPlayer(200);
+            }
+          } else if (hz.kind === 'beam') {
+            const hitH = Math.abs(player.y - hz.y) < hz.halfW;
+            const hitV = Math.abs(player.x - hz.x) < hz.halfW;
+            if (player.z < 36 && (hitH || hitV)) applyDamageToPlayer(200);
           }
         }
-        if (orb.life <= 0) activeOrbs.splice(i, 1);
+        if (hz.elapsed >= hz.warnTime + 0.45) {
+          bossHazards.splice(i, 1);
+        }
       }
 
-      // 5. Giant Hammer (Q-Burst)
+      // 7. E-Skill Flying Orbs
+      for (let i = activeOrbs.length - 1; i >= 0; i--) {
+        const o = activeOrbs[i];
+        if (!o.struck && now >= o.strikeAt) {
+          o.struck = true;
+          const tx = (cake.active && !cake.defeated) ? cake.x : player.x + player.faceX * 220;
+          const ty = (cake.active && !cake.defeated) ? cake.y : player.y + player.faceY * 220;
+          activeBeams.push({ x1: o.x, y1: o.y, x2: tx, y2: ty, color: o.color, life: 1 });
+          playChime(920, 0.12, 'square');
+          if (cake.active && !cake.defeated) {
+            dealDamageToCake(50, o.element, true, 140);
+          }
+        }
+        if (o.struck) o.life -= dt * 2.5;
+        if (o.life <= 0) activeOrbs.splice(i, 1);
+      }
+
+      // 8. Q-Burst 3x Giant Hammer
       for (let i = activeHammers.length - 1; i >= 0; i--) {
-        const hm = activeHammers[i];
-        if (!hm.impacted) {
-          hm.vy += 3200 * dt;
-          hm.y += hm.vy * dt;
-          if (hm.y >= hm.targetY) {
-            hm.y = hm.targetY;
-            hm.impacted = true;
-            activeExplosions.push({ x: hm.x, y: hm.y, r: 22, maxR: 175, color: hm.color, life: 1 });
-            spawnBurst(hm.x, hm.y, 34, 1.6);
+        const h = activeHammers[i];
+        if (!h.impacted) {
+          h.y += h.vy * dt;
+          if (h.y >= h.targetY) {
+            h.y = h.targetY;
+            h.impacted = true;
+            screenShake = 18;
+            activeExplosions.push({ x: h.x, y: h.y, r: 24, maxR: 260, color: h.color, life: 1 });
+            activeExplosions.push({ x: h.x, y: h.y, r: 10, maxR: 185, color: '#fff4d6', life: 1 });
+            spawnBurst(h.x, h.y, 48, 2.2, h.color);
             playChime(140, 0.35, 'sawtooth');
             if (cake.active && !cake.defeated) {
-              damageCake(400, hm.elemId, true, 1.9);
+              dealDamageToCake(400, h.element, true, 360);
             }
           }
         } else {
-          hm.life -= dt * 2.2;
-          if (hm.life <= 0) activeHammers.splice(i, 1);
+          h.life -= dt * 1.4;
+          if (h.life <= 0) activeHammers.splice(i, 1);
         }
       }
 
-      // 6. Beams, Slashes, Explosions, Floating Texts
+      // 9. VFX Decay
       for (let i = activeBeams.length - 1; i >= 0; i--) {
-        activeBeams[i].life -= dt * 3.8;
+        activeBeams[i].life -= dt * 3.4;
         if (activeBeams[i].life <= 0) activeBeams.splice(i, 1);
       }
       for (let i = activeSlashes.length - 1; i >= 0; i--) {
@@ -3006,310 +4026,304 @@
       }
       for (let i = activeExplosions.length - 1; i >= 0; i--) {
         const ex = activeExplosions[i];
-        ex.r += (ex.maxR - ex.r) * Math.min(1, dt * 11);
-        ex.life -= dt * 2.4;
+        ex.r += (ex.maxR - ex.r) * Math.min(1, dt * 8);
+        ex.life -= dt * 2.2;
         if (ex.life <= 0) activeExplosions.splice(i, 1);
       }
       for (let i = floatingTexts.length - 1; i >= 0; i--) {
         const ft = floatingTexts[i];
         ft.y += ft.vy;
-        ft.life -= ft.decay;
+        ft.life -= dt * 1.1;
         if (ft.life <= 0) floatingTexts.splice(i, 1);
       }
+
+      if (screenShake > 0) screenShake = Math.max(0, screenShake - dt * 35);
+      updateMinimapRadar();
     }
 
-    function drawCakeBoss(now) {
-      if (!cake.active || cake.defeated) return;
-      const isTased = now < cake.tasedUntil;
-      const jitterX = isTased ? (Math.random() - 0.5) * 10 : 0;
-      const jitterY = isTased ? (Math.random() - 0.5) * 8 : 0;
-      const cx = cake.x + jitterX;
-      const cy = cake.y + jitterY;
-
-      ctx.save();
-      // Ground shadow
-      ctx.fillStyle = 'rgba(0,0,0,0.42)';
-      ctx.beginPath();
-      ctx.ellipse(cake.x, cake.y + 44, 54 * cake.squashX, 14, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.translate(cx, cy);
-      ctx.scale(cake.squashX, cake.squashY);
-
-      // Active Aura Glow behind cake
-      if (cake.aura) {
-        const auraTheme = THEMES.find((t) => t.id === cake.aura);
-        if (auraTheme) {
-          const g = ctx.createRadialGradient(0, 0, 12, 0, 0, 74);
-          g.addColorStop(0, `${auraTheme.auraColor}66`);
-          g.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.fillStyle = g;
-          ctx.beginPath();
-          ctx.arc(0, 0, 74, 0, Math.PI * 2);
-          ctx.fill();
+    function spawnBossSpecial(def) {
+      if (def.specialType === 'mortars') {
+        for (let i = 0; i < 3; i++) {
+          bossHazards.push({
+            kind: 'circle',
+            x: Math.max(80, Math.min(W - 80, player.x + (i === 0 ? 0 : (Math.random() - 0.5) * 260))),
+            y: Math.max(120, Math.min(H - 90, player.y + (i === 0 ? 0 : (Math.random() - 0.5) * 200))),
+            r: 78, warnTime: 1.35, elapsed: 0, triggered: false, color: '#fb7185'
+          });
+        }
+      } else if (def.specialType === 'shockwave') {
+        bossHazards.push({
+          kind: 'ring', x: cake.x, y: cake.y, innerR: cake.radius * 0.65, r: cake.radius + 175,
+          warnTime: 1.35, elapsed: 0, triggered: false, color: '#4ade80'
+        });
+      } else if (def.specialType === 'crossbeam') {
+        bossHazards.push({
+          kind: 'beam', x: cake.x, y: cake.y, halfW: 36,
+          warnTime: 1.4, elapsed: 0, triggered: false, color: '#c084fc'
+        });
+      } else if (def.specialType === 'cataclysm') {
+        bossHazards.push({
+          kind: 'beam', x: cake.x, y: cake.y, halfW: 34,
+          warnTime: 1.45, elapsed: 0, triggered: false, color: '#facc15'
+        });
+        for (let i = 0; i < 4; i++) {
+          bossHazards.push({
+            kind: 'circle',
+            x: Math.max(80, Math.min(W - 80, player.x + (Math.random() - 0.5) * 320)),
+            y: Math.max(120, Math.min(H - 90, player.y + (Math.random() - 0.5) * 240)),
+            r: 72, warnTime: 1.45, elapsed: 0, triggered: false, color: '#f59e0b'
+          });
         }
       }
-
-      // Golden Platter
-      ctx.fillStyle = '#d3bc8e';
-      ctx.beginPath();
-      ctx.ellipse(0, 38, 56, 12, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Bottom Tier (Rich Sponge + Berry Filling)
-      ctx.fillStyle = cake.hitFlash > 0.3 ? '#ffffff' : '#f7d8b5';
-      ctx.beginPath();
-      ctx.roundRect(-46, 4, 92, 34, 8);
-      ctx.fill();
-      ctx.fillStyle = '#f472b6';
-      ctx.fillRect(-46, 18, 92, 6);
-
-      // Frosting Drips on Bottom Tier
-      ctx.fillStyle = '#fff5f7';
-      ctx.beginPath();
-      ctx.roundRect(-48, 0, 96, 12, 6);
-      ctx.fill();
-      for (let i = -38; i <= 38; i += 19) {
-        ctx.beginPath();
-        ctx.arc(i, 12, 7, 0, Math.PI);
-        ctx.fill();
-      }
-
-      // Top Tier
-      ctx.fillStyle = cake.hitFlash > 0.3 ? '#ffffff' : '#ffe4c4';
-      ctx.beginPath();
-      ctx.roundRect(-32, -26, 64, 28, 7);
-      ctx.fill();
-      ctx.fillStyle = '#fff5f7';
-      ctx.beginPath();
-      ctx.roundRect(-34, -30, 68, 10, 5);
-      ctx.fill();
-
-      // Strawberries
-      ctx.fillStyle = '#ef4444';
-      [-20, 0, 20].forEach((sx) => {
-        ctx.beginPath();
-        ctx.arc(sx, -32, 5.5, 0, Math.PI * 2);
-        ctx.fill();
-      });
-
-      // 3 Glowing Birthday Candles
-      [-14, 0, 14].forEach((kx, idx) => {
-        ctx.fillStyle = idx === 1 ? '#fbbf24' : '#93c5fd';
-        ctx.fillRect(kx - 2.5, -50, 5, 20);
-        const flicker = Math.sin(now * 0.015 + idx) * 2;
-        ctx.fillStyle = '#fde047';
-        ctx.beginPath();
-        ctx.ellipse(kx, -55 + flicker * 0.4, 3.5, 6, 0, 0, Math.PI * 2);
-        ctx.fill();
-      });
-
-      // Cute Boss Eyes (angry or dizzy when tased)
-      ctx.fillStyle = '#1f1626';
-      if (isTased) {
-        ctx.strokeStyle = '#d8b4fe';
-        ctx.lineWidth = 2;
-        [-12, 12].forEach((ex) => {
-          ctx.beginPath();
-          ctx.moveTo(ex - 4, -14); ctx.lineTo(ex + 4, -6);
-          ctx.moveTo(ex + 4, -14); ctx.lineTo(ex - 4, -6);
-          ctx.stroke();
-        });
-      } else {
-        ctx.beginPath();
-        ctx.arc(-11, -11, 3.2, 0, Math.PI * 2);
-        ctx.arc(11, -11, 3.2, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.restore();
-
-      if (isTased && Math.random() < 0.35) {
-        drawLightningBolt(cx - 42, cy - 35, cx + 42, cy + 25, '#d8b4fe', 0.75);
-      }
     }
 
-    function drawPlayerCharacter(now) {
-      const elem = getActiveElement();
-      const px = player.x;
-      const py = player.y - player.z;
+    function animate(now) {
+      if (performanceEnded) return; // Fully halts the game loop after "End the Performance"
+      requestAnimationFrame(animate);
 
-      // Dash Afterimages
-      for (const img of player.afterimages) {
-        ctx.save();
-        ctx.globalAlpha = img.life * 0.45;
-        ctx.fillStyle = img.color;
-        ctx.beginPath();
-        ctx.arc(img.x, img.y, 18, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
+      const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+      lastFrameTime = now;
+      frameCount++;
+
+      drawSplashCanvas();
+      drawCelestiaCanvas(now);
+
+      if (currentStage !== 'hud') return;
+
+      updateCombat(dt, now);
 
       ctx.save();
-      // Ground shadow
-      const shadowScale = Math.max(0.45, 1 - player.z / 180);
-      ctx.fillStyle = 'rgba(0,0,0,0.45)';
-      ctx.beginPath();
-      ctx.ellipse(player.x, player.y + 18, 18 * shadowScale, 7 * shadowScale, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 1-Second Heavy Charge Progress Ring
-      if (player.isCharging) {
-        const prog = Math.min(1, (now - player.chargeStart) / 1000);
-        ctx.strokeStyle = elem.auraColor;
-        ctx.lineWidth = 3.5;
-        ctx.beginPath();
-        ctx.arc(px, py, 32, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * prog);
-        ctx.stroke();
+      if (screenShake > 0.2) {
+        ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
       }
 
-      // Crystallize Shield Dome
-      if (player.shield > 0) {
-        ctx.strokeStyle = player.shieldColor;
-        ctx.fillStyle = `${player.shieldColor}22`;
-        ctx.lineWidth = 2.2;
+      // Sky Gradient
+      smoothX += (pointerX - smoothX) * 0.06;
+      smoothY += (pointerY - smoothY) * 0.06;
+      const targetTheme = THEMES[activeSlot];
+      lerpColor(currentSky.top, targetTheme.skyTop, 0.04);
+      lerpColor(currentSky.mid, targetTheme.skyMid, 0.04);
+      lerpColor(currentSky.bot, targetTheme.skyBot, 0.04);
+
+      const grad = ctx.createLinearGradient(0, 0, 0, H);
+      grad.addColorStop(0, `rgb(${currentSky.top.map(Math.round).join(',')})`);
+      grad.addColorStop(0.55, `rgb(${currentSky.mid.map(Math.round).join(',')})`);
+      grad.addColorStop(1, `rgb(${currentSky.bot.map(Math.round).join(',')})`);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Stars & Shooting Stars
+      for (const s of stars) {
+        s.phase += s.speed;
+        const alpha = 0.35 + Math.sin(s.phase) * 0.45;
+        ctx.fillStyle = `rgba(255, 250, 235, ${Math.max(0.08, alpha)})`;
         ctx.beginPath();
-        ctx.arc(px, py - 2, 30, 0, Math.PI * 2);
+        ctx.arc(s.x * W - (smoothX - 0.5) * 14, s.y * H - (smoothY - 0.5) * 8, s.r, 0, Math.PI * 2);
         ctx.fill();
+      }
+      if (frameCount % 240 === 0 && Math.random() < 0.7) spawnShootingStar();
+      for (let i = shootingStars.length - 1; i >= 0; i--) {
+        const st = shootingStars[i];
+        st.x += st.vx; st.y += st.vy; st.life -= 0.025;
+        if (st.life <= 0) { shootingStars.splice(i, 1); continue; }
+        ctx.strokeStyle = `rgba(243, 217, 164, ${st.life})`;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(st.x, st.y);
+        ctx.lineTo(st.x - st.vx * 4, st.y - st.vy * 4);
         ctx.stroke();
       }
 
-      // Traveler Cloak / Body
-      ctx.fillStyle = '#1e2436';
-      ctx.beginPath();
-      ctx.moveTo(px - 14, py + 16);
-      ctx.quadraticCurveTo(px, py - 10, px + 14, py + 16);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = elem.auraColor;
-      ctx.lineWidth = 2;
-      ctx.stroke();
+      // Mountains
+      drawMountainLayer(0.84, mtnBack, targetTheme.mtn3, 18);
+      drawMountainLayer(0.90, mtnMid, targetTheme.mtn2, 34);
+      drawMountainLayer(0.97, mtnFront, targetTheme.mtn1, 52);
 
-      // Head
-      ctx.fillStyle = '#fde6d2';
-      ctx.beginPath();
-      ctx.arc(px, py - 10, 12, 0, Math.PI * 2);
-      ctx.fill();
+      // Fireflies
+      for (const f of fireflies) {
+        f.phase += 0.03;
+        f.x += f.vx + Math.sin(f.phase) * 0.25;
+        f.y += f.vy;
+        if (f.y < -10) { f.y = H + 10; f.x = Math.random() * W; }
+        if (f.x < -10) f.x = W + 10;
+        if (f.x > W + 10) f.x = -10;
+        ctx.fillStyle = targetTheme.particle;
+        ctx.globalAlpha = f.alpha * (0.65 + Math.sin(f.phase) * 0.35);
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
 
-      // Hair & Golden Hairpin
-      ctx.fillStyle = '#f3d9a4';
-      ctx.beginPath();
-      ctx.arc(px, py - 13, 12.5, Math.PI, 0);
-      ctx.fill();
-
-      // Eyes facing direction
-      const eyeOffset = player.faceX >= 0 ? 3 : -3;
-      ctx.fillStyle = '#1e2436';
-      ctx.beginPath();
-      ctx.arc(px + eyeOffset - 3, py - 9, 1.8, 0, Math.PI * 2);
-      ctx.arc(px + eyeOffset + 3, py - 9, 1.8, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Floating Elemental Vision Orb beside character
-      const orbX = px - player.faceX * 24;
-      const orbY = py - 16 + Math.sin(now * 0.006) * 4;
-      ctx.fillStyle = elem.auraColor;
-      ctx.shadowColor = elem.auraColor;
-      ctx.shadowBlur = 12;
-      ctx.beginPath();
-      ctx.arc(orbX, orbY, 5.5, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.restore();
-    }
-
-    function drawCombatEffects() {
-      // Crystallize pickup shards
-      for (const sh of crystalShards) {
-        const sy = sh.y + Math.sin(sh.bob) * 5;
+      // Telegraphed 200-dmg Boss Special Hazards (Ground layer)
+      for (const hz of bossHazards) {
+        const pct = Math.min(1, hz.elapsed / hz.warnTime);
         ctx.save();
-        ctx.fillStyle = sh.color;
-        ctx.shadowColor = sh.color;
-        ctx.shadowBlur = 14;
-        ctx.beginPath();
-        ctx.moveTo(sh.x, sy - 13);
-        ctx.lineTo(sh.x + 9, sy);
-        ctx.lineTo(sh.x, sy + 13);
-        ctx.lineTo(sh.x - 9, sy);
-        ctx.closePath();
-        ctx.fill();
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
+        if (hz.kind === 'circle') {
+          ctx.strokeStyle = hz.triggered ? '#ffffff' : 'rgba(239, 68, 68, 0.9)';
+          ctx.lineWidth = hz.triggered ? 5 : 2.5;
+          ctx.fillStyle = hz.triggered ? `${hz.color}88` : `rgba(239, 68, 68, ${0.14 + pct * 0.22})`;
+          ctx.beginPath();
+          ctx.arc(hz.x, hz.y, hz.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          if (!hz.triggered) {
+            ctx.fillStyle = 'rgba(239, 68, 68, 0.32)';
+            ctx.beginPath();
+            ctx.arc(hz.x, hz.y, hz.r * pct, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else if (hz.kind === 'ring') {
+          ctx.strokeStyle = hz.triggered ? '#ffffff' : '#ef4444';
+          ctx.lineWidth = hz.triggered ? 6 : 3;
+          ctx.fillStyle = hz.triggered ? `${hz.color}77` : `rgba(239, 68, 68, ${0.14 + pct * 0.22})`;
+          ctx.beginPath();
+          ctx.arc(hz.x, hz.y, hz.r, 0, Math.PI * 2);
+          ctx.arc(hz.x, hz.y, hz.innerR, 0, Math.PI * 2, true);
+          ctx.fill();
+          ctx.stroke();
+        } else if (hz.kind === 'beam') {
+          ctx.fillStyle = hz.triggered ? `${hz.color}aa` : `rgba(239, 68, 68, ${0.15 + pct * 0.25})`;
+          ctx.fillRect(0, hz.y - hz.halfW, W, hz.halfW * 2);
+          ctx.fillRect(hz.x - hz.halfW, 0, hz.halfW * 2, H);
+          ctx.strokeStyle = hz.triggered ? '#ffffff' : '#ef4444';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(0, hz.y - hz.halfW, W, hz.halfW * 2);
+          ctx.strokeRect(hz.x - hz.halfW, 0, hz.halfW * 2, H);
+        }
         ctx.restore();
       }
 
-      // E-Skill Flying Orbs
-      for (const orb of activeOrbs) {
+      // Green +500 HP Restore Bar Pickup
+      if (healPickup.active) {
+        const hy = healPickup.y + Math.sin(healPickup.bob) * 5;
         ctx.save();
-        ctx.fillStyle = orb.color;
-        ctx.shadowColor = orb.color;
-        ctx.shadowBlur = 16;
+        ctx.shadowColor = '#4ade80';
+        ctx.shadowBlur = 18;
+        ctx.fillStyle = 'rgba(20, 83, 45, 0.85)';
+        ctx.strokeStyle = '#4ade80';
+        ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(orb.x, orb.y, 9, 0, Math.PI * 2);
+        ctx.roundRect(healPickup.x - 24, hy - 12, 48, 24, 12);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#dcfce7';
+        ctx.font = '700 10px Plus Jakarta Sans, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('+500 HP', healPickup.x, hy + 3.5);
+        ctx.restore();
+      }
+
+      // Crystallize Shards
+      for (const s of crystalShards) {
+        ctx.save();
+        ctx.translate(s.x, s.y + Math.sin(now * 0.006) * 4);
+        ctx.shadowColor = s.color;
+        ctx.shadowBlur = 14;
+        ctx.fillStyle = s.color;
+        ctx.beginPath();
+        ctx.moveTo(0, -13); ctx.lineTo(10, 0); ctx.lineTo(0, 13); ctx.lineTo(-10, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Draw Cake Boss & Player (Depth sorted by Y)
+      if (cake.y < player.y) {
+        drawCakeBoss(now);
+        drawPlayer(now);
+      } else {
+        drawPlayer(now);
+        drawCakeBoss(now);
+      }
+
+      // Boss Regular Projectiles
+      for (const bp of bossProjectiles) {
+        ctx.save();
+        ctx.shadowColor = bp.color;
+        ctx.shadowBlur = 12;
+        ctx.fillStyle = bp.color;
+        ctx.beginPath();
+        ctx.arc(bp.x, bp.y, bp.r, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = '#ffffff';
         ctx.beginPath();
-        ctx.arc(orb.x, orb.y, 4, 0, Math.PI * 2);
+        ctx.arc(bp.x, bp.y, bp.r * 0.45, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }
 
-      // Lightning Beams (E-Skill & Heavy Beam)
+      // E-Skill Orbs
+      for (const o of activeOrbs) {
+        ctx.save();
+        ctx.globalAlpha = o.life;
+        ctx.shadowColor = o.color;
+        ctx.shadowBlur = 18;
+        ctx.fillStyle = o.color;
+        ctx.beginPath();
+        ctx.arc(o.x, o.y, 11, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(o.x, o.y, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Lightning Beams
       for (const b of activeBeams) {
         drawLightningBolt(b.x1, b.y1, b.x2, b.y2, b.color, b.life);
       }
 
-      // Basic Attack Slash Arcs
+      // 3x Giant Hammer
+      for (const h of activeHammers) {
+        drawGiantHammer(h);
+      }
+
+      // Basic Attack Slashes
       for (const sl of activeSlashes) {
         ctx.save();
         ctx.globalAlpha = sl.life;
         ctx.strokeStyle = sl.color;
-        ctx.lineWidth = 5;
-        ctx.lineCap = 'round';
+        ctx.lineWidth = 4;
         ctx.beginPath();
-        ctx.arc(sl.x, sl.y, sl.radius, sl.angle - 0.85, sl.angle + 0.85);
+        ctx.arc(sl.x, sl.y, sl.radius, sl.angle - 0.9, sl.angle + 0.9);
         ctx.stroke();
         ctx.restore();
       }
 
-      // Q-Burst Giant Elemental Hammer
-      for (const hm of activeHammers) {
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, hm.life);
-        ctx.translate(hm.x, hm.y);
-        ctx.shadowColor = hm.color;
-        ctx.shadowBlur = 24;
-        // Handle
-        ctx.fillStyle = '#d3bc8e';
-        ctx.fillRect(-7, -110, 14, 95);
-        // Giant Hammer Head
-        ctx.fillStyle = hm.color;
-        ctx.strokeStyle = '#fff5dc';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.roundRect(-56, -24, 112, 48, 12);
-        ctx.fill();
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      // Explosions / Impact Shockwaves
+      // Explosion Rings
       for (const ex of activeExplosions) {
         ctx.save();
-        ctx.globalAlpha = Math.max(0, ex.life);
+        ctx.globalAlpha = ex.life;
         ctx.strokeStyle = ex.color;
-        ctx.lineWidth = 4;
+        ctx.lineWidth = 5;
         ctx.beginPath();
         ctx.arc(ex.x, ex.y, ex.r, 0, Math.PI * 2);
         ctx.stroke();
         ctx.restore();
       }
 
-      // Floating Damage Numbers & Reaction Callouts
+      // Burst Particles
+      for (let i = burstParticles.length - 1; i >= 0; i--) {
+        const p = burstParticles[i];
+        p.x += p.vx; p.y += p.vy;
+        p.vx *= 0.96; p.vy *= 0.96;
+        p.life -= p.decay;
+        if (p.life <= 0) { burstParticles.splice(i, 1); continue; }
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = p.life;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // Floating Damage Numbers & Reaction Labels
       for (const ft of floatingTexts) {
         ctx.save();
         ctx.globalAlpha = Math.max(0, ft.life);
-        ctx.font = `${ft.bold ? '800' : '600'} ${ft.size}px "Plus Jakarta Sans", sans-serif`;
+        ctx.font = `${ft.bold ? '800' : '600'} ${ft.size}px Plus Jakarta Sans, sans-serif`;
         ctx.textAlign = 'center';
         ctx.lineWidth = 3.5;
         ctx.strokeStyle = 'rgba(0,0,0,0.85)';
@@ -3318,163 +4332,16 @@
         ctx.fillText(ft.text, ft.x, ft.y);
         ctx.restore();
       }
-    }
 
-    let frameCount = 0;
-    function animate(time) {
-      const now = time || performance.now();
-      const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
-      lastFrameTime = now;
-
-      frameCount++;
-      drawSplashCanvas();
-      drawCelestiaCanvas(now);
-
-      if (currentStage === 'hud') {
-        smoothX += (pointerX - smoothX) * 0.06;
-        smoothY += (pointerY - smoothY) * 0.06;
-
-        const targetTheme = THEMES[activeSlot];
-        lerpColor(currentSky.top, targetTheme.skyTop, 0.04);
-        lerpColor(currentSky.mid, targetTheme.skyMid, 0.04);
-        lerpColor(currentSky.bot, targetTheme.skyBot, 0.04);
-
-        const grad = ctx.createLinearGradient(0, 0, 0, H);
-        grad.addColorStop(0, `rgb(${currentSky.top.map(Math.round).join(',')})`);
-        grad.addColorStop(0.55, `rgb(${currentSky.mid.map(Math.round).join(',')})`);
-        grad.addColorStop(1, `rgb(${currentSky.bot.map(Math.round).join(',')})`);
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, W, H);
-
-        for (const s of stars) {
-          s.phase += s.speed;
-          const alpha = 0.35 + Math.sin(s.phase) * 0.45;
-          ctx.fillStyle = `rgba(255, 250, 235, ${Math.max(0.08, alpha)})`;
-          ctx.beginPath();
-          ctx.arc(s.x * W - (smoothX - 0.5) * 14, s.y * H - (smoothY - 0.5) * 8, s.r, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        if (frameCount % 210 === 0 && Math.random() < 0.75) spawnShootingStar();
-        for (let i = shootingStars.length - 1; i >= 0; i--) {
-          const st = shootingStars[i];
-          st.x += st.vx; st.y += st.vy; st.life -= 0.025;
-          if (st.life <= 0) { shootingStars.splice(i, 1); continue; }
-          ctx.strokeStyle = `rgba(243, 217, 164, ${st.life})`;
-          ctx.lineWidth = 1.6;
-          ctx.beginPath();
-          ctx.moveTo(st.x, st.y);
-          ctx.lineTo(st.x - st.vx * 4, st.y - st.vy * 4);
-          ctx.stroke();
-        }
-
-        drawMountainLayer(0.84, mtnBack, targetTheme.mtn3, 18);
-        drawMountainLayer(0.90, mtnMid, targetTheme.mtn2, 34);
-        drawMountainLayer(0.97, mtnFront, targetTheme.mtn1, 52);
-
-        for (const f of fireflies) {
-          f.phase += 0.03;
-          f.x += f.vx + Math.sin(f.phase) * 0.25;
-          f.y += f.vy;
-          if (f.y < -10) { f.y = H + 10; f.x = Math.random() * W; }
-          if (f.x < -10) f.x = W + 10;
-          if (f.x > W + 10) f.x = -10;
-          ctx.fillStyle = targetTheme.particle;
-          ctx.globalAlpha = f.alpha * (0.65 + Math.sin(f.phase) * 0.35);
-          ctx.beginPath();
-          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.globalAlpha = 1;
-
-        // Update & Render Combat Entities
-        updateCombat(dt, now);
-        drawCakeBoss(now);
-        drawPlayerCharacter(now);
-        drawCombatEffects();
-
-        for (let i = burstParticles.length - 1; i >= 0; i--) {
-          const p = burstParticles[i];
-          p.x += p.vx; p.y += p.vy; p.vx *= 0.97; p.vy *= 0.97; p.life -= p.decay;
-          if (p.life <= 0) { burstParticles.splice(i, 1); continue; }
-          for (let j = i - 1; j >= Math.max(0, i - 6); j--) {
-            const other = burstParticles[j];
-            if (Math.hypot(p.x - other.x, p.y - other.y) < 62) {
-              ctx.strokeStyle = p.color;
-              ctx.globalAlpha = p.life * 0.28;
-              ctx.lineWidth = 0.8;
-              ctx.beginPath();
-              ctx.moveTo(p.x, p.y);
-              ctx.lineTo(other.x, other.y);
-              ctx.stroke();
-            }
-          }
-          ctx.fillStyle = p.color;
-          ctx.globalAlpha = p.life;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.globalAlpha = 1;
-      }
-
-      requestAnimationFrame(animate);
+      ctx.restore();
     }
 
     /* =========================================================================
-       6. HUD INTERACTIONS (Minimap, Party, Skills, Modals, Chat)
+       11. HUD MODALS, CREDITS, MUSIC SWITCHER, BOSS WISHES & END PERFORMANCE
     ========================================================================= */
-    const minimapArrow = document.getElementById('minimap-arrow');
-    function updatePointer(clientX, clientY) {
-      pointerX = clientX / W;
-      pointerY = clientY / H;
-    }
-    window.addEventListener('mousemove', (e) => updatePointer(e.clientX, e.clientY));
-    window.addEventListener('touchmove', (e) => {
-      if (e.touches[0]) updatePointer(e.touches[0].clientX, e.touches[0].clientY);
-    }, { passive: true });
-
-    // Hold-vs-Tap Helper for Primary Attack Button & Canvas Left-Click
-    let attackHoldTimer = null;
-    let attackDidHold = false;
-
-    function startAttackPress(e) {
-      if (currentStage !== 'hud') return;
-      if (e.button !== undefined && e.button !== 0) return;
-      attackDidHold = false;
-      clearTimeout(attackHoldTimer);
-      attackHoldTimer = setTimeout(() => {
-        attackDidHold = true;
-        beginHeavyCharge();
-      }, 220);
-    }
-
-    function endAttackPress() {
-      clearTimeout(attackHoldTimer);
-      if (attackDidHold) {
-        if (player.isCharging) cancelHeavyCharge();
-      } else {
-        performBasicAttack();
-      }
-      attackDidHold = false;
-    }
-
-    const primaryBtn = document.getElementById('btn-skill-primary');
-    primaryBtn.addEventListener('pointerdown', (e) => { e.stopPropagation(); startAttackPress(e); });
-    primaryBtn.addEventListener('pointerup', (e) => { e.stopPropagation(); endAttackPress(); });
-    primaryBtn.addEventListener('pointerleave', () => { clearTimeout(attackHoldTimer); if (player.isCharging) cancelHeavyCharge(); });
-
-    canvas.addEventListener('pointerdown', (e) => {
-      if (e.target !== canvas || currentStage !== 'hud') return;
-      startAttackPress(e);
-    });
-    canvas.addEventListener('pointerup', (e) => {
-      if (e.target !== canvas || currentStage !== 'hud') return;
-      endAttackPress();
-    });
-
     const toastContainer = document.getElementById('toast-container');
     function showToast(msg) {
+      if (performanceEnded) return;
       const el = document.createElement('div');
       el.className = 'genshin-toast';
       el.textContent = msg;
@@ -3482,93 +4349,8 @@
       setTimeout(() => el.remove(), 2650);
     }
 
-    // Party Switching with 1-second cooldown
-    const partySlots = document.querySelectorAll('.party-slot');
-    function selectPartySlot(index) {
-      if (index < 0 || index >= THEMES.length || index === activeSlot) return;
-      const now = performance.now();
-      if (now < switchCdUntil) return;
-      switchCdUntil = now + 1000;
-
-      activeSlot = index;
-      partySlots.forEach((slot, i) => {
-        slot.classList.toggle('active', i === index);
-        if (i !== index) slot.classList.add('switch-cd');
-      });
-      setTimeout(() => {
-        partySlots.forEach((slot) => slot.classList.remove('switch-cd'));
-      }, 1000);
-
-      spawnBurst(player.x, player.y - player.z, 18, 1.1);
-      playChime(520 + index * 90, 0.16);
-    }
-    partySlots.forEach((slot) => slot.addEventListener('click', () => selectPartySlot(Number(slot.dataset.slot))));
-
-    function triggerCooldown(btn, seconds, onComplete) {
-      if (btn.classList.contains('on-cooldown')) return false;
-      btn.classList.add('on-cooldown');
-      const cdText = btn.querySelector('.cd-text');
-      let remaining = seconds;
-      if (cdText) cdText.textContent = remaining.toFixed(1);
-      const interval = setInterval(() => {
-        remaining -= 0.1;
-        if (remaining <= 0) {
-          clearInterval(interval);
-          btn.classList.remove('on-cooldown');
-          if (cdText) cdText.textContent = '';
-          if (typeof onComplete === 'function') onComplete();
-        } else if (cdText) {
-          cdText.textContent = remaining.toFixed(1);
-        }
-      }, 100);
-      return true;
-    }
-
-    const elemBtn = document.getElementById('btn-skill-elem');
-    const burstBtn = document.getElementById('btn-skill-burst');
-    const dashBtn = document.getElementById('btn-skill-dash');
-    const jumpBtn = document.getElementById('btn-skill-jump');
-
-    elemBtn.addEventListener('click', () => performElementalSkill(elemBtn));
-    burstBtn.addEventListener('click', () => performElementalBurst(burstBtn));
-    dashBtn.addEventListener('click', () => performDodgeDash(dashBtn));
-    jumpBtn.addEventListener('click', () => performJump());
-
-    document.getElementById('btn-uid').addEventListener('click', () => {
-      const uid = '06122026';
-      try {
-        const temp = document.createElement('input');
-        temp.value = uid;
-        document.body.appendChild(temp);
-        temp.select();
-        document.execCommand('copy');
-        document.body.removeChild(temp);
-        showToast(`Copied UID: ${uid}`);
-      } catch (e) { showToast(`UID: ${uid}`); }
-      playChime(784, 0.12);
-    });
-
-    document.getElementById('btn-hp-bar').addEventListener('click', function () {
-      this.classList.remove('hp-pulse');
-      void this.offsetWidth;
-      this.classList.add('hp-pulse');
-      spawnBurst(W * 0.5, H * 0.78, 28, 1.25);
-      playChime(880, 0.18);
-      if (cake.defeated) {
-        scheduleCakeDrop();
-        showToast('Respawning Giant Birthday Cake...');
-      } else {
-        showToast('Level Up! Happy Birthday Energy: 100%');
-      }
-    });
-
-    document.getElementById('btn-ping').addEventListener('click', () => {
-      playChime(620, 0.1);
-      showToast('Connection: 24 ms • Smooth');
-    });
-
-    /* Modal System */
     const modalBackdrop = document.getElementById('modal-backdrop');
+    const modalPanel = modalBackdrop.querySelector('.genshin-modal');
     const modalTag = document.getElementById('modal-tag');
     const modalTitle = document.getElementById('modal-title');
     const modalBody = document.getElementById('modal-body');
@@ -3576,152 +4358,195 @@
     let activeModalKey = null;
 
     function renderInventoryMusicList() {
-      const container = document.getElementById('music-track-list');
-      if (!container) return;
-      container.innerHTML = '';
-
-      OVERWORLD_TRACKS.forEach((track, idx) => {
+      const listHtml = OVERWORLD_TRACKS.map((t, idx) => {
         const isPlaying = idx === currentTrackIndex && !musicMuted;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `track-card${isPlaying ? ' playing' : ''}`;
-        btn.innerHTML = `
-          <div class="flex items-center gap-3 min-w-0">
-            <div class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
-              isPlaying
-                ? 'bg-[#d3bc8e]/30 border border-[#f3d9a4] text-[#f3d9a4]'
-                : 'bg-white/5 border border-white/15 text-white/60'
-            }">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 3v10.55A4 4 0 1014 17V7h4V3h-6z"/>
-              </svg>
+        return `
+          <button class="track-card ${isPlaying ? 'playing' : ''}" data-track-idx="${idx}">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-full bg-[#d3bc8e]/15 border border-[#d3bc8e]/45 flex items-center justify-center text-[#f3d9a4] text-xs font-bold">
+                ${t.id}
+              </div>
+              <div>
+                <div class="text-sm font-semibold text-white">${t.title}</div>
+                <div class="text-xs text-[#d3bc8e]/85">${t.artist}</div>
+              </div>
             </div>
-            <div class="min-w-0">
-              <div class="text-xs sm:text-sm font-semibold ${isPlaying ? 'text-[#f3d9a4]' : 'text-white'} truncate">${track.title}</div>
-              <div class="text-[11px] text-white/55 truncate">${track.artist}</div>
+            <div>
+              ${isPlaying
+                ? '<div class="eq-bars"><span></span><span></span><span></span></div>'
+                : '<span class="text-xs text-[#f3d9a4]/70">Play</span>'}
             </div>
-          </div>
-          <div class="shrink-0">
-            ${
-              isPlaying
-                ? '<span class="eq-bars" aria-label="Playing"><span></span><span></span><span></span></span>'
-                : '<span class="text-[11px] font-medium text-[#d3bc8e]/80 px-2.5 py-1 rounded-full border border-[#d3bc8e]/30">Play</span>'
-            }
-          </div>
+          </button>
         `;
-        btn.addEventListener('click', () => switchTrack(idx));
-        container.appendChild(btn);
+      }).join('');
+
+      modalBody.innerHTML = `
+        <p class="text-xs text-white/75 mb-2">Radiant Spincrystals • Switch the overworld soundtrack anytime (auto-plays next track when finished):</p>
+        <div class="space-y-2">${listHtml}</div>
+      `;
+
+      modalBody.querySelectorAll('[data-track-idx]').forEach((btn) => {
+        btn.addEventListener('click', () => switchTrack(Number(btn.dataset.trackIdx), false));
       });
     }
 
-    const MODAL_CONTENT = {
-      events:     { tag: 'Top-Right • Slot 1', title: 'Events & Countdown', body: '<p>Ready for a birthday countdown, timeline, or special event banner.</p>' },
-      wishes:     { tag: 'Top-Right • Slot 2', title: 'Birthday Wishes', body: '<p>Ready for a 1-pull / 10-pull Wish simulator dropping 5-star compliments and memories.</p>' },
-      handbook:   { tag: 'Top-Right • Slot 3', title: 'Adventurer Handbook', body: '<p>Ready for a birthday checklist, mini-quests, or a heartfelt letter.</p>' },
-      inventory: {
-        tag: 'Top-Right • Slot 4',
-        title: 'Inventory • Soundtrack',
-        body: `
-          <p class="text-xs text-white/70">Select a Radiant Spincrystal to switch the background music.</p>
-          <div id="music-track-list" class="space-y-2 pt-1"></div>
-        `,
-        onRender: renderInventoryMusicList
-      },
-      characters: { tag: 'Top-Right • Slot 5', title: 'Characters & Memories', body: '<p>Ready for her custom character stats, constellations, and photo memories.</p>' },
-      paimon: {
-        tag: '',
-        title: 'Just For You',
-        wide: true,
-        body: `
-          <div class="rounded-xl overflow-hidden border border-[#d3bc8e]/50 bg-black/40 shadow-lg">
-            <img src="profile.jpg"
-                 alt="intune Genshin Profile"
-                 class="w-full max-h-[52dvh] object-contain block mx-auto"
-                 onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
-            <div class="hidden p-6 text-center text-xs text-[#d3bc8e]/80">
-              Upload her profile screenshot as <span class="font-mono text-[#f3d9a4]">profile.jpg</span> in your repo to display it here.
+    function renderWishesBossSelector() {
+      const cardsHtml = CAKE_BOSSES.map((b, idx) => {
+        const unlocked = idx === 0 || cake0Beaten;
+        const isActive = idx === selectedBossIndex && cake.active;
+        return `
+          <button class="boss-card ${!unlocked ? 'locked' : ''} ${isActive ? 'active-boss' : ''}" data-boss-idx="${idx}" ${!unlocked ? 'disabled' : ''}>
+            <div>
+              <div class="text-sm font-semibold text-[#f3d9a4]">${b.name}</div>
+              <div class="text-xs text-white/70 mt-0.5">${b.subtitle} • ${b.maxHp.toLocaleString()} HP</div>
             </div>
-          </div>
+            <div class="text-xs font-semibold px-3 py-1 rounded-full ${unlocked ? 'bg-[#d3bc8e]/20 text-[#f3d9a4] border border-[#d3bc8e]/50' : 'bg-white/10 text-white/50'}">
+              ${!unlocked ? '🔒 Beat Cake 0' : (isActive ? 'Active' : 'Summon')}
+            </div>
+          </button>
+        `;
+      }).join('');
 
-          <div class="mt-3 pt-3.5 px-4 pb-3.5 rounded-xl bg-gradient-to-b from-[#d3bc8e]/12 to-black/30 border border-[#d3bc8e]/35 text-center">
-            <div class="text-[10px] uppercase tracking-[0.26em] text-[#d3bc8e] font-semibold mb-1.5">Credits</div>
-            <p class="font-genshin text-sm sm:text-base text-[#f3d9a4] tracking-wide leading-relaxed">
+      modalBody.innerHTML = `
+        <p class="text-xs text-white/75 mb-2">
+          ${cake0Beaten
+            ? 'All 5 Cake Bosses are unlocked! Select a cake to drop it into the arena:'
+            : 'Defeat <strong>Cake 0</strong> for the first time to unlock the 4 Giant Boss Cakes!'}
+        </p>
+        <div class="space-y-2">${cardsHtml}</div>
+      `;
+
+      modalBody.querySelectorAll('[data-boss-idx]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.bossIdx);
+          closeModal();
+          spawnCakeBoss(idx);
+        });
+      });
+    }
+
+    function triggerEndPerformance() {
+      if (performanceEnded) return;
+      performanceEnded = true;
+      clearTimeout(cakeDropTimer);
+      clearInterval(fadeInterval);
+      closeModal();
+      chatDrawer.classList.remove('open');
+
+      // Stop all active inputs & music smoothly
+      keysPressed.w = keysPressed.a = keysPressed.s = keysPressed.d = false;
+      player.isCharging = false;
+
+      const startVol = bgMusic.paused ? 0 : bgMusic.volume;
+      let step = 0;
+      const musicOut = setInterval(() => {
+        step++;
+        if (!bgMusic.paused) bgMusic.volume = Math.max(0, startVol * (1 - step / 15));
+        if (step >= 15) {
+          bgMusic.pause();
+          introMusic.pause();
+          clearInterval(musicOut);
+        }
+      }, 90);
+
+      playChime(523.25, 0.4, 'triangle');
+
+      const overlay = document.getElementById('curtain-overlay');
+      overlay.classList.add('active');
+      requestAnimationFrame(() => {
+        overlay.classList.add('closed');
+      });
+
+      // Hide HUD behind the closed curtains and reveal "Thank You" after delay
+      setTimeout(() => {
+        hudLayer.classList.remove('visible');
+        hudLayer.style.display = 'none';
+      }, 1500);
+
+      setTimeout(() => {
+        overlay.classList.add('show-text');
+      }, 2100);
+    }
+
+    function openModal(key) {
+      if (currentStage !== 'hud' || performanceEnded) return;
+      activeModalKey = key;
+      modalPanel.classList.toggle('wide', key === 'paimon' || key === 'wishes');
+      modalTag.style.display = key === 'paimon' ? 'none' : 'block';
+      modalFooter.innerHTML = '';
+
+      if (key === 'paimon') {
+        modalTitle.textContent = 'Profile & Credits';
+        modalBody.innerHTML = `
+          <div class="rounded-xl overflow-hidden border border-[#d3bc8e]/45 shadow-xl bg-black/40">
+            <img src="profile.jpg" alt="Genshin Profile Showcase"
+                 class="w-full h-auto block object-cover"
+                 onerror="this.onerror=null;this.src='https://placehold.co/700x400/161a24/f3d9a4?text=Upload+profile.jpg+to+repo';" />
+          </div>
+          <div class="pt-2 text-center">
+            <div class="text-[11px] uppercase tracking-[0.24em] text-[#d3bc8e] font-semibold mb-1.5">Credits</div>
+            <p class="font-genshin text-base sm:text-lg text-[#f3d9a4] tracking-wide">
               To Alex, Gemini, the underrated youtubers and your birthday
             </p>
           </div>
-        `
-      },
-      minimap:    { tag: 'Top-Left • Minimap', title: 'World Map', body: '<p>Ready for custom waypoints and special locations.</p>' },
-      quest: {
-        tag: 'Top-Left • Quest',
-        title: 'Birthday Quest • Cake Boss',
-        body: `
-          <p><strong>Active Objective:</strong> Defeat the 5,000 HP Giant Birthday Cake using elemental reactions!</p>
-          <ul class="list-disc pl-5 text-xs space-y-1 text-white/80">
-            <li><strong>Pyro → Hydro:</strong> Vaporize 2× dmg (1 hit)</li>
-            <li><strong>Hydro → Pyro:</strong> Vaporize 1.5× dmg (1 hit)</li>
-            <li><strong>Pyro ↔ Electro:</strong> Overloaded (+200 explosion dmg)</li>
-            <li><strong>Hydro ↔ Electro:</strong> Electro-Charged (40 dmg / 0.5s for 2s + Tased)</li>
-            <li><strong>Any Element → Geo:</strong> Crystallize (drop 100 HP Shield shard)</li>
-          </ul>
-        `
-      },
-      settings: {
-        tag: 'Top-Right • Settings',
-        title: 'Settings & Preview Tools',
-        body: '<p>Test the opening sequence or mobile portrait gate anytime from here.</p>',
-        actions: [
-          {
-            label: 'Replay Intro',
-            primary: true,
-            onClick: () => {
-              closeModal();
-              mainMusicStarted = false;
-              introMusicStarted = false;
-              startStage2Splash();
-            }
-          },
-          {
-            label: 'Preview Phone Portrait Gate',
-            primary: false,
-            onClick: () => {
-              closeModal();
-              manualPortraitPreview = true;
-              portraitGate.classList.add('active');
-            }
-          }
-        ]
-      }
-    };
+        `;
+      } else if (key === 'inventory') {
+        modalTag.textContent = 'Top-Right • Slot 4';
+        modalTitle.textContent = 'Inventory • Soundtrack';
+        renderInventoryMusicList();
+      } else if (key === 'wishes') {
+        modalTag.textContent = 'Top-Right • Slot 2';
+        modalTitle.textContent = 'Birthday Wishes • Cake Arena';
+        renderWishesBossSelector();
+      } else if (key === 'settings') {
+        modalTag.textContent = 'Top-Right • Settings';
+        modalTitle.textContent = 'Settings & Stage Controls';
+        modalBody.innerHTML = `<p>Replay the opening sequence, preview the mobile portrait gate, or close the curtains to end the performance.</p>`;
 
-    function openModal(key) {
-      const data = MODAL_CONTENT[key];
-      if (!data) return;
-      activeModalKey = key;
-      const modalEl = modalBackdrop.querySelector('.genshin-modal');
-      modalEl.classList.toggle('wide', Boolean(data.wide));
-      modalTag.textContent = data.tag || '';
-      modalTag.style.display = data.tag ? 'block' : 'none';
-      modalTitle.textContent = data.title;
-      modalBody.innerHTML = data.body;
-      modalFooter.innerHTML = '';
-
-      if (typeof data.onRender === 'function') data.onRender();
-
-      if (data.actions) {
-        data.actions.forEach((act) => {
-          const btn = document.createElement('button');
-          btn.className = act.primary
-            ? 'px-4 py-2 rounded-full bg-[#d3bc8e] hover:bg-[#f3d9a4] text-[#151a26] font-semibold text-xs sm:text-sm transition cursor-pointer'
-            : 'px-4 py-2 rounded-full border border-[#d3bc8e]/50 text-[#f3d9a4] hover:bg-[#d3bc8e]/15 text-xs sm:text-sm font-medium transition cursor-pointer';
-          btn.textContent = act.label;
-          btn.addEventListener('click', act.onClick);
-          modalFooter.appendChild(btn);
+        const replayBtn = document.createElement('button');
+        replayBtn.className = 'px-4 py-2 rounded-full bg-[#d3bc8e] hover:bg-[#f3d9a4] text-[#151a26] font-semibold text-xs sm:text-sm transition cursor-pointer';
+        replayBtn.textContent = 'Replay Intro';
+        replayBtn.addEventListener('click', () => {
+          closeModal();
+          mainMusicStarted = false;
+          introMusicStarted = false;
+          bgMusic.pause();
+          startStage2Splash();
         });
+        modalFooter.appendChild(replayBtn);
+
+        const gateBtn = document.createElement('button');
+        gateBtn.className = 'px-4 py-2 rounded-full border border-[#d3bc8e]/50 text-[#f3d9a4] hover:bg-[#d3bc8e]/15 text-xs sm:text-sm font-medium transition cursor-pointer';
+        gateBtn.textContent = 'Preview Portrait Gate';
+        gateBtn.addEventListener('click', () => {
+          closeModal();
+          manualPortraitPreview = true;
+          portraitGate.classList.add('active');
+        });
+        modalFooter.appendChild(gateBtn);
+
+        const endBtn = document.createElement('button');
+        endBtn.className = 'px-4 py-2 rounded-full bg-gradient-to-r from-[#7f1d1d] to-[#991b1b] hover:from-[#991b1b] hover:to-[#b91c1c] border border-[#f3d9a4]/60 text-[#fff4d6] font-semibold text-xs sm:text-sm transition cursor-pointer';
+        endBtn.textContent = 'End the Performance';
+        endBtn.addEventListener('click', triggerEndPerformance);
+        modalFooter.appendChild(endBtn);
+      } else {
+        const defaults = {
+          events:     { tag: 'Top-Right • Slot 1', title: 'Events & Countdown', body: '<p>Ready for your birthday countdown & special events!</p>' },
+          handbook:   { tag: 'Top-Right • Slot 3', title: 'Adventurer Handbook', body: '<p>Ready for your heartfelt birthday letter and mini-quests.</p>' },
+          characters: { tag: 'Top-Right • Slot 5', title: 'Characters & Memories', body: '<p>Ready for custom stats, constellations, and favorite memories.</p>' },
+          minimap:    { tag: 'Top-Left • Radar', title: 'Arena Radar', body: '<p><span class="text-red-400 font-semibold">● Red Dot:</span> Active Cake Boss<br/><span class="text-green-400 font-semibold">● Green Dot:</span> +500 HP Restore Bar (spawns every 25s)</p>' },
+          quest:      { tag: 'Active Quest', title: 'Birthday Cake Boss', body: '<p>Combine <strong>Pyro, Hydro, Electro, and Geo</strong> to trigger Vaporize, Overloaded, Electro-Charged, and Crystallize. Beat Cake 0 to unlock 4 massive Boss Cakes in <strong>Wishes (✦)</strong>!</p>' }
+        };
+        const d = defaults[key];
+        if (!d) return;
+        modalTag.textContent = d.tag;
+        modalTitle.textContent = d.title;
+        modalBody.innerHTML = d.body;
       }
 
       const closeBtn = document.createElement('button');
-      closeBtn.className = 'px-4 py-2 rounded-full border border-white/25 text-white/80 hover:bg-white/10 text-xs sm:text-sm font-medium transition cursor-pointer';
+      closeBtn.className = 'px-4 py-2 rounded-full border border-[#d3bc8e]/50 text-[#f3d9a4] hover:bg-[#d3bc8e]/15 text-xs sm:text-sm font-medium transition cursor-pointer';
       closeBtn.textContent = 'Close';
       closeBtn.addEventListener('click', closeModal);
       modalFooter.appendChild(closeBtn);
@@ -3732,25 +4557,30 @@
     }
 
     function closeModal() {
-      activeModalKey = null;
       modalBackdrop.classList.remove('open');
       hudLayer.classList.remove('dimmed');
+      activeModalKey = null;
     }
 
-    document.querySelectorAll('[data-modal]').forEach((btn) => btn.addEventListener('click', () => openModal(btn.dataset.modal)));
+    document.querySelectorAll('[data-modal]').forEach((btn) => {
+      btn.addEventListener('click', () => openModal(btn.dataset.modal));
+    });
     document.getElementById('btn-paimon').addEventListener('click', () => openModal('paimon'));
     document.getElementById('btn-minimap').addEventListener('click', () => openModal('minimap'));
     document.getElementById('btn-quest').addEventListener('click', () => openModal('quest'));
     document.getElementById('modal-close').addEventListener('click', closeModal);
-    modalBackdrop.addEventListener('click', (e) => { if (e.target === modalBackdrop) closeModal(); });
+    modalBackdrop.addEventListener('click', (e) => {
+      if (e.target === modalBackdrop) closeModal();
+    });
 
-    /* Chat Drawer */
+    // Chat Drawer
     const chatDrawer = document.getElementById('chat-drawer');
     const chatMessages = document.getElementById('chat-messages');
     const chatForm = document.getElementById('chat-form');
     const chatInput = document.getElementById('chat-input');
 
     document.getElementById('btn-chat').addEventListener('click', () => {
+      if (performanceEnded) return;
       chatDrawer.classList.add('open');
       playChime(640, 0.12);
     });
@@ -3769,55 +4599,88 @@
       playChime(780, 0.1);
     });
 
-    /* Keyboard Shortcuts (WASD, Space Jump, Shift Dash, E Skill, Q Burst, 1-4 Elements) */
+    // UID, HP Bar & Ping
+    document.getElementById('btn-uid').addEventListener('click', () => {
+      const uid = '06122026';
+      try {
+        const temp = document.createElement('input');
+        temp.value = uid;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+        showToast(`Copied UID: ${uid}`);
+      } catch (e) { showToast(`UID: ${uid}`); }
+      playChime(784, 0.12);
+    });
+
+    document.getElementById('btn-hp-bar').addEventListener('click', function () {
+      this.classList.remove('hp-pulse');
+      void this.offsetWidth;
+      this.classList.add('hp-pulse');
+      spawnBurst(player.x, player.y, 24, 1.2);
+      playChime(880, 0.16);
+    });
+
+    document.getElementById('btn-ping').addEventListener('click', () => {
+      playChime(620, 0.1);
+      showToast('Connection: 24 ms • Just For You Server');
+    });
+
+    /* =========================================================================
+       12. KEYBOARD & POINTER LISTENERS
+    ========================================================================= */
+    window.addEventListener('mousemove', (e) => {
+      pointerX = e.clientX / W;
+      pointerY = e.clientY / H;
+    });
+
     window.addEventListener('keydown', (e) => {
+      if (performanceEnded) return;
       if (document.activeElement === chatInput) {
         if (e.key === 'Escape') chatDrawer.classList.remove('open');
         return;
       }
       const k = e.key.toLowerCase();
-      if (e.key === 'Escape') {
+      if (k === 'w' || e.key === 'ArrowUp') keysPressed.w = true;
+      else if (k === 's' || e.key === 'ArrowDown') keysPressed.s = true;
+      else if (k === 'a' || e.key === 'ArrowLeft') keysPressed.a = true;
+      else if (k === 'd' || e.key === 'ArrowRight') keysPressed.d = true;
+      else if (e.code === 'Space') { e.preventDefault(); performJump(); }
+      else if (e.key === 'Shift') { e.preventDefault(); performDash(); }
+      else if (k === 'e') castElemSkill();
+      else if (k === 'q') castBurst();
+      else if (['1', '2', '3', '4'].includes(e.key)) selectPartySlot(Number(e.key) - 1);
+      else if (e.key === 'Escape') {
         closeModal();
         chatDrawer.classList.remove('open');
         if (manualPortraitPreview) {
           manualPortraitPreview = false;
           portraitGate.classList.remove('active');
         }
-        return;
       }
-      if (currentStage !== 'hud') return;
-
-      if (k === 'w' || e.key === 'ArrowUp') keysDown.w = true;
-      else if (k === 'a' || e.key === 'ArrowLeft') keysDown.a = true;
-      else if (k === 's' || e.key === 'ArrowDown') keysDown.s = true;
-      else if (k === 'd' || e.key === 'ArrowRight') keysDown.d = true;
-      else if (e.code === 'Space') { e.preventDefault(); performJump(); }
-      else if (e.key === 'Shift') performDodgeDash(dashBtn);
-      else if (k === 'e') performElementalSkill(elemBtn);
-      else if (k === 'q') performElementalBurst(burstBtn);
-      else if (['1', '2', '3', '4'].includes(e.key)) selectPartySlot(Number(e.key) - 1);
     });
 
     window.addEventListener('keyup', (e) => {
       const k = e.key.toLowerCase();
-      if (k === 'w' || e.key === 'ArrowUp') keysDown.w = false;
-      else if (k === 'a' || e.key === 'ArrowLeft') keysDown.a = false;
-      else if (k === 's' || e.key === 'ArrowDown') keysDown.s = false;
-      else if (k === 'd' || e.key === 'ArrowRight') keysDown.d = false;
+      if (k === 'w' || e.key === 'ArrowUp') keysPressed.w = false;
+      else if (k === 's' || e.key === 'ArrowDown') keysPressed.s = false;
+      else if (k === 'a' || e.key === 'ArrowLeft') keysPressed.a = false;
+      else if (k === 'd' || e.key === 'ArrowRight') keysPressed.d = false;
     });
 
-    /* Init */
     window.addEventListener('resize', () => {
-      resizeAllCanvases();
+      resizeCanvas();
       checkOrientation();
     });
     window.addEventListener('orientationchange', checkOrientation);
 
     window.onload = () => {
-      resizeAllCanvases();
+      resizeCanvas();
       initSceneEntities();
       checkOrientation();
-      animate(performance.now());
+      lastFrameTime = performance.now();
+      requestAnimationFrame(animate);
     };
   </script>
 </body>
