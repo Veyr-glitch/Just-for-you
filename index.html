@@ -1418,14 +1418,15 @@
     #hud-layer, #hud-layer * {
       -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
     }
-    #hud-layer button, #hud-layer .party-slot, #joystick-zone { touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+    #hud-layer button, #joystick-zone { touch-action: manipulation; user-select: none; -webkit-user-select: none; }
     #joystick-zone, .skill-btn { touch-action: none; }
     input, textarea { user-select: text; -webkit-user-select: text; }
     .hud-icon-btn::after { content: ''; position: absolute; inset: -5px; border-radius: 9999px; }
-    .party-slot { position: relative; }
+    .party-slot { position: relative; touch-action: none; user-select: none; -webkit-user-select: none; }
     .party-slot::after { content: ''; position: absolute; inset: -4px; }
 
     @media (pointer: coarse) {
+      #btn-ping { display: none !important; }
       /* Thumb-sized controls, spread out so fingers never hit two buttons */
       .skill-cluster { width: 250px !important; height: 176px !important; }
       .skill-btn-primary   { width: 80px !important; height: 80px !important; right: 6px !important;   bottom: 6px !important; }
@@ -1754,7 +1755,7 @@
     <div id="party-container" class="hud-interactive">
       <div class="party-slot active" data-slot="0" role="button" tabindex="0">
         <div class="party-meta text-right">
-          <div class="party-name text-xs sm:text-[13px] font-semibold text-white hud-text-shadow">Slot 1 • Pyro</div>
+          <div class="party-name text-xs sm:text-[13px] font-semibold text-white hud-text-shadow">Pyro</div>
           <div class="party-hp-bar w-16 sm:w-20 h-1 bg-black/60 rounded-full overflow-hidden mt-1 ml-auto">
             <div class="h-full w-full bg-gradient-to-r from-[#f59e0b] to-[#fde68a]"></div>
           </div>
@@ -1769,7 +1770,7 @@
 
       <div class="party-slot" data-slot="1" role="button" tabindex="0">
         <div class="party-meta text-right">
-          <div class="party-name text-xs sm:text-[13px] font-semibold text-white hud-text-shadow">Slot 2 • Hydro</div>
+          <div class="party-name text-xs sm:text-[13px] font-semibold text-white hud-text-shadow">Hydro</div>
           <div class="party-hp-bar w-16 sm:w-20 h-1 bg-black/60 rounded-full overflow-hidden mt-1 ml-auto">
             <div class="h-full w-full bg-gradient-to-r from-[#0ea5e9] to-[#7dd3fc]"></div>
           </div>
@@ -1784,7 +1785,7 @@
 
       <div class="party-slot" data-slot="2" role="button" tabindex="0">
         <div class="party-meta text-right">
-          <div class="party-name text-xs sm:text-[13px] font-semibold text-white hud-text-shadow">Slot 3 • Electro</div>
+          <div class="party-name text-xs sm:text-[13px] font-semibold text-white hud-text-shadow">Electro</div>
           <div class="party-hp-bar w-16 sm:w-20 h-1 bg-black/60 rounded-full overflow-hidden mt-1 ml-auto">
             <div class="h-full w-full bg-gradient-to-r from-[#9333ea] to-[#d8b4fe]"></div>
           </div>
@@ -1799,7 +1800,7 @@
 
       <div class="party-slot" data-slot="3" role="button" tabindex="0">
         <div class="party-meta text-right">
-          <div class="party-name text-xs sm:text-[13px] font-semibold text-white hud-text-shadow">Slot 4 • Geo</div>
+          <div class="party-name text-xs sm:text-[13px] font-semibold text-white hud-text-shadow">Geo</div>
           <div class="party-hp-bar w-16 sm:w-20 h-1 bg-black/60 rounded-full overflow-hidden mt-1 ml-auto">
             <div class="h-full w-full bg-gradient-to-r from-[#d97706] to-[#f3d9a4]"></div>
           </div>
@@ -2572,10 +2573,10 @@
        5. STAGE 5 OVERWORLD CANVAS, PLAYABLE CHARACTER, BOUNCING CAKE BOSS & REACTIONS
     ========================================================================= */
     const THEMES = [
-      { id: 'pyro',    label: 'Pyro',    name: 'Slot 1 • Pyro',    auraColor: '#fb923c', skyTop: [24, 18, 38], skyMid: [76, 38, 52],  skyBot: [184, 102, 58], particle: '#ffd27d', mtn1: '#1a1226', mtn2: '#27192f', mtn3: '#3a2234' },
-      { id: 'hydro',   label: 'Hydro',   name: 'Slot 2 • Hydro',   auraColor: '#38bdf8', skyTop: [10, 22, 46], skyMid: [22, 62, 102], skyBot: [56, 136, 168], particle: '#93e5ff', mtn1: '#0c182c', mtn2: '#132742', mtn3: '#1c3b5c' },
-      { id: 'electro', label: 'Electro', name: 'Slot 3 • Electro', auraColor: '#c084fc', skyTop: [16, 11, 36], skyMid: [49, 24, 84],  skyBot: [108, 58, 148], particle: '#e0b3ff', mtn1: '#120b24', mtn2: '#1f133b', mtn3: '#311d54' },
-      { id: 'geo',     label: 'Geo',     name: 'Slot 4 • Geo',     auraColor: '#f3d9a4', skyTop: [22, 20, 34], skyMid: [72, 54, 44],  skyBot: [176, 132, 74], particle: '#f3d9a4', mtn1: '#191522', mtn2: '#2a222b', mtn3: '#423332' }
+      { id: 'pyro',    label: 'Pyro',    name: 'Pyro',    auraColor: '#fb923c', skyTop: [24, 18, 38], skyMid: [76, 38, 52],  skyBot: [184, 102, 58], particle: '#ffd27d', mtn1: '#1a1226', mtn2: '#27192f', mtn3: '#3a2234' },
+      { id: 'hydro',   label: 'Hydro',   name: 'Hydro',   auraColor: '#38bdf8', skyTop: [10, 22, 46], skyMid: [22, 62, 102], skyBot: [56, 136, 168], particle: '#93e5ff', mtn1: '#0c182c', mtn2: '#132742', mtn3: '#1c3b5c' },
+      { id: 'electro', label: 'Electro', name: 'Electro', auraColor: '#c084fc', skyTop: [16, 11, 36], skyMid: [49, 24, 84],  skyBot: [108, 58, 148], particle: '#e0b3ff', mtn1: '#120b24', mtn2: '#1f133b', mtn3: '#311d54' },
+      { id: 'geo',     label: 'Geo',     name: 'Geo',     auraColor: '#f3d9a4', skyTop: [22, 20, 34], skyMid: [72, 54, 44],  skyBot: [176, 132, 74], particle: '#f3d9a4', mtn1: '#191522', mtn2: '#2a222b', mtn3: '#423332' }
     ];
 
     let activeSlot = 0;
@@ -3591,7 +3592,13 @@
     }
 
     partySlots.forEach((slot) => {
-      slot.addEventListener('click', () => selectPartySlot(Number(slot.dataset.slot)));
+      slot.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        selectPartySlot(Number(slot.dataset.slot));
+      });
+      slot.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectPartySlot(Number(slot.dataset.slot)); }
+      });
     });
 
     function bindTap(btn, fn) {
